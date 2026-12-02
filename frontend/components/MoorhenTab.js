@@ -13,6 +13,7 @@ import { errorStyle, errorText } from './styles';
 const ID = manifest.id;
 export const BUILD_KEY = `${ID}.settings.build`;
 
+const PROBE_TIMEOUT_MS = 5000;
 const PAGE_TIMEOUT_MS = 20000;
 const START_TIMEOUT_MS = 180000;
 
@@ -46,12 +47,18 @@ function MoorhenFrame({ coreApi, status, projectId }) {
       .then(async res => {
         const frameUrl = res.data.url;
         setStep({ text: `Checking that ${origin} can be reached…`, error: false });
+        // Any answer (even a refusal) proves the address can be reached. A
+        // network that silently drops the port never answers, so give up
+        // after PROBE_TIMEOUT_MS instead of waiting for the browser.
+        const controller = new AbortController();
+        const timer = setTimeout(() => controller.abort(), PROBE_TIMEOUT_MS);
         try {
-          // Any answer (even a refusal) proves the address can be reached.
-          await fetch(frameUrl.replace(/\/open\?.*$/, '/ping'), { mode: 'no-cors', credentials: 'omit', cache: 'no-store' });
+          await fetch(frameUrl.replace(/\/open\?.*$/, '/ping'), { mode: 'no-cors', credentials: 'omit', cache: 'no-store', signal: controller.signal });
         } catch (_) {
           setStep({ text: `Cannot reach ${origin} (blocked by a firewall or proxy, or offline). Moorhen runs on that address; ask IT to open it for your network.`, error: true });
           return;
+        } finally {
+          clearTimeout(timer);
         }
         setStep({ text: `Loading the Moorhen page from ${origin}…`, error: false });
         setUrl(frameUrl);
