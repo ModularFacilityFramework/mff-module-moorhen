@@ -1,9 +1,9 @@
 {
-  "id": "example",
-  "label": "Example Module",
-  "version": "0.1.29",
-  "tablePrefix": "example_",
-  "mountPath": "/example",
+  "id": "moorhen",
+  "label": "Moorhen",
+  "version": "0.1.2",
+  "tablePrefix": "moorhen_",
+  "mountPath": "/moorhen",
   "backendEntry": "backend/index.js",
   "frontendEntry": "frontend/index.js"
 }
