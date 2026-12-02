@@ -1,18 +1,18 @@
 // Runs the root-owned file helper AS the signed-in user, always in the one
-// fixed form the sudoers rule allows:
-//     /usr/bin/sudo -n -u <user> -- /usr/local/libexec/mff-moorhen/moorhen-files
+// fixed form the sudo rule allows:
+//     /usr/bin/sudo -n -u <user> -- <MODULE_MOORHEN_HELPER_PATH>
 // No arguments; one JSON request line on standard input (helper/moorhen-files
 // in this repo is the source of the installed copy). The kernel decides every
-// access, and saved files belong to the user.
+// access, and saved files belong to the user. Without a configured helper
+// path, server files are off ("not configured").
 const fs = require('fs');
 const path = require('path');
 const { spawn } = require('child_process');
 
-const HELPER = '/usr/local/libexec/mff-moorhen/moorhen-files';
 const SUDO = '/usr/bin/sudo';
 const TIMEOUT_MS = 20 * 1000;
 
-let commandFor = user => [SUDO, ['-n', '-u', user, '--', HELPER]];
+let commandFor = (user, helperPath) => [SUDO, ['-n', '-u', user, '--', helperPath]];
 
 // Tests only: run a stand-in instead of sudo (the harness has no root).
 function _setCommandForTests(fn) {
@@ -31,16 +31,21 @@ const STATUS = { denied: 403, outside: 403, refused: 403, not_found: 404, exists
 
 // Is the installed helper what it should be: root-owned, not writable by
 // anyone else, in a root-owned folder? (Module checkouts are not.)
-function installed() {
+function installed(helperPath) {
+  if (!helperPath) return { ok: false, reason: 'Server files are not configured (MODULE_MOORHEN_HELPER_PATH is not set).' };
   try {
-    const f = fs.statSync(HELPER);
-    const d = fs.statSync(path.dirname(HELPER));
+    const f = fs.statSync(helperPath);
+    const d = fs.statSync(path.dirname(helperPath));
     const safe = st => st.uid === 0 && (st.mode & 0o022) === 0;
-    if (!f.isFile() || !safe(f) || !safe(d)) return { ok: false, reason: `${HELPER} is not root-owned or is writable by others.` };
+    if (!f.isFile() || !safe(f) || !safe(d)) return { ok: false, reason: 'The configured file helper is not root-owned, or is writable by others.' };
     return { ok: true };
   } catch (_) {
-    return { ok: false, reason: `The file helper is not installed (${HELPER}).` };
+    return { ok: false, reason: 'The configured file helper is not installed.' };
   }
+}
+
+function notConfigured() {
+  return new HelperError(503, 'not_configured', 'Server files are not configured on this server (ask an administrator).');
 }
 
 function sudoProblem(stderr) {
@@ -50,8 +55,8 @@ function sudoProblem(stderr) {
   return null;
 }
 
-function start(user, request) {
-  const [cmd, args] = commandFor(user);
+function start(helperPath, user, request) {
+  const [cmd, args] = commandFor(user, helperPath);
   const child = spawn(cmd, args, { stdio: ['pipe', 'pipe', 'pipe'], env: { PATH: '/usr/bin:/bin' } });
   child.stdin.on('error', () => undefined);
   child.stdin.write(`${JSON.stringify(request)}\n`);
@@ -71,9 +76,10 @@ function parseAnswer(line, stderr) {
 
 // A request with a JSON answer (ping, roots, list, write). `input` is the file
 // body for "write".
-function call(user, request, input) {
+function call(helperPath, user, request, input) {
+  if (!helperPath) return Promise.reject(notConfigured());
   return new Promise((resolve, reject) => {
-    const child = start(user, request);
+    const child = start(helperPath, user, request);
     let out = '';
     let err = '';
     const timer = setTimeout(() => child.kill('SIGKILL'), TIMEOUT_MS);
@@ -98,9 +104,10 @@ function call(user, request, input) {
 
 // "read": resolves with { header, stream } once the helper has answered;
 // the file's bytes follow on `stream`.
-function openRead(user, request) {
+function openRead(helperPath, user, request) {
+  if (!helperPath) return Promise.reject(notConfigured());
   return new Promise((resolve, reject) => {
-    const child = start(user, request);
+    const child = start(helperPath, user, request);
     child.stdin.end();
     let err = '';
     let buf = Buffer.alloc(0);
@@ -147,4 +154,4 @@ function openRead(user, request) {
   });
 }
 
-module.exports = { HELPER, installed, call, openRead, HelperError, _setCommandForTests };
+module.exports = { installed, call, openRead, HelperError, _setCommandForTests };

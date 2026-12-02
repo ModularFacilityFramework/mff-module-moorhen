@@ -1,7 +1,7 @@
 {
   "id": "moorhen",
   "label": "Moorhen",
-  "version": "0.1.7",
+  "version": "0.1.8",
   "tablePrefix": "moorhen_",
   "mountPath": "/moorhen",
   "backendEntry": "backend/index.js",
@@ -31,6 +31,22 @@
     {
       "method": "GET",
       "path": "/help/*"
+    }
+  ],
+  "config": [
+    {
+      "key": "HELPER_PATH",
+      "required": true,
+      "description": "Absolute path of the root-installed Moorhen file helper (see .env.example and the install notes). Without it, server files are off."
+    },
+    {
+      "key": "ROOTS",
+      "required": true,
+      "description": "Folders everyone may open from in Moorhen, comma-separated; ~ = each user's own home."
+    },
+    {
+      "key": "MONOMER_LIBRARY",
+      "description": "CCP4 monomer library folder (ligand restraints). Optional."
     }
   ]
 }

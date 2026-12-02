@@ -23,6 +23,7 @@ const builds = require('../lib/moorhenBuilds');
 const sessions = require('../lib/viewerSessions');
 const projects = require('../lib/projects');
 const { userContext, monomerLibrary, rootsForClient } = require('../lib/context');
+const { siteConfig } = require('../lib/siteConfig');
 const { sendError } = require('./apiRoutes');
 
 const COOKIE = 'moorhen_viewer';
@@ -168,7 +169,7 @@ module.exports = function buildViewerRouter(api, { viewerBase, moduleVersion }) 
         channel: s.channel,
         version: build.version,
         assets: `${viewerBase}/assets/${build.key}/${build.version}`,
-        monomers: monomerLibrary(ctx.settings) ? `${viewerBase}/monomers` : null,
+        monomers: monomerLibrary(ctx.site) ? `${viewerBase}/monomers` : null,
         account: ctx.account.ok ? ctx.account.name : null,
         filesProblem,
         roots: rootsForClient(roots),
@@ -219,12 +220,7 @@ module.exports = function buildViewerRouter(api, { viewerBase, moduleVersion }) 
 
   // ---- CCP4 monomer library (ligand restraints), read-only ----
   router.get('/viewer/monomers/:letter/:file', async (req, res) => {
-    let lib = null;
-    try {
-      lib = monomerLibrary(await store.getSettings(api.pool));
-    } catch (_) {
-      lib = null;
-    }
+    const lib = monomerLibrary(siteConfig(api));
     const { letter, file } = req.params;
     if (!lib || !/^[a-z0-9]$/.test(letter) || !/^[A-Za-z0-9_-]{1,12}\.cif$/.test(file) || file[0].toLowerCase() !== letter) {
       return res.status(404).end();

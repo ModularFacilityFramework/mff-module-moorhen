@@ -7,7 +7,7 @@ Moorhen (https://moorhen.org), the Coot-based molecular graphics program for the
 - **Moorhen** on the MFF Dashboard (a tab) and in the left sidebar (its own page). Both entries are always registered; do not remove either without the user's OK.
 - Two tabs:
   - **Moorhen**: core's project tabs, and under them the full Moorhen app (Moorhen's own web component, all its menus and tools) opened at once in the chosen project. No buttons.
-  - **Settings**: the build each user runs (facility default, Stable or Dev). For page `admin`: the default build, the server folders, the CCP4 monomer library, and the file helper's state.
+  - **Settings**: each user's build (facility default, Stable or Dev) and own extra folders. For page `admin`: the default build, and the site configuration (read-only).
 - In Moorhen's own **File** menu: **Open from server…** and **Save to server…**. In its **Help** menu: the documentation copy on this server.
 - Moorhen's own backups (its "time capsule") are kept on the server, per user and per project. They are not kept in the browser.
 
@@ -15,7 +15,7 @@ Moorhen (https://moorhen.org), the Coot-based molecular graphics program for the
 
 - **Identity:** the server account is the one matching the signed-in MFF user. Accounts that may not be used are refused. The exact rule is in the internal notes.
 - **Run as the user:** every listing, read and save runs **as that account**, through a small root-installed helper (`helper/moorhen-files` in this repo). The kernel decides every access, and saved files belong to the user. A file is never replaced.
-- **Folders:** set in Settings; by default the user's home plus the facility data folders. Users go into them as far as their account may. The helper refuses hidden names, `.`/`..`, and paths or links leading out of a folder.
+- **Folders:** the site's folders (`MODULE_MOORHEN_ROOTS` in core's .env; `~` = each user's own home) plus each user's own extra folders (their Settings tab). Users go into them as far as their account may. The helper refuses hidden names, `.`/`..`, and paths or links leading out of a folder.
 - **Projects:** a Moorhen window opens in the project chosen in the tabs (read access needed); saving needs write access to that project. What the project holds from Moorhen is recorded as **Science project items** (`callModuleAsUser('science', 'POST', '/external/projects/:id/items')`, as the user; manifest `requires: ["science"]`, `actsAsUsers: true`). They show on the project page and in the project tabs' counts, visible by the project's sharing:
   - `session`: a Moorhen window, recorded once it does real work (first server file opened or model saved), not on every visit;
   - `model`: each saved model, titled with its path.
@@ -24,7 +24,19 @@ Moorhen (https://moorhen.org), the Coot-based molecular graphics program for the
 
 ### Install the helper
 
-Installed by root, once per new helper version. The commands, the checksum and the sudo rule are in the internal notes, not in this public repo (`helper/sudoers.example` is a template with placeholders). The Settings tab says whether the helper is installed (root-owned, not writable by others), and each user's Settings tab says whether it works for them.
+Installed by root, once per new helper version. The commands, the checksum and the sudo rule are in the internal notes, not in this public repo (`helper/sudoers.example` is a template with placeholders). Its path goes in core's .env as `MODULE_MOORHEN_HELPER_PATH`.
+
+### Site settings (core's .env)
+
+Site-specific values are never in this code. They go in core's one `.env` (see `.env.example`, placeholders only), read with `coreApi.getModuleConfig()`. Without a value, the feature is off and the app says "not configured".
+
+| Key | What | Unset |
+|---|---|---|
+| `MODULE_MOORHEN_HELPER_PATH` | absolute path of the installed file helper | server files off |
+| `MODULE_MOORHEN_ROOTS` | folders everyone may open from, comma-separated; `~` = own home | users have only their own extra folders |
+| `MODULE_MOORHEN_MONOMER_LIBRARY` | CCP4 monomer library folder | Moorhen's bundled monomers only |
+
+The app's Settings hold only choices: the facility's default build (admins), each user's build and own extra folders. The Settings tab says whether the helper is installed (root-owned, not writable by others), and each user's Settings tab says whether it works for them.
 
 ## The two Moorhen builds (Stable and Dev)
 
@@ -62,14 +74,14 @@ Moorhen's WebAssembly uses threads, so it needs `SharedArrayBuffer`, so its page
   2. The link sets an HttpOnly, `SameSite=Strict` cookie for `/mff-api/moorhen/viewer` (8 h at most). It ends when the user's MFF sign-in ends, and a backend restart also ends it.
   3. The cookie page moves on by itself to the viewer. It is not an HTTP redirect: Firefox labels a redirected frame load as cross-site.
   4. Each opened viewer is bound to its user.
-- **Browsers, tested 02/12/2026 in headless browsers on <server>:**
+- **Browsers, tested 02/12/2026 in headless browsers on the facility server:**
   - **Inside the MFF page** needs `Document-Isolation-Policy`, which today only Chromium-based browsers have (Google Chrome 158 tested: works; Edge should behave the same, not tested).
   - **Firefox** (153 ESR tested; v0.1.3) runs it in its own tab. The Moorhen tab then shows one line only, a link "Open Moorhen in its own tab".
   - **Safari**: not tested; expected to behave like Firefox.
   - The Claude desktop app's built-in browser has no WebGL, so Moorhen (moorhen.org too) cannot draw there.
 - Moorhen's scripting console is off (`allowScripting = false`, as the web component guide's start-up options allow).
 - Moorhen's own menus show some dates in Moorhen's own format: third-party UI, accepted.
-- Ligand restraints: the **CCP4 monomer library folder** is a setting on the Settings tab. The default is `CLIBD_MON` if the backend has it, otherwise the facility's CCP4 installation (see the internal notes). It is served read-only on the same origin.
+- Ligand restraints: the CCP4 monomer library folder (`MODULE_MOORHEN_MONOMER_LIBRARY`) is served read-only on the same origin.
 
 ## Licences
 

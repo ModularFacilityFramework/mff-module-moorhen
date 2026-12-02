@@ -1,8 +1,8 @@
 #!/usr/bin/python3 -I
 # moorhen-files: server-file access for MFF's Moorhen module, run AS the
-# signed-in user. Installed root-owned at /usr/local/libexec/mff-moorhen/moorhen-files
-# and started only as:
-#     sudo -n -u <user> -- /usr/local/libexec/mff-moorhen/moorhen-files
+# signed-in user. Installed root-owned (at the path set in core's .env as
+# MODULE_MOORHEN_HELPER_PATH) and started only as:
+#     sudo -n -u <user> -- <helper path>
 # with no arguments (the sudoers rule allows none). The request is ONE JSON
 # line on standard input; for "write" the file's bytes follow that line.
 # Because it runs as the user, the kernel decides every access, and a saved

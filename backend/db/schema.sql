@@ -9,8 +9,8 @@
 -- in core's and Science's own databases.
 
 -- Module settings set by administrators (Settings tab): default_channel
--- ('stable' | 'dev'), roots (JSON array: "~" = the user's home, or absolute
--- folders), monomer_library (folder).
+-- ('stable' | 'dev'). Site wiring (helper path, folders, monomer library) is
+-- in core's .env (MODULE_MOORHEN_*), not here.
 CREATE TABLE IF NOT EXISTS moorhen_settings (
   setting_key VARCHAR(64) NOT NULL PRIMARY KEY,
   setting_value TEXT NOT NULL,
@@ -67,8 +67,9 @@ CREATE TABLE IF NOT EXISTS moorhen_backup_chunks (
   PRIMARY KEY (backup_id, seq)
 ) ENGINE=InnoDB;
 
--- State of the viewer page (on the apps origin, so not core's page state):
--- the last server folder opened, per user.
+-- Per-user state: the last server folder opened in the viewer (on the apps
+-- origin, so not core's page state) and the user's own extra folders
+-- (extraRoots, from their Settings tab).
 CREATE TABLE IF NOT EXISTS moorhen_user_state (
   user_id BIGINT NOT NULL,
   state_key VARCHAR(64) NOT NULL,

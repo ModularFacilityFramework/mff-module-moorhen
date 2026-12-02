@@ -1,8 +1,8 @@
 # Template for the sudo rule of the Moorhen file helper (fill in, then check
 # with: visudo -cf <file>; install root:root 0440 in /etc/sudoers.d/).
-# The exact line for this facility is in the internal notes, not in this
-# public repo.
+# The exact line for a site goes in its internal notes, not in this public repo.
 #   <backend-account>      the account the MFF backend runs as
 #   <facility-users-group> the group of the people who may use it
+#   <helper-path>          the same path as MODULE_MOORHEN_HELPER_PATH
 # "" = no arguments allowed. Never let it run as root.
-<backend-account> ALL=(%<facility-users-group>) NOPASSWD: /usr/local/libexec/mff-moorhen/moorhen-files ""
+<backend-account> ALL=(%<facility-users-group>) NOPASSWD: <helper-path> ""

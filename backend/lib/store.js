@@ -9,12 +9,9 @@ async function withConn(pool, fn) {
   }
 }
 
-const DEFAULT_MONOMERS = process.env.CLIBD_MON || '<ccp4-folder>/lib/data/monomers';
-const DEFAULT_ROOTS = ['~', '<data-folder>', '<local-folder>'];
-const DEFAULTS = { default_channel: 'stable', roots: JSON.stringify(DEFAULT_ROOTS), monomer_library: DEFAULT_MONOMERS };
+const DEFAULTS = { default_channel: 'stable' };
 
-// Settings are read on every viewer request (monomer files included), so a
-// short cache; saving clears it.
+// Settings are read on every viewer request, so a short cache; saving clears it.
 let cached = null;
 const CACHE_MS = 10 * 1000;
 
@@ -23,34 +20,18 @@ async function getSettings(pool) {
   const rows = await withConn(pool, c => c.query('SELECT setting_key, setting_value FROM moorhen_settings'));
   const map = { ...DEFAULTS };
   for (const r of rows) map[r.setting_key] = r.setting_value;
-  let roots = DEFAULT_ROOTS;
-  try {
-    const parsed = JSON.parse(map.roots);
-    if (Array.isArray(parsed)) roots = parsed.filter(p => typeof p === 'string');
-  } catch (_) {
-    roots = DEFAULT_ROOTS;
-  }
-  const value = {
-    defaultChannel: map.default_channel === 'dev' ? 'dev' : 'stable',
-    roots,
-    monomerLibrary: map.monomer_library || DEFAULT_MONOMERS
-  };
+  const value = { defaultChannel: map.default_channel === 'dev' ? 'dev' : 'stable' };
   cached = { at: Date.now(), value };
   return value;
 }
 
-async function saveSettings(pool, { defaultChannel, roots, monomerLibrary }, userId) {
+async function saveSettings(pool, { defaultChannel }, userId) {
   cached = null;
-  await withConn(pool, async c => {
-    const put = (k, v) => c.query(
-      'INSERT INTO moorhen_settings (setting_key, setting_value, updated_by) VALUES (?, ?, ?) ' +
-      'ON DUPLICATE KEY UPDATE setting_value = VALUES(setting_value), updated_by = VALUES(updated_by)',
-      [k, v, userId]
-    );
-    await put('default_channel', defaultChannel);
-    await put('roots', JSON.stringify(roots));
-    await put('monomer_library', monomerLibrary);
-  });
+  await withConn(pool, c => c.query(
+    'INSERT INTO moorhen_settings (setting_key, setting_value, updated_by) VALUES (?, ?, ?) ' +
+    'ON DUPLICATE KEY UPDATE setting_value = VALUES(setting_value), updated_by = VALUES(updated_by)',
+    ['default_channel', defaultChannel, userId]
+  ));
   cached = null;
 }
 
@@ -162,6 +143,6 @@ async function removeBackup(pool, userId, projectId, serNo) {
 }
 
 module.exports = {
-  DEFAULT_MONOMERS, DEFAULT_ROOTS, getSettings, saveSettings, recordSession, recordSave, getState, setState,
+  getSettings, saveSettings, recordSession, recordSave, getState, setState,
   listBackups, loadBackup, saveBackup, removeBackup
 };

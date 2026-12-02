@@ -8,9 +8,9 @@ const store = require('../lib/store');
 const helper = require('../lib/helper');
 const builds = require('../lib/moorhenBuilds');
 const sessions = require('../lib/viewerSessions');
-const serverFiles = require('../lib/serverFiles');
 const projects = require('../lib/projects');
 const { userContext, monomerLibrary } = require('../lib/context');
+const { siteConfig, cleanPath } = require('../lib/siteConfig');
 
 function sendError(res, err) {
   if (err instanceof helper.HelperError) {
@@ -77,11 +77,11 @@ module.exports = function buildApiRouter(api, { viewerBase }) {
   router.get('/status', auth, view, async (req, res) => {
     try {
       const ctx = await userContext(api, req.user);
-      const inst = helper.installed();
+      const inst = helper.installed(ctx.site.helperPath);
       let serverFilesState = { ok: false, reason: ctx.account.ok ? inst.reason : ctx.account.reason };
       if (ctx.account.ok && inst.ok) {
         try {
-          const ping = await helper.call(ctx.account.name, { op: 'ping' });
+          const ping = await helper.call(ctx.site.helperPath, ctx.account.name, { op: 'ping' });
           serverFilesState = ping.uid === ctx.account.uid ? { ok: true } : { ok: false, reason: 'The file helper answered as another account.' };
         } catch (err) {
           serverFilesState = { ok: false, reason: err.message };
@@ -93,6 +93,8 @@ module.exports = function buildApiRouter(api, { viewerBase }) {
         defaultChannel: ctx.settings.defaultChannel,
         account: ctx.account.ok ? ctx.account.name : null,
         serverFiles: serverFilesState,
+        siteFolders: ctx.site.roots.map(r => (r === '~' ? 'your home' : r)),
+        myFolders: ctx.extraRoots,
         projectsAvailable: projects.available(api),
         help: docsSnapshot() ? { path: `${helpBase}/index.html`, ...docsSnapshot() } : null
       });
@@ -126,20 +128,42 @@ module.exports = function buildApiRouter(api, { viewerBase }) {
     }
   });
 
+  // The user's own extra folders (on top of the site's), opened as the user.
+  router.put('/my/folders', auth, view, async (req, res) => {
+    try {
+      if (req.user.viewAs) return res.status(403).json({ error: 'view_as', message: 'Read-only while viewing as someone else.' });
+      const raw = Array.isArray((req.body || {}).folders) ? req.body.folders : [];
+      if (raw.length > 10) return res.status(400).json({ error: 'too_many', message: 'At most 10 folders.' });
+      const folders = [];
+      for (const item of raw) {
+        const p = String(item || '').trim();
+        if (!p) continue;
+        if (!cleanPath(p)) return res.status(400).json({ error: 'bad_folder', message: `Not allowed: ${p}. Give an absolute folder (not /, without hidden or . / .. parts).` });
+        if (!folders.includes(p)) folders.push(p);
+      }
+      await store.setState(api.pool, req.user.id, 'extraRoots', folders);
+      res.json({ folders });
+    } catch (err) {
+      sendError(res, err);
+    }
+  });
+
   // ---- administrators ----
 
   router.get('/admin/settings', auth, admin, async (req, res) => {
     try {
       const settings = await store.getSettings(api.pool);
-      const inst = helper.installed();
+      const site = siteConfig(api);
+      const inst = helper.installed(site.helperPath);
       res.json({
         ...settings,
-        defaultRoots: store.DEFAULT_ROOTS,
         channels: builds.publicList(),
         appsOrigin: appsOrigin(),
-        monomerLibraryFound: !!monomerLibrary(settings),
-        monomerLibraryDefault: store.DEFAULT_MONOMERS,
-        helper: { path: helper.HELPER, installed: inst.ok, reason: inst.reason || null }
+        site: {
+          HELPER_PATH: { set: site.set.HELPER_PATH, ok: inst.ok, note: inst.ok ? 'installed' : inst.reason },
+          ROOTS: { set: site.set.ROOTS, ok: site.roots.length > 0, note: site.roots.length ? site.roots.join(', ') : 'not configured: users have only their own extra folders' },
+          MONOMER_LIBRARY: { set: site.set.MONOMER_LIBRARY, ok: !!monomerLibrary(site), note: monomerLibrary(site) ? 'found' : 'not configured or not a monomer library: Moorhen uses its bundled monomers' }
+        }
       });
     } catch (err) {
       sendError(res, err);
@@ -151,24 +175,8 @@ module.exports = function buildApiRouter(api, { viewerBase }) {
       const body = req.body || {};
       const defaultChannel = body.defaultChannel === 'dev' ? 'dev' : body.defaultChannel === 'stable' ? 'stable' : null;
       if (!defaultChannel) return res.status(400).json({ error: 'bad_channel', message: 'Default build must be Stable or Dev.' });
-      const raw = Array.isArray(body.roots) ? body.roots : [];
-      if (raw.length > 20) return res.status(400).json({ error: 'too_many', message: 'At most 20 folders.' });
-      const roots = [];
-      for (const item of raw) {
-        const p = String(item || '').trim();
-        if (!p) continue;
-        if (p !== serverFiles.HOME && (!path.isAbsolute(p) || p === '/' || p.split('/').some(s => s === '..' || s === '.' || s.startsWith('.')))) {
-          return res.status(400).json({ error: 'bad_folder', message: `Not allowed: ${p}. Use ~ for each user's home, or an absolute folder (not /, without hidden or . / .. parts).` });
-        }
-        if (!roots.includes(p)) roots.push(p);
-      }
-      const monomerLibraryPath = String(body.monomerLibrary || '').trim();
-      if (monomerLibraryPath && (!path.isAbsolute(monomerLibraryPath) || !monomerLibrary({ monomerLibrary: monomerLibraryPath }))) {
-        return res.status(400).json({ error: 'bad_monomers', message: `Not a CCP4 monomer library folder (it needs the one-letter subfolders a/, b/, ...): ${monomerLibraryPath}` });
-      }
-      await store.saveSettings(api.pool, { defaultChannel, roots, monomerLibrary: monomerLibraryPath }, req.user.id);
-      const saved = await store.getSettings(api.pool);
-      res.json({ ...saved, monomerLibraryFound: !!monomerLibrary(saved) });
+      await store.saveSettings(api.pool, { defaultChannel }, req.user.id);
+      res.json(await store.getSettings(api.pool));
     } catch (err) {
       sendError(res, err);
     }

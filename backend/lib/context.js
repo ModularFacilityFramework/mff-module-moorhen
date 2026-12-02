@@ -6,20 +6,24 @@ const path = require('path');
 const store = require('./store');
 const identity = require('./identity');
 const serverFiles = require('./serverFiles');
+const { siteConfig } = require('./siteConfig');
 
 async function userContext(api, user) {
   const settings = await store.getSettings(api.pool);
+  const site = siteConfig(api);
   const account = await identity.serverAccount(user);
-  const roots = serverFiles.rootsFor(account, settings);
-  return { user, account, settings, roots };
+  const extra = await store.getState(api.pool, user.id, 'extraRoots');
+  const extraRoots = Array.isArray(extra) ? extra.filter(r => typeof r === 'string') : [];
+  const roots = serverFiles.rootsFor(account, site, extraRoots);
+  return { user, account, settings, site, extraRoots, roots };
 }
 
-// CCP4 monomer library (ligand restraints) given to the viewer: the folder
-// set in Settings (default: CLIBD_MON, else the facility's CCP4 folder).
-// Returns its real path, or null when it is not a monomer library (the
-// viewer then uses the monomers bundled with Moorhen).
-function monomerLibrary(settings) {
-  const c = settings && settings.monomerLibrary;
+// CCP4 monomer library (ligand restraints) given to the viewer:
+// MODULE_MOORHEN_MONOMER_LIBRARY. Returns its real path, or null when not
+// configured or not a monomer library (the viewer then uses the monomers
+// bundled with Moorhen).
+function monomerLibrary(site) {
+  const c = site && site.monomerLibrary;
   if (!c || !path.isAbsolute(c)) return null;
   try {
     const real = fs.realpathSync(c);
