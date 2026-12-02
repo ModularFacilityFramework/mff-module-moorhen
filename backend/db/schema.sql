@@ -22,22 +22,24 @@ CREATE TABLE IF NOT EXISTS moorhen_settings (
 CREATE TABLE IF NOT EXISTS moorhen_sessions (
   id BIGINT AUTO_INCREMENT PRIMARY KEY,
   user_id BIGINT NOT NULL,
-  project_id BIGINT NOT NULL,
-  channel VARCHAR(16) NOT NULL,
+  project_id BIGINT NOT NULL DEFAULT 0,
+  channel VARCHAR(16) NOT NULL DEFAULT 'stable',
   opened_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
   KEY idx_project (project_id, opened_at),
   KEY idx_user (user_id, opened_at)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
 -- Every model saved from Moorhen to the server (written as the user).
-CREATE TABLE IF NOT EXISTS moorhen_saves (
+-- (v0.1.3 had a table moorhen_saves with other NOT NULL columns; it is no
+-- longer used, and this one has a new name so no migration is needed.)
+CREATE TABLE IF NOT EXISTS moorhen_saved_models (
   id BIGINT AUTO_INCREMENT PRIMARY KEY,
   session_id BIGINT NULL,
   user_id BIGINT NOT NULL,
-  project_id BIGINT NOT NULL,
-  account_name VARCHAR(32) NOT NULL,
+  project_id BIGINT NOT NULL DEFAULT 0,
+  account_name VARCHAR(32) NOT NULL DEFAULT '',
   file_path VARCHAR(4096) NOT NULL,
-  size_bytes BIGINT NOT NULL,
+  size_bytes BIGINT NOT NULL DEFAULT 0,
   created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
   KEY idx_project (project_id, created_at),
   KEY idx_user (user_id, created_at)
@@ -50,10 +52,10 @@ CREATE TABLE IF NOT EXISTS moorhen_saves (
 CREATE TABLE IF NOT EXISTS moorhen_backups (
   id BIGINT AUTO_INCREMENT PRIMARY KEY,
   user_id BIGINT NOT NULL,
-  project_id BIGINT NOT NULL,
+  project_id BIGINT NOT NULL DEFAULT 0,
   ser_no VARCHAR(191) NOT NULL,
   meta MEDIUMTEXT NOT NULL,
-  size_bytes BIGINT NOT NULL,
+  size_bytes BIGINT NOT NULL DEFAULT 0,
   updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
   UNIQUE KEY uq_backup (user_id, project_id, ser_no)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;

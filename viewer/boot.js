@@ -23,6 +23,27 @@ let instance = null;
 let browse = { root: null, path: '' };
 let toastTimer = null;
 
+// Start-up progress, shown on the MFF page's status line (and here).
+function report(step, text, isError) {
+  if (embedded && cfg.parentOrigin) {
+    try {
+      window.parent.postMessage({ type: 'moorhen-progress', step, text, error: !!isError }, cfg.parentOrigin);
+    } catch (_) {
+      // parent gone
+    }
+  }
+  if (isError) console.error(`[moorhen] ${text}`);
+}
+report('page', 'Moorhen page loaded');
+window.addEventListener('error', e => {
+  const where = e.filename ? ` (${e.filename}${e.lineno ? `:${e.lineno}` : ''})` : '';
+  report('error', `Error: ${e.message || 'unknown'}${where}`, true);
+});
+window.addEventListener('unhandledrejection', e => {
+  const r = e.reason;
+  report('error', `Error: ${(r && (r.message || String(r))) || 'unknown'}`, true);
+});
+
 function toast(text, isError) {
   const el = $('toast');
   el.textContent = text;
@@ -53,6 +74,7 @@ async function jsonFetch(url, opts) {
 }
 
 // ---------- 1. isolation ----------
+report('isolated', `Cross-origin isolated: ${window.crossOriginIsolated ? 'yes' : 'no'}`, !window.crossOriginIsolated);
 if (!window.crossOriginIsolated || typeof SharedArrayBuffer === 'undefined') {
   const el = $('blocked');
   const a = document.createElement('a');
@@ -273,7 +295,14 @@ function backupStorage(mod) {
 
 // ---------- 2. Moorhen ----------
 async function startMoorhen() {
-  const mod = await import(`${cfg.assets}/moorhen.js`);
+  const moduleUrl = `${cfg.assets}/moorhen.js`;
+  report('assets', `Loading Moorhen ${cfg.channel} ${cfg.version}…`);
+  let mod;
+  try {
+    mod = await import(moduleUrl);
+  } catch (err) {
+    throw new Error(`could not load ${new URL(moduleUrl, window.location.href).href}: ${err.message || err}`);
+  }
   mod.registerMoorhenWebComponent();
   const el = document.createElement('moorhen-web-component');
   el.id = 'moorhen';
@@ -283,8 +312,10 @@ async function startMoorhen() {
   const storage = backupStorage(mod);
   if (storage) el.backupStorage = storage;
   $('stage').appendChild(el);
+  report('wasm', 'Starting Coot (WebAssembly, about 40 MB the first time)…');
   instance = await el.getMoorhenInstance();
   await instance.execWhenReady(() => undefined);
+  report('ready', 'Moorhen ready');
 
   // ---------- 3. our entries in Moorhen's own menus ----------
   const menu = instance.menuSystem;
@@ -305,4 +336,5 @@ async function startMoorhen() {
 fillRoots();
 startMoorhen().catch(err => {
   toast(`Moorhen did not start: ${err.message || err}`, true);
+  report('error', `Moorhen did not start: ${err.message || err}`, true);
 });

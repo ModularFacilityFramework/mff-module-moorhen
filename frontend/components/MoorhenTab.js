@@ -13,15 +13,23 @@ import { errorStyle, errorText } from './styles';
 const ID = manifest.id;
 export const BUILD_KEY = `${ID}.settings.build`;
 
+const PAGE_TIMEOUT_MS = 20000;
+const START_TIMEOUT_MS = 180000;
+
+// One line under the project tabs while Moorhen starts: each step, or the
+// error in plain words. It disappears once Moorhen is ready.
 function MoorhenFrame({ coreApi, status, projectId }) {
   const { api, usePageState } = coreApi;
   const useHoldReload = typeof coreApi.useHoldReload === 'function' ? coreApi.useHoldReload : () => undefined;
   const [build] = usePageState(BUILD_KEY, '', ['', 'stable', 'dev']);
   const [url, setUrl] = useState('');
   const [ownTab, setOwnTab] = useState('');
-  const [error, setError] = useState('');
+  const [step, setStep] = useState({ text: '', error: false });
+  const [ready, setReady] = useState(false);
   const requested = useRef('');
+  const heard = useRef(false);
   const channel = build || status.defaultChannel;
+  const origin = status.appsOrigin;
 
   useHoldReload(!!url && !ownTab, 'Moorhen is open: reloading would lose unsaved work in it.');
 
@@ -31,25 +39,61 @@ function MoorhenFrame({ coreApi, status, projectId }) {
     requested.current = key;
     setUrl('');
     setOwnTab('');
-    setError('');
+    setReady(false);
+    heard.current = false;
+    setStep({ text: `Asking the server to open Moorhen (${channel}) in this project…`, error: false });
     api.post(`/${ID}/open`, { channel, projectId })
-      .then(res => setUrl(res.data.url))
-      .catch(err => setError(errorText(err)));
-  }, [api, projectId, channel]);
+      .then(async res => {
+        const frameUrl = res.data.url;
+        setStep({ text: `Checking that ${origin} can be reached…`, error: false });
+        try {
+          // Any answer (even a refusal) proves the address can be reached.
+          await fetch(frameUrl.replace(/\/open\?.*$/, '/ping'), { mode: 'no-cors', credentials: 'omit', cache: 'no-store' });
+        } catch (_) {
+          setStep({ text: `Cannot reach ${origin} (blocked by a firewall or proxy, or offline). Moorhen runs on that address; ask IT to open it for your network.`, error: true });
+          return;
+        }
+        setStep({ text: `Loading the Moorhen page from ${origin}…`, error: false });
+        setUrl(frameUrl);
+      })
+      .catch(err => setStep({ text: `The server did not open Moorhen: ${errorText(err)}`, error: true }));
+  }, [api, projectId, channel, origin]);
+
+  // Nothing heard from the page in time, or Moorhen never ready.
+  useEffect(() => {
+    if (!url || ready) return undefined;
+    const t1 = setTimeout(() => {
+      if (!heard.current) setStep({ text: `The Moorhen page from ${origin} did not start within ${PAGE_TIMEOUT_MS / 1000} s (blocked, offline, or it failed to load: see the browser console).`, error: true });
+    }, PAGE_TIMEOUT_MS);
+    const t2 = setTimeout(() => {
+      setStep(prev => (prev.error ? prev : { text: `Moorhen is still not ready after ${START_TIMEOUT_MS / 60000} minutes. Last step: ${prev.text}`, error: true }));
+    }, START_TIMEOUT_MS);
+    return () => { clearTimeout(t1); clearTimeout(t2); };
+  }, [url, ready, origin]);
 
   const onMessage = useCallback(event => {
-    if (event.origin !== status.appsOrigin) return;
+    if (event.origin !== origin) return;
     const d = event.data;
-    if (d && d.type === 'moorhen-needs-own-tab' && typeof d.url === 'string' && d.url.startsWith(`${status.appsOrigin}/`)) {
+    if (!d || typeof d !== 'object') return;
+    if (d.type === 'moorhen-needs-own-tab' && typeof d.url === 'string' && d.url.startsWith(`${origin}/`)) {
       setOwnTab(d.url);
+      return;
     }
-  }, [status.appsOrigin]);
+    if (d.type === 'moorhen-progress' && typeof d.text === 'string') {
+      heard.current = true;
+      if (d.step === 'ready') {
+        setReady(true);
+        setStep({ text: '', error: false });
+      } else {
+        setStep({ text: d.text.slice(0, 500), error: !!d.error });
+      }
+    }
+  }, [origin]);
   useEffect(() => {
     window.addEventListener('message', onMessage);
     return () => window.removeEventListener('message', onMessage);
   }, [onMessage]);
 
-  if (error) return <div style={errorStyle}>{error}</div>;
   if (ownTab) {
     return (
       <div style={{ fontSize: '14px', padding: '8px 0' }}>
@@ -57,15 +101,24 @@ function MoorhenFrame({ coreApi, status, projectId }) {
       </div>
     );
   }
-  if (!url) return <div>Loading Moorhen…</div>;
   return (
-    <iframe
-      key={url}
-      title="Moorhen"
-      src={url}
-      allow="cross-origin-isolated; fullscreen; clipboard-read; clipboard-write"
-      style={{ display: 'block', width: '100%', height: 'calc(100vh - 200px)', minHeight: '520px', border: '1px solid #dee2e6', borderRadius: '4px' }}
-    />
+    <div>
+      {step.text && (
+        <div role="status" aria-live="polite" style={{ fontSize: '13px', margin: '0 0 6px', color: step.error ? '#dc3545' : '#666' }}>
+          {step.text}
+        </div>
+      )}
+      {url && (
+        <iframe
+          key={url}
+          title="Moorhen"
+          src={url}
+          onLoad={() => setStep(prev => (heard.current || prev.error ? prev : { text: 'Moorhen page received, starting…', error: false }))}
+          allow="cross-origin-isolated; fullscreen; clipboard-read; clipboard-write"
+          style={{ display: 'block', width: '100%', height: 'calc(100vh - 200px)', minHeight: '520px', border: '1px solid #dee2e6', borderRadius: '4px' }}
+        />
+      )}
+    </div>
   );
 }
 
@@ -89,7 +142,7 @@ function MoorhenTab({ coreApi }) {
     <ProjectTabs rememberAs={`${ID}.viewer`} moduleId={ID}>
       {selection => {
         if (!selection.ready) return null;
-        if (!selection.projectId) return null;
+        if (!selection.projectId) return <div style={{ fontSize: '13px', color: '#666' }}>Choose a project above to open Moorhen in it.</div>;
         return <MoorhenFrame coreApi={coreApi} status={status} projectId={selection.projectId} />;
       }}
     </ProjectTabs>

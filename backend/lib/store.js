@@ -64,7 +64,7 @@ async function recordSession(pool, { userId, projectId, channel }) {
 
 async function recordSave(pool, row) {
   const r = await withConn(pool, c => c.query(
-    'INSERT INTO moorhen_saves (session_id, user_id, project_id, account_name, file_path, size_bytes) VALUES (?, ?, ?, ?, ?, ?)',
+    'INSERT INTO moorhen_saved_models (session_id, user_id, project_id, account_name, file_path, size_bytes) VALUES (?, ?, ?, ?, ?, ?)',
     [row.sessionId, row.userId, row.projectId, row.accountName, row.filePath, row.size]
   ));
   return Number(r.insertId);
