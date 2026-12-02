@@ -13,35 +13,18 @@ Moorhen (https://moorhen.org), the Coot-based molecular graphics program for the
 
 ## Identity, folders, permissions
 
-- **Identity:** the server account is the one whose name is exactly the MFF username (university IDs such as `c2049725`, found with `getent`/SSSD). It is refused if there is no such account, for root, for uid < 1000, and for `nobody`. This is the same rule as mff-doppio. A matching name does not prove who someone is, so check usernames when approving MFF accounts.
-- **Run as the user:** every listing, read and save runs **as that account** through one root-owned helper:
-
-      /usr/bin/sudo -n -u <user> -- /usr/local/libexec/mff-moorhen/moorhen-files
-
-  It takes no arguments and gets one JSON request on standard input. The kernel decides every access, and saved files belong to the user (mode 0644, never replacing a file).
-- **Folders:** set in Settings. The default is `~` (the user's home), `<data-folder>` and `<local-folder>`. Users go into them as far as their account may. The helper refuses hidden names, `.`/`..`, and paths or links leading out of a folder.
+- **Identity:** the server account is the one matching the signed-in MFF user. Accounts that may not be used are refused. The exact rule is in the internal notes.
+- **Run as the user:** every listing, read and save runs **as that account**, through a small root-installed helper (`helper/moorhen-files` in this repo). The kernel decides every access, and saved files belong to the user. A file is never replaced.
+- **Folders:** set in Settings; by default the user's home plus the facility data folders. Users go into them as far as their account may. The helper refuses hidden names, `.`/`..`, and paths or links leading out of a folder.
 - **Projects:** a Moorhen window opens in the project chosen in the tabs (read access needed); saving needs write access to that project. What the project holds from Moorhen is recorded as **Science project items** (`callModuleAsUser('science', 'POST', '/external/projects/:id/items')`, as the user; manifest `requires: ["science"]`, `actsAsUsers: true`). They show on the project page and in the project tabs' counts, visible by the project's sharing:
   - `session`: a Moorhen window, recorded once it does real work (first server file opened or model saved), not on every visit;
   - `model`: each saved model, titled with its path.
 
   Core events (`coreApi.events`) are not in core yet. They will be used, feature-tested, once they are.
 
-### Install the helper (root, once per new helper version)
+### Install the helper
 
-From a checkout of this repo:
-
-    sudo install -d -o root -g root -m 0755 /usr/local/libexec/mff-moorhen
-    sudo install -o root -g root -m 0755 helper/moorhen-files /usr/local/libexec/mff-moorhen/moorhen-files
-    sha256sum /usr/local/libexec/mff-moorhen/moorhen-files    # must be 9f28d79e310b64889a42d34ab6e4b11fe58ad5e90e3cb2f2947d20d217f30ace
-    sudo /usr/sbin/visudo -cf helper/sudoers.example
-    sudo install -o root -g root -m 0440 helper/sudoers.example /etc/sudoers.d/mff-moorhen
-    sudo /usr/sbin/visudo -c
-
-The sudoers line (the only non-comment line of `helper/sudoers.example`):
-
-    <backend-account> ALL=(%<facility-users-group>) NOPASSWD: /usr/local/libexec/mff-moorhen/moorhen-files ""
-
-`<backend-account>` is the account running the MFF backend on <server>; `""` means no arguments. The Settings tab says whether the helper is installed (root-owned, not writable by others). Each user's Settings tab says whether it works for them.
+Installed by root, once per new helper version. The commands, the checksum and the sudo rule are in the internal notes, not in this public repo (`helper/sudoers.example` is a template with placeholders). The Settings tab says whether the helper is installed (root-owned, not writable by others), and each user's Settings tab says whether it works for them.
 
 ## The two Moorhen builds (Stable and Dev)
 
@@ -86,7 +69,7 @@ Moorhen's WebAssembly uses threads, so it needs `SharedArrayBuffer`, so its page
   - The Claude desktop app's built-in browser has no WebGL, so Moorhen (moorhen.org too) cannot draw there.
 - Moorhen's scripting console is off (`allowScripting = false`, as the web component guide's start-up options allow).
 - Moorhen's own menus show some dates in Moorhen's own format: third-party UI, accepted.
-- Ligand restraints: the **CCP4 monomer library folder** is a setting on the Settings tab. The default is `CLIBD_MON` if the backend has it, otherwise `<ccp4-folder>/lib/data/monomers`. It is served read-only on the same origin.
+- Ligand restraints: the **CCP4 monomer library folder** is a setting on the Settings tab. The default is `CLIBD_MON` if the backend has it, otherwise the facility's CCP4 installation (see the internal notes). It is served read-only on the same origin.
 
 ## Licences
 
@@ -96,25 +79,18 @@ Moorhen's WebAssembly uses threads, so it needs `SharedArrayBuffer`, so its page
 
 ## Tests done
 
-- **v0.1.3 (02/12/2026)**: headless Chrome 158, both builds. Moorhen inside the page with Coot's tutorial PDB and MTZ from <server>; the maps drew; a save came back as a 1465-atom mmCIF. In Firefox 153 ESR, the frame offers its own tab, and that works.
-- **This version**, focused API tests on a stand-in core (26 pass):
-  - username = account; an unknown username is refused with a reason;
-  - project access to open; a read-only project cannot save;
-  - browse `~` and `<data-folder>` through the helper (run directly as <backend-account>; no root here);
-  - `..` and hidden names refused;
-  - the real PDB read byte-identical;
-  - the save is owned by <backend-account>, 0644, never overwritten;
-  - backups per user and project (2.5 MB chunked; list without data);
-  - "no sudo rule" is reported plainly;
-  - another user cannot use a viewer session.
-- **v0.1.5, with the helper installed on <server> (checksum matches) and real sudo**, two real accounts:
-  - the status works for both;
+- **v0.1.3 (02/12/2026)**: headless Chrome 158, both builds. Moorhen ran inside the page with Coot's tutorial PDB and MTZ from the server; the maps drew; a save came back as a 1465-atom mmCIF. In Firefox 153 ESR, the frame offered its own tab, and that worked.
+- **v0.1.4/0.1.5**, API tests on a stand-in core:
+  - user = account; an unknown user is refused with a reason;
+  - project read/write checks;
+  - browsing through the helper; `..` and hidden names refused;
+  - files read byte-identical; saves owned by the user, 0644, never overwritten;
+  - backups per user and project; project items recorded as the user.
+- **With the helper installed on the server and real sudo**, two real accounts:
   - each account's home root is its own;
-  - the kernel denies the second account on a 700 folder of the first and lets the owner in;
-  - it may read a world-readable file but cannot write in the other's folder;
-  - MTZ read identical; the save is owned by the user, 0644;
-  - project items: one session item after real work, one model item per save, none in a read-only project.
-- **Not tested yet**: a real mff-core, production's Apache, Safari, a browser walk of v0.1.4/0.1.5.
+  - the kernel refuses one account on the other's private folder and lets the owner in;
+  - no writing in another account's folder.
+- **Not tested yet**: a real mff-core, the production web server in front of the apps port, Safari, a browser walk of v0.1.4/0.1.5.
 
 ---
 

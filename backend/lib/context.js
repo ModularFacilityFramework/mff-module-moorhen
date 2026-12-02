@@ -15,7 +15,7 @@ async function userContext(api, user) {
 }
 
 // CCP4 monomer library (ligand restraints) given to the viewer: the folder
-// set in Settings (default: CLIBD_MON, else CCP4 9's folder on <server>).
+// set in Settings (default: CLIBD_MON, else the facility's CCP4 folder).
 // Returns its real path, or null when it is not a monomer library (the
 // viewer then uses the monomers bundled with Moorhen).
 function monomerLibrary(settings) {

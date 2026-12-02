@@ -1,5 +1,5 @@
 // Who the signed-in user is on the server: the Unix account whose name is
-// exactly their MFF username (university IDs such as c2049725, ntm109, found
+// exactly their MFF username (as resolved by the system's account database,
 // through getent / SSSD). Refused: no such account, root, uid < 1000, nobody.
 // The same rule as mff-doppio's "run as the logged user".
 const { execFile } = require('child_process');
