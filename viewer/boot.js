@@ -1,4 +1,4 @@
-// The Moorhen page (served by routes/viewerRoutes.js on the apps origin),
+// The Moorhen page (served by routes/viewerRoutes.js on MFF's own address),
 // built the way Moorhen's web component guide documents it
 // (https://moorhen.org/docs/guides/developer/: webcomponent-setup,
 // webcomponent-instance-api, webcomponent-menu, webcomponent-events).
@@ -25,9 +25,9 @@ let toastTimer = null;
 
 // Start-up progress, shown on the MFF page's status line (and here).
 function report(step, text, isError) {
-  if (embedded && cfg.parentOrigin) {
+  if (embedded) {
     try {
-      window.parent.postMessage({ type: 'moorhen-progress', step, text, error: !!isError }, cfg.parentOrigin);
+      window.parent.postMessage({ type: 'moorhen-progress', step, text, error: !!isError }, window.location.origin);
     } catch (_) {
       // parent gone
     }
@@ -84,8 +84,8 @@ if (!window.crossOriginIsolated || typeof SharedArrayBuffer === 'undefined') {
   a.textContent = embedded ? 'This browser runs Moorhen only in its own tab: open Moorhen' : 'Moorhen cannot start here (the page is not cross-origin isolated).';
   el.appendChild(a);
   el.hidden = false;
-  if (embedded && cfg.parentOrigin) {
-    window.parent.postMessage({ type: 'moorhen-needs-own-tab', url: ownTabUrl }, cfg.parentOrigin);
+  if (embedded) {
+    window.parent.postMessage({ type: 'moorhen-needs-own-tab', url: ownTabUrl }, window.location.origin);
   }
   throw new Error('not cross-origin isolated');
 }
@@ -253,7 +253,7 @@ async function saveModel() {
   try {
     const text = await mol.getAtoms($('save-format').value);
     const url = `${sessionBase}/save?root=${encodeURIComponent(browse.root)}&path=${encodeURIComponent(browse.path)}&name=${encodeURIComponent(name)}`;
-    const saved = await jsonFetch(url, { method: 'POST', headers: { 'Content-Type': 'text/plain' }, body: text });
+    const saved = await jsonFetch(url, { method: 'POST', headers: { 'Content-Type': 'application/octet-stream' }, body: text });
     result.textContent = `Saved: ${saved.path} (${humanSize(saved.size)})`;
   } catch (err) {
     result.textContent = err.message;
@@ -277,7 +277,8 @@ function backupStorage(mod) {
   const base = `${sessionBase}/backups`;
   return mod.createCallbackBackupStorage({
     save: async (backup) => {
-      await jsonFetch(base, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(backup) });
+      // octet-stream: core's JSON parser (1 MB limit) leaves it to the module
+      await jsonFetch(base, { method: 'POST', headers: { 'Content-Type': 'application/octet-stream' }, body: JSON.stringify(backup) });
       return String(backup.serNo);
     },
     load: async (serNo) => {

@@ -1,16 +1,22 @@
-// The Moorhen viewer, served only on core's apps origin (manifest
-// identifiedRoutes: { path: "/viewer", origin: "apps" }). Signed in by this
-// module's own cookie (see ../lib/viewerSessions.js); core runs `identify`
-// below on every request, then its module and page checks.
+// The Moorhen viewer, served on MFF's own address through the main backend
+// (manifest identifiedRoutes: { path: "/viewer" }): the page, Moorhen's
+// assets and WebAssembly, and the user's files. The browser loads these by
+// itself (frame, scripts, workers, wasm) and cannot add MFF's access-token
+// header, so they are signed in by this module's own HttpOnly cookie, set
+// from a one-use link the MFF page asks for (../lib/viewerSessions.js); core
+// runs `identify` below on every request, then its module and page checks.
 //
-// Every response carries the cross-origin isolation headers Moorhen needs
-// for SharedArrayBuffer (its WebAssembly uses threads):
+// Every /viewer response (and only those; MFF's own pages are untouched)
+// carries the cross-origin isolation headers Moorhen needs for
+// SharedArrayBuffer (its WebAssembly uses threads):
 //   Cross-Origin-Opener-Policy: same-origin      (own tab)
 //   Cross-Origin-Embedder-Policy: require-corp   (own tab)
-//   Document-Isolation-Policy: isolate-and-require-corp (inside an MFF page,
+//   Document-Isolation-Policy: isolate-and-require-corp (inside the MFF page,
 //     browsers that support it, i.e. Chromium-based ones)
 //   Cross-Origin-Resource-Policy: same-origin
-// Everything the page loads comes from this same origin, so nothing needs CORS.
+//   and the page's Content-Security-Policy, which also applies to Moorhen's
+//   workers (they take it from their own response).
+// Everything comes from the same origin, so nothing needs CORS.
 //
 // Server files are listed, read and written AS the signed-in user through
 // the root-owned file helper (../lib/helper.js).
@@ -41,14 +47,6 @@ function readCookie(req, name) {
   return null;
 }
 
-function isolation(req, res, next) {
-  res.setHeader('Cross-Origin-Opener-Policy', 'same-origin');
-  res.setHeader('Cross-Origin-Embedder-Policy', 'require-corp');
-  res.setHeader('Document-Isolation-Policy', 'isolate-and-require-corp');
-  res.setHeader('Cross-Origin-Resource-Policy', 'same-origin');
-  res.setHeader('X-Content-Type-Options', 'nosniff');
-  next();
-}
 
 // Scripts only from this origin. Moorhen's bundled gemmi (embind) builds
 // functions with `new Function`, and Moorhen's own scripting console runs
@@ -67,14 +65,27 @@ const PAGE_CSP = [
   "form-action 'none'"
 ].join('; ');
 
+function isolation(req, res, next) {
+  res.setHeader('Cross-Origin-Opener-Policy', 'same-origin');
+  res.setHeader('Cross-Origin-Embedder-Policy', 'require-corp');
+  res.setHeader('Document-Isolation-Policy', 'isolate-and-require-corp');
+  res.setHeader('Cross-Origin-Resource-Policy', 'same-origin');
+  res.setHeader('Content-Security-Policy', PAGE_CSP);
+  res.setHeader('X-Content-Type-Options', 'nosniff');
+  next();
+}
+
 function escapeJsonForHtml(obj) {
   return JSON.stringify(obj).replace(/</g, '\\u003c').replace(/>/g, '\\u003e').replace(/&/g, '\\u0026');
 }
 
 function readBody(req, limit) {
   return new Promise((resolve, reject) => {
+    // The viewer sends application/octet-stream, which core's JSON parser
+    // (1 MB limit on MFF's address) leaves alone; cover the other cases too.
     if (Buffer.isBuffer(req.body)) return resolve(req.body);
     if (typeof req.body === 'string') return resolve(Buffer.from(req.body));
+    if (req.body && typeof req.body === 'object' && req.readableEnded) return resolve(Buffer.from(JSON.stringify(req.body)));
     const chunks = [];
     let size = 0;
     req.on('data', c => {
@@ -135,9 +146,8 @@ module.exports = function buildViewerRouter(api, { viewerBase, moduleVersion }) 
     const maxAge = Math.floor(sessions.LOGIN_MS / 1000);
     res.setHeader('Set-Cookie', `${COOKIE}=${encodeURIComponent(r.login.id)}; Path=${viewerBase}; HttpOnly; SameSite=Strict; Max-Age=${maxAge}${secure ? '; Secure' : ''}`);
     res.setHeader('Cache-Control', 'no-store');
-    // Not an HTTP redirect: Firefox labels a redirected frame load from MFF's
-    // address as cross-site, which core's check refuses. A page that moves on
-    // by itself is a same-origin navigation in every browser.
+    // A page that moves on by itself (not an HTTP redirect): the move is a
+    // same-origin navigation in every browser, which core's check accepts.
     const next = `${viewerBase}/s/${r.session.id}/`;
     res.setHeader('Content-Security-Policy', "default-src 'none'");
     res.type('html').send(`<!doctype html><html><head><meta charset="utf-8"><meta http-equiv="refresh" content="0;url=${next}"><title>Moorhen</title></head><body><p>Opening Moorhen… <a href="${next}">continue</a></p></body></html>`);
@@ -176,8 +186,7 @@ module.exports = function buildViewerRouter(api, { viewerBase, moduleVersion }) 
         lastFolder,
         canSave: !req.user.viewAs && access.canWrite && !filesProblem,
         readOnlyReason: access.canWrite ? null : 'This project is read-only for you, so models cannot be saved from it.',
-        helpUrl: s.helpUrl || null,
-        parentOrigin: s.parentOrigin || null
+        helpUrl: s.helpUrl || null
       };
       const html = fs.readFileSync(path.join(VIEWER_DIR, 'index.html'), 'utf8')
         .replace('__CONFIG__', escapeJsonForHtml(cfg))

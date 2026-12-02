@@ -1,7 +1,7 @@
 {
   "id": "moorhen",
   "label": "Moorhen",
-  "version": "0.1.9",
+  "version": "0.1.10",
   "tablePrefix": "moorhen_",
   "mountPath": "/moorhen",
   "backendEntry": "backend/index.js",
@@ -12,8 +12,7 @@
   "actsAsUsers": true,
   "identifiedRoutes": [
     {
-      "path": "/viewer",
-      "origin": "apps"
+      "path": "/viewer"
     }
   ],
   "pages": [

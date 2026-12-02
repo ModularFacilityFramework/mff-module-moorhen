@@ -57,31 +57,35 @@ Both are installed from npm with this module and served by MFF itself. **Nothing
 - Asset URLs carry the version, so browsers fetch the new files once and never mix versions.
 - Administrators set the default build on the Settings tab. Each user may pick the other build on the Moorhen tab.
 
-## Hosting: apps origin, headers, browsers
+## Hosting: same address as MFF, headers, browsers
 
 Moorhen's WebAssembly uses threads, so it needs `SharedArrayBuffer`, so its page must be **cross-origin isolated**.
 
-- The viewer is served only on **core's apps origin** (`coreApi.appsOrigin`; manifest `identifiedRoutes` `/viewer`, `"origin": "apps"`), never on MFF's own address. If the apps origin is not set up, the Moorhen tab says so.
-- Every viewer response carries:
+- Everything is served through MFF's own address and main backend, at `<api base>/moorhen/viewer/…`: the page, Moorhen's assets and WebAssembly, and the user's files. There is no second port and nothing extra in the web server.
+- Only the `/viewer` responses carry the isolation headers. MFF's own pages are untouched:
   - `Cross-Origin-Opener-Policy: same-origin`;
   - `Cross-Origin-Embedder-Policy: require-corp`;
   - `Document-Isolation-Policy: isolate-and-require-corp`;
-  - `Cross-Origin-Resource-Policy: same-origin`.
-- The page's `Content-Security-Policy` allows scripts only from its own origin. `'unsafe-eval'` is needed because Moorhen's bundled gemmi builds functions with `new Function`.
-- The documentation copy (`npm run moorhen:docs` refreshes it; `moorhen-docs/SNAPSHOT.json` says when) is served on MFF's own address at `/mff-api/moorhen/help/`. It is public and read-only, and it is sandboxed so its scripts cannot reach MFF. The licence of the docs is **not confirmed** (Moorhen itself is BSD-3-Clause). All files come from the same origin, so no CORS is needed. The web server in front must pass these headers through unchanged.
-- Sign-in on the apps origin:
-  1. The MFF page asks the backend for a one-use link (valid 60 s).
-  2. The link sets an HttpOnly, `SameSite=Strict` cookie for `/mff-api/moorhen/viewer` (8 h at most). It ends when the user's MFF sign-in ends, and a backend restart also ends it.
-  3. The cookie page moves on by itself to the viewer. It is not an HTTP redirect: Firefox labels a redirected frame load as cross-site.
-  4. Each opened viewer is bound to its user.
-- **Browsers, tested 02/12/2026 in headless browsers on the facility server:**
-  - **Inside the MFF page** needs `Document-Isolation-Policy`, which today only Chromium-based browsers have (Google Chrome 158 tested: works; Edge should behave the same, not tested).
-  - **Firefox** (153 ESR tested; v0.1.3) runs it in its own tab. The Moorhen tab then shows one line only, a link "Open Moorhen in its own tab".
-  - **Safari**: not tested; expected to behave like Firefox.
+  - `Cross-Origin-Resource-Policy: same-origin`;
+  - the page's `Content-Security-Policy`, which Moorhen's workers also take from their own responses.
+
+  The module's headers replace core's defaults on these responses. The web server must pass them through unchanged.
+- Scripts come only from this origin. `'unsafe-eval'` is needed because Moorhen's bundled gemmi builds functions with `new Function`.
+- Sign-in:
+  1. The browser loads the frame, scripts, workers and WebAssembly by itself and cannot add MFF's access-token header. So the MFF page asks the backend for a one-use link (60 s, same address).
+  2. The link sets an HttpOnly, `SameSite=Strict` cookie whose path covers the viewer only (8 h at most). It ends when the user's MFF sign-in ends, and a backend restart also ends it.
+  3. Each opened viewer is bound to its user.
+- Requests the viewer sends (saves, backups) use `application/octet-stream`, so core's 1 MB JSON parser leaves them to the module.
+- Moorhen's code now runs on MFF's own origin, by the user's choice (02/12/2026). It is the npm package pinned with integrity hashes. Its scripting console is off. User files are read by its WebAssembly, never shown as HTML.
+- **Browsers:**
+  - **Inside the MFF page** needs `Document-Isolation-Policy`, which today only Chromium-based browsers have. Tested in Google Chrome 158: the frame is isolated, and MFF's page is not.
+  - **Firefox / Safari** get one line on the Moorhen tab, "Open Moorhen in its own tab". That tab is the same viewer route, opened at top level with COOP/COEP.
   - The Claude desktop app's built-in browser has no WebGL, so Moorhen (moorhen.org too) cannot draw there.
-- Moorhen's scripting console is off (`allowScripting = false`, as the web component guide's start-up options allow).
+- While Moorhen starts, the Moorhen tab shows one status line with each step, or the error in plain words. The line disappears when Moorhen is ready.
+- Moorhen's scripting console is off (`allowScripting = false`).
 - Moorhen's own menus show some dates in Moorhen's own format: third-party UI, accepted.
-- Ligand restraints: the CCP4 monomer library folder (`MODULE_MOORHEN_MONOMER_LIBRARY`) is served read-only on the same origin.
+- Ligand restraints: the CCP4 monomer library folder (`MODULE_MOORHEN_MONOMER_LIBRARY`) is served read-only on the same address.
+- The documentation copy (`npm run moorhen:docs` refreshes it; `moorhen-docs/SNAPSHOT.json` says when) is served at `<api base>/moorhen/help/`. It is public and read-only, and sandboxed so its scripts cannot reach MFF. The licence of the docs is **not confirmed** (Moorhen itself is BSD-3-Clause).
 
 ## Licences
 
@@ -92,6 +96,11 @@ Moorhen's WebAssembly uses threads, so it needs `SharedArrayBuffer`, so its page
 ## Tests done
 
 - **v0.1.3 (02/12/2026)**: headless Chrome 158, both builds. Moorhen ran inside the page with Coot's tutorial PDB and MTZ from the server; the maps drew; a save came back as a 1465-atom mmCIF. In Firefox 153 ESR, the frame offered its own tab, and that worked.
+- **v0.1.10 (one origin, as in production)**: headless Chrome 158 against a stand-in core on ONE origin, with core-like default headers and the 1 MB JSON parser in front:
+  - the Moorhen frame is on MFF's address and cross-origin isolated; MFF's page is not;
+  - Moorhen's own File menu → "Open from server…" opened Coot's tutorial PDB and MTZ (maps drawn);
+  - "Save to server…" wrote a 1465-atom mmCIF as the user (real sudo);
+  - the own-tab route is isolated too.
 - **v0.1.4/0.1.5**, API tests on a stand-in core:
   - user = account; an unknown user is refused with a reason;
   - project read/write checks;

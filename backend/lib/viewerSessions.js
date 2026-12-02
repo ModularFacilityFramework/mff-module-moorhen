@@ -30,10 +30,10 @@ function sweep() {
 }
 setInterval(sweep, 60 * 1000).unref();
 
-function createTicket({ userId, channel, projectId, dbSessionId, helpUrl, parentOrigin }) {
+function createTicket({ userId, channel, projectId, dbSessionId, helpUrl }) {
   const id = token();
   tickets.set(id, {
-    userId, channel, projectId, dbSessionId, helpUrl: helpUrl || null, parentOrigin: parentOrigin || null,
+    userId, channel, projectId, dbSessionId, helpUrl: helpUrl || null,
     expires: Date.now() + TICKET_MS
   });
   return id;
@@ -58,7 +58,6 @@ function redeemTicket(id) {
     projectId: t.projectId,
     dbSessionId: t.dbSessionId,
     helpUrl: t.helpUrl,
-    parentOrigin: t.parentOrigin,
     created: Date.now(),
     files: new Map()
   };

@@ -48,15 +48,12 @@ function docsSnapshot() {
   }
 }
 
-const ORIGIN_RE = /^https?:\/\/[A-Za-z0-9.-]+(:\d{1,5})?$/;
-
 module.exports = function buildApiRouter(api, { viewerBase }) {
   const router = express.Router();
   const helpBase = viewerBase.replace(/\/viewer$/, '/help');
   const auth = api.authenticateToken;
   const view = api.requirePage('view');
   const admin = api.requirePage('admin');
-  const appsOrigin = () => (typeof api.appsOrigin === 'string' && api.appsOrigin.length > 0 ? api.appsOrigin : null);
 
   router.use('/help', express.static(path.join(DOCS_DIR, 'site'), {
     dotfiles: 'deny',
@@ -88,7 +85,6 @@ module.exports = function buildApiRouter(api, { viewerBase }) {
         }
       }
       res.json({
-        appsOrigin: appsOrigin(),
         channels: builds.publicList(),
         defaultChannel: ctx.settings.defaultChannel,
         account: ctx.account.ok ? ctx.account.name : null,
@@ -103,26 +99,23 @@ module.exports = function buildApiRouter(api, { viewerBase }) {
     }
   });
 
-  // Opens a viewer in a project: answers with a one-use link to the apps origin.
+  // Opens a viewer in a project: answers with a one-use link (same address)
+  // that signs the viewer frame in with its own cookie.
   router.post('/open', auth, view, async (req, res) => {
     try {
       if (req.user.viewAs) return res.status(403).json({ error: 'view_as', message: 'Moorhen cannot be opened while viewing as someone else.' });
-      if (!appsOrigin()) {
-        return res.status(409).json({ error: 'apps_origin_off', message: 'Moorhen needs MFF\'s second address for applications (APPS_ORIGIN), which is not set up on this server.' });
-      }
       const body = req.body || {};
       const channel = builds.get(body.channel) ? body.channel : null;
       if (!channel) return res.status(400).json({ error: 'bad_channel', message: 'Unknown or missing Moorhen build.' });
       const projectId = Number(body.projectId);
       const access = await projects.access(api, req.user, projectId);
       if (!access.canRead) return res.status(403).json({ error: 'no_project', message: 'You cannot open this project.' });
-      const origin = typeof req.headers.origin === 'string' && ORIGIN_RE.test(req.headers.origin) ? req.headers.origin : null;
-      const helpUrl = origin && docsSnapshot() ? `${origin}${helpBase}/index.html` : null;
+      const helpUrl = docsSnapshot() ? `${helpBase}/index.html` : null;
       const dbSessionId = await store.recordSession(api.pool, { userId: req.user.id, projectId, channel });
       const ticket = sessions.createTicket({
-        userId: req.user.id, channel, projectId, dbSessionId, helpUrl, parentOrigin: origin
+        userId: req.user.id, channel, projectId, dbSessionId, helpUrl
       });
-      res.json({ url: `${appsOrigin()}${viewerBase}/open?ticket=${encodeURIComponent(ticket)}` });
+      res.json({ url: `${viewerBase}/open?ticket=${encodeURIComponent(ticket)}` });
     } catch (err) {
       sendError(res, err);
     }
@@ -158,7 +151,6 @@ module.exports = function buildApiRouter(api, { viewerBase }) {
       res.json({
         ...settings,
         channels: builds.publicList(),
-        appsOrigin: appsOrigin(),
         site: {
           HELPER_PATH: { set: site.set.HELPER_PATH, ok: inst.ok, note: inst.ok ? 'installed' : inst.reason },
           ROOTS: { set: site.set.ROOTS, ok: site.roots.length > 0, note: site.roots.length ? site.roots.join(', ') : 'not configured: users have only their own extra folders' },

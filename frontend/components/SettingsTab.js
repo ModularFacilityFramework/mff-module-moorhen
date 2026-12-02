@@ -111,7 +111,6 @@ function FacilitySettings({ coreApi }) {
       </div>
       <p style={textStyle}>
         Site configuration, set by the server administrator in core's .env (keys MODULE_MOORHEN_*), read-only here.
-        {!settings.appsOrigin && ' MFF\'s apps address (APPS_ORIGIN) is not set up: Moorhen cannot open.'}
       </p>
       <table style={{ ...tableStyle, maxWidth: '760px' }}>
         <thead>

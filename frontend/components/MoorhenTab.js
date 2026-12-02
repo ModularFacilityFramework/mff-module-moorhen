@@ -2,10 +2,10 @@
 // projects), and under them Moorhen itself, opened at once in the chosen
 // project and filling the tab. Nothing else.
 //
-// Moorhen runs on core's apps origin (a separate address), signed in with a
-// one-use link this page asks the backend for. Inside this page it needs a
-// browser with Document-Isolation-Policy (Chromium-based); elsewhere the
-// frame tells this page, which then shows one line: a link to its own tab.
+// Moorhen runs on MFF's own address (the module's /viewer route), signed in
+// with a one-use link this page asks the backend for. Inside this page it
+// needs a browser with Document-Isolation-Policy (Chromium-based); elsewhere
+// the frame tells this page, which then shows one line: a link to its own tab.
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import manifest from '../../module.manifest.json';
 import { errorStyle, errorText } from './styles';
@@ -13,7 +13,6 @@ import { errorStyle, errorText } from './styles';
 const ID = manifest.id;
 export const BUILD_KEY = `${ID}.settings.build`;
 
-const PROBE_TIMEOUT_MS = 5000;
 const PAGE_TIMEOUT_MS = 20000;
 const START_TIMEOUT_MS = 180000;
 
@@ -30,7 +29,7 @@ function MoorhenFrame({ coreApi, status, projectId }) {
   const requested = useRef('');
   const heard = useRef(false);
   const channel = build || status.defaultChannel;
-  const origin = status.appsOrigin;
+  const origin = window.location.origin;
 
   useHoldReload(!!url && !ownTab, 'Moorhen is open: reloading would lose unsaved work in it.');
 
@@ -44,24 +43,9 @@ function MoorhenFrame({ coreApi, status, projectId }) {
     heard.current = false;
     setStep({ text: `Asking the server to open Moorhen (${channel}) in this project…`, error: false });
     api.post(`/${ID}/open`, { channel, projectId })
-      .then(async res => {
-        const frameUrl = res.data.url;
-        setStep({ text: `Checking that ${origin} can be reached…`, error: false });
-        // Any answer (even a refusal) proves the address can be reached. A
-        // network that silently drops the port never answers, so give up
-        // after PROBE_TIMEOUT_MS instead of waiting for the browser.
-        const controller = new AbortController();
-        const timer = setTimeout(() => controller.abort(), PROBE_TIMEOUT_MS);
-        try {
-          await fetch(frameUrl.replace(/\/open\?.*$/, '/ping'), { mode: 'no-cors', credentials: 'omit', cache: 'no-store', signal: controller.signal });
-        } catch (_) {
-          setStep({ text: `Cannot reach ${origin} (blocked by a firewall or proxy, or offline). Moorhen runs on that address; ask IT to open it for your network.`, error: true });
-          return;
-        } finally {
-          clearTimeout(timer);
-        }
-        setStep({ text: `Loading the Moorhen page from ${origin}…`, error: false });
-        setUrl(frameUrl);
+      .then(res => {
+        setStep({ text: 'Loading the Moorhen page…', error: false });
+        setUrl(res.data.url);
       })
       .catch(err => setStep({ text: `The server did not open Moorhen: ${errorText(err)}`, error: true }));
   }, [api, projectId, channel, origin]);
@@ -70,7 +54,7 @@ function MoorhenFrame({ coreApi, status, projectId }) {
   useEffect(() => {
     if (!url || ready) return undefined;
     const t1 = setTimeout(() => {
-      if (!heard.current) setStep({ text: `The Moorhen page from ${origin} did not start within ${PAGE_TIMEOUT_MS / 1000} s (blocked, offline, or it failed to load: see the browser console).`, error: true });
+      if (!heard.current) setStep({ text: `The Moorhen page did not start within ${PAGE_TIMEOUT_MS / 1000} s (it failed to load: see the browser console).`, error: true });
     }, PAGE_TIMEOUT_MS);
     const t2 = setTimeout(() => {
       setStep(prev => (prev.error ? prev : { text: `Moorhen is still not ready after ${START_TIMEOUT_MS / 60000} minutes. Last step: ${prev.text}`, error: true }));
@@ -141,9 +125,6 @@ function MoorhenTab({ coreApi }) {
 
   if (error) return <div style={errorStyle}>{error}</div>;
   if (!status) return <div>Loading…</div>;
-  if (!status.appsOrigin) {
-    return <div style={errorStyle}>Moorhen needs MFF's second address for applications (APPS_ORIGIN), which is not set up on this server.</div>;
-  }
 
   return (
     <ProjectTabs rememberAs={`${ID}.viewer`} moduleId={ID}>
