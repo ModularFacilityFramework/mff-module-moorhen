@@ -1,0 +1,245 @@
+#!/usr/bin/python3 -I
+# moorhen-files: server-file access for MFF's Moorhen module, run AS the
+# signed-in user. Installed root-owned at /usr/local/libexec/mff-moorhen/moorhen-files
+# and started only as:
+#     sudo -n -u <user> -- /usr/local/libexec/mff-moorhen/moorhen-files
+# with no arguments (the sudoers rule allows none). The request is ONE JSON
+# line on standard input; for "write" the file's bytes follow that line.
+# Because it runs as the user, the kernel decides every access, and a saved
+# file belongs to the user.
+#
+# Requests (all paths: an absolute "root" plus a relative "path" inside it):
+#   {"op": "ping"}                                    -> who am I
+#   {"op": "roots", "roots": ["/abs", ...]}           -> which roots this user can list
+#   {"op": "list", "root": "/abs", "path": "a/b"}     -> folder entries
+#   {"op": "read", "root": "/abs", "path": "a/f.pdb"} -> header line, then the bytes
+#   {"op": "write", "root": "/abs", "path": "a", "name": "x.cif"} + bytes -> new file
+# Answers: one JSON line on standard output ({"ok": true, ...} or
+# {"ok": false, "error": code, "message": text}); "read" then streams the file.
+import errno
+import json
+import os
+import re
+import stat
+import sys
+
+MAX_LIST = 2000
+MAX_WRITE = 200 * 1024 * 1024
+MAX_REQUEST = 64 * 1024
+OPENABLE = re.compile(r'\.(pdb|ent|cif|mmcif|mtz|map|mrc|ccp4)(\.gz)?$', re.IGNORECASE)
+SAVE_NAME = re.compile(r'^[A-Za-z0-9][A-Za-z0-9._-]{0,150}\.(cif|pdb)$')
+
+
+def answer(obj, code=0):
+    sys.stdout.buffer.write((json.dumps(obj) + '\n').encode())
+    sys.stdout.buffer.flush()
+    sys.exit(code)
+
+
+def fail(error, message):
+    answer({'ok': False, 'error': error, 'message': message}, 1)
+
+
+def kind_of(name):
+    m = OPENABLE.search(name)
+    if not m:
+        return None
+    ext = m.group(1).lower()
+    if ext in ('pdb', 'ent', 'cif', 'mmcif'):
+        return 'model'
+    if ext == 'mtz':
+        return 'mtz'
+    return 'map'
+
+
+def os_error(err):
+    if err.errno in (errno.EACCES, errno.EPERM):
+        fail('denied', 'You may not open this.')
+    if err.errno in (errno.ENOENT, errno.ENOTDIR):
+        fail('not_found', 'Not found.')
+    if err.errno == errno.EEXIST:
+        fail('exists', 'A file with this name already exists there.')
+    fail('error', os.strerror(err.errno or 0))
+
+
+def inside(real, root_real):
+    return real == root_real or real.startswith(root_real.rstrip('/') + '/')
+
+
+def resolve(req, want_dir):
+    root = req.get('root')
+    rel = req.get('path', '')
+    if not isinstance(root, str) or not root.startswith('/') or '\0' in root:
+        fail('invalid', 'Invalid folder.')
+    if not isinstance(rel, str) or '\0' in rel:
+        fail('invalid', 'Invalid path.')
+    parts = [p for p in rel.split('/') if p]
+    for p in parts:
+        if p in ('.', '..') or p.startswith('.'):
+            fail('invalid', 'Invalid path.')
+    try:
+        root_real = os.path.realpath(root, strict=True)
+        real = os.path.realpath(os.path.join(root_real, *parts), strict=True)
+    except OSError as err:
+        os_error(err)
+    if not inside(real, root_real):
+        fail('outside', 'This path leads outside the folder.')
+    try:
+        st = os.stat(real)
+    except OSError as err:
+        os_error(err)
+    if want_dir and not stat.S_ISDIR(st.st_mode):
+        fail('not_a_folder', 'Not a folder.')
+    if not want_dir and not stat.S_ISREG(st.st_mode):
+        fail('not_a_file', 'Not a file.')
+    return root_real, real, '/'.join(parts), st
+
+
+def op_ping(_req):
+    answer({'ok': True, 'uid': os.getuid(), 'home': os.path.expanduser('~')})
+
+
+def op_roots(req):
+    roots = req.get('roots')
+    if not isinstance(roots, list) or len(roots) > 50:
+        fail('invalid', 'Invalid roots.')
+    out = []
+    for r in roots:
+        item = {'root': r, 'ok': False}
+        if isinstance(r, str) and r.startswith('/') and '\0' not in r:
+            try:
+                real = os.path.realpath(r, strict=True)
+                if os.path.isdir(real) and os.access(real, os.R_OK | os.X_OK):
+                    item = {'root': r, 'ok': True, 'real': real}
+            except OSError:
+                pass
+        out.append(item)
+    answer({'ok': True, 'roots': out})
+
+
+def op_list(req):
+    root_real, real, rel, _st = resolve(req, True)
+    try:
+        names = sorted(os.listdir(real))
+    except OSError as err:
+        os_error(err)
+    names = [n for n in names if not n.startswith('.')]
+    truncated = len(names) > MAX_LIST
+    entries = []
+    for name in names[:MAX_LIST]:
+        full = os.path.join(real, name)
+        if os.path.islink(full):
+            try:
+                target = os.path.realpath(full, strict=True)
+            except OSError:
+                continue
+            if not inside(target, root_real):
+                continue
+        try:
+            st = os.stat(full)
+        except OSError:
+            continue
+        if stat.S_ISDIR(st.st_mode):
+            entries.append({'name': name, 'type': 'folder', 'kind': None, 'size': None,
+                            'mtime': int(st.st_mtime * 1000),
+                            'readable': os.access(full, os.R_OK | os.X_OK)})
+        elif stat.S_ISREG(st.st_mode) and kind_of(name):
+            entries.append({'name': name, 'type': 'file', 'kind': kind_of(name), 'size': st.st_size,
+                            'mtime': int(st.st_mtime * 1000),
+                            'readable': os.access(full, os.R_OK)})
+    answer({'ok': True, 'path': rel, 'real': real, 'truncated': truncated,
+            'writable': os.access(real, os.W_OK | os.X_OK), 'entries': entries})
+
+
+def op_read(req):
+    _root_real, real, rel, _st = resolve(req, False)
+    if not kind_of(os.path.basename(real)):
+        fail('not_supported', 'Moorhen cannot open this kind of file.')
+    try:
+        fd = os.open(real, os.O_RDONLY | os.O_NOFOLLOW)
+    except OSError as err:
+        os_error(err)
+    st = os.fstat(fd)
+    if not stat.S_ISREG(st.st_mode):
+        fail('not_a_file', 'Not a file.')
+    out = sys.stdout.buffer
+    out.write((json.dumps({'ok': True, 'path': rel, 'name': os.path.basename(real), 'size': st.st_size}) + '\n').encode())
+    while True:
+        chunk = os.read(fd, 1024 * 1024)
+        if not chunk:
+            break
+        out.write(chunk)
+    out.flush()
+    sys.exit(0)
+
+
+def op_write(req, data_stream):
+    name = req.get('name')
+    if not isinstance(name, str) or not SAVE_NAME.match(name):
+        fail('bad_name', 'File name: letters, digits, . _ - only, ending in .cif or .pdb.')
+    _root_real, real, rel, _st = resolve(req, True)
+    try:
+        dfd = os.open(real, os.O_RDONLY | os.O_DIRECTORY)
+        fd = os.open(name, os.O_WRONLY | os.O_CREAT | os.O_EXCL | os.O_NOFOLLOW, 0o644, dir_fd=dfd)
+    except OSError as err:
+        os_error(err)
+    size = 0
+    try:
+        while True:
+            chunk = data_stream.read(1024 * 1024)
+            if not chunk:
+                break
+            size += len(chunk)
+            if size > MAX_WRITE:
+                os.close(fd)
+                os.unlink(name, dir_fd=dfd)
+                fail('too_large', 'The model is larger than 200 MB.')
+            os.write(fd, chunk)
+        os.fsync(fd)
+    finally:
+        try:
+            os.close(fd)
+        except OSError:
+            pass
+    if size == 0:
+        os.unlink(name, dir_fd=dfd)
+        fail('empty', 'Nothing to save.')
+    answer({'ok': True, 'path': os.path.join(real, name), 'rel': (rel + '/' + name) if rel else name, 'size': size})
+
+
+def main():
+    uid = os.getuid()
+    if uid == 0 or uid < 1000 or uid == 65534:
+        fail('refused', 'This account may not be used.')
+    stdin = sys.stdin.buffer
+    line = stdin.readline(MAX_REQUEST)
+    try:
+        req = json.loads(line.decode('utf-8'))
+    except (ValueError, UnicodeDecodeError):
+        fail('invalid', 'Invalid request.')
+    if not isinstance(req, dict):
+        fail('invalid', 'Invalid request.')
+    op = req.get('op')
+    if op == 'ping':
+        op_ping(req)
+    elif op == 'roots':
+        op_roots(req)
+    elif op == 'list':
+        op_list(req)
+    elif op == 'read':
+        op_read(req)
+    elif op == 'write':
+        op_write(req, stdin)
+    fail('invalid', 'Unknown request.')
+
+
+if __name__ == '__main__':
+    os.umask(0o022)
+    try:
+        main()
+    except BrokenPipeError:
+        # the backend stopped reading (the browser went away)
+        try:
+            sys.stdout = None
+        finally:
+            os._exit(0)

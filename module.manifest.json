@@ -1,7 +1,7 @@
 {
   "id": "moorhen",
   "label": "Moorhen",
-  "version": "0.1.3",
+  "version": "0.1.4",
   "tablePrefix": "moorhen_",
   "mountPath": "/moorhen",
   "backendEntry": "backend/index.js",
@@ -21,6 +21,12 @@
     {
       "key": "admin",
       "label": "Moorhen settings"
+    }
+  ],
+  "publicRoutes": [
+    {
+      "method": "GET",
+      "path": "/help/*"
     }
   ]
 }

@@ -1,18 +1,15 @@
 // The module's page: its own sub-tab bar (docs/MFF-Core_module-ui-guide.md).
-// Tabs follow the pages declared in module.manifest.json, as granted by core
-// (Setup -> Preferences -> Access): `view` gives Moorhen and Saved files,
-// `admin` gives Settings.
+// Two tabs: Moorhen (page `view`) and Settings (page `view`: the personal
+// build choice; its facility part needs page `admin`).
 import React from 'react';
 import manifest from '../../module.manifest.json';
-import ViewerTab from './ViewerTab';
-import SavesTab from './SavesTab';
+import MoorhenTab from './MoorhenTab';
 import SettingsTab from './SettingsTab';
 import { tabBarStyle, tabStyle, panelStyle } from './styles';
 
 const TABS = [
-  { key: 'viewer', label: 'Moorhen', page: 'view', component: ViewerTab },
-  { key: 'saves', label: 'Saved files', page: 'view', component: SavesTab },
-  { key: 'settings', label: 'Settings', page: 'admin', component: SettingsTab }
+  { key: 'viewer', label: 'Moorhen', page: 'view', component: MoorhenTab },
+  { key: 'settings', label: 'Settings', page: 'view', component: SettingsTab }
 ];
 
 function Dashboard({ coreApi }) {

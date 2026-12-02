@@ -8,7 +8,8 @@
   },
   "scripts": {
     "lint": "eslint backend frontend --ext .js",
-    "moorhen:check": "node scripts/moorhen-check.js"
+    "moorhen:check": "node scripts/moorhen-check.js",
+    "moorhen:docs": "node scripts/fetch-moorhen-docs.js"
   },
   "dependencies": {
     "express": "^5.1.0",

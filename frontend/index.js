@@ -3,18 +3,25 @@
 // docs/MFF-Core_module-core-api.md. This file is the ONLY place this module's
 // frontend talks to core.
 //
-// Moorhen needs the whole content area, so the module is a menu page of its
-// own (left sidebar), not a Dashboard tab. Only users granted the `view` page
-// see it (open to everyone with module access by default).
+// Moorhen is registered BOTH ways, as the template did and as installed
+// production has it: a tab on the MFF Dashboard and its own page in the left
+// sidebar. Do not remove either without the user's OK (user's order,
+// 02/12/2026: removing the Dashboard tab in v0.1.3 was not authorised).
 import Dashboard from './components/Dashboard';
 import manifest from '../module.manifest.json';
 
 export function register(coreApi) {
+  coreApi.registerDashboardTab(manifest.id, {
+    key: manifest.id,
+    label: manifest.label,
+    component: () => <Dashboard coreApi={coreApi} />,
+    position: 11 // not read by core today (tabs are alphabetical); kept as the template had it
+  });
+
   coreApi.registerMenuPage(manifest.id, {
     key: manifest.id,
     label: manifest.label,
     path: `/${manifest.id}`,
-    pageKey: 'view',
     component: () => <Dashboard coreApi={coreApi} />
   });
 }

@@ -5,8 +5,9 @@
 //   ticket  - made by MFF's own API for a signed-in user; one use, 60 s.
 //   login   - what the ticket becomes: an HttpOnly cookie on this browser,
 //             8 h at most, ended when the user's MFF sign-in ends.
-//   session - one opened viewer (one tab or frame): its build and the server
-//             files given to it. Only its own user's login can use it.
+//   session - one opened viewer (one tab or frame): its project, its build
+//             and the server files opened in it. Only its own user's login
+//             can use it.
 const crypto = require('crypto');
 
 const TICKET_MS = 60 * 1000;
@@ -29,9 +30,12 @@ function sweep() {
 }
 setInterval(sweep, 60 * 1000).unref();
 
-function createTicket({ userId, unixName, channel, files }) {
+function createTicket({ userId, channel, projectId, dbSessionId, helpUrl, parentOrigin }) {
   const id = token();
-  tickets.set(id, { userId, unixName, channel, files, expires: Date.now() + TICKET_MS });
+  tickets.set(id, {
+    userId, channel, projectId, dbSessionId, helpUrl: helpUrl || null, parentOrigin: parentOrigin || null,
+    expires: Date.now() + TICKET_MS
+  });
   return id;
 }
 
@@ -43,19 +47,21 @@ function redeemTicket(id) {
   tickets.delete(id);
   if (t.expires < Date.now()) return null;
   const loginId = token();
-  const login = { id: loginId, userId: t.userId, unixName: t.unixName, expires: Date.now() + LOGIN_MS };
+  const login = { id: loginId, userId: t.userId, expires: Date.now() + LOGIN_MS };
   logins.set(loginId, login);
   const sid = crypto.randomBytes(12).toString('hex');
   const session = {
     id: sid,
     loginId,
     userId: t.userId,
-    unixName: t.unixName,
     channel: t.channel,
+    projectId: t.projectId,
+    dbSessionId: t.dbSessionId,
+    helpUrl: t.helpUrl,
+    parentOrigin: t.parentOrigin,
     created: Date.now(),
     files: new Map()
   };
-  (t.files || []).forEach(f => addFile(session, f));
   sessions.set(sid, session);
   return { login, session };
 }

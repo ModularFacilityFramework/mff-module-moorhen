@@ -1,36 +1,43 @@
 # MFF-Module-Moorhen (module `moorhen`)
 
-Moorhen (https://moorhen.org), the Coot-based molecular graphics program for the web, inside MFF. Users open models, maps and MTZ files from the server **as their own Unix account**, and save models back to the server as new files.
+Moorhen (https://moorhen.org), the Coot-based molecular graphics program for the web, running in MFF **as the signed-in user**, inside a project.
 
 ## What users get
 
-- A **Moorhen** entry in the left menu, with three tabs:
-  - **Moorhen**: choose the build (Stable or Dev), optionally tick server files to open, then open Moorhen **in this page** or **in its own browser tab**.
-  - **Saved files**: every model the user saved from Moorhen.
-  - **Settings**: for the page `admin` only.
-- Inside Moorhen, a bar with:
-  - **Server files**: browse server folders and open models (`.pdb .ent .cif .mmcif`), maps (`.map .mrc .ccp4`, also `.gz`) and `.mtz` files.
-  - **Save to server**: write the current coordinates as mmCIF or PDB, as a **new file** in the folder open in "Server files". An existing file is never replaced.
-  - Moorhen's own menus. Files from the user's computer open there too and stay in the browser.
-- Choices on the MFF page are kept per user through core's page state: build, display, folder, selected files, sort. The last folder used inside Moorhen is kept in this module's database.
+- **Moorhen** on the MFF Dashboard (a tab) and in the left sidebar (its own page). Both entries are always registered; do not remove either without the user's OK.
+- Two tabs:
+  - **Moorhen**: core's project tabs, and under them the full Moorhen app (Moorhen's own web component, all its menus and tools) opened at once in the chosen project. No buttons.
+  - **Settings**: the build each user runs (facility default, Stable or Dev). For page `admin`: the default build, the server folders, the CCP4 monomer library, and the file helper's state.
+- In Moorhen's own **File** menu: **Open from server…** and **Save to server…**. In its **Help** menu: the documentation copy on this server.
+- Moorhen's own backups (its "time capsule") are kept on the server, per user and per project. They are not kept in the browser.
 
-## Which server folders a user can browse, and how permissions are checked
+## Identity, folders, permissions
 
-1. **Unix account link (Settings tab).** An administrator links each MFF user to a Unix account. The user cannot set it, because an MFF username proves nothing about a Unix account. Root and system accounts (uid < 1000) are refused. A user with no link browses no server folders.
-2. **Folders (confinement).** A user can browse only:
-   - the linked account's **home folder** (from the system's account database);
-   - the **extra folders** an administrator lists in Settings;
-   - the user's **MFF workspace**, if core has one.
+- **Identity:** the server account is the one whose name is exactly the MFF username (university IDs such as `c2049725`, found with `getent`/SSSD). It is refused if there is no such account, for root, for uid < 1000, and for `nobody`. This is the same rule as mff-doppio. A matching name does not prove who someone is, so check usernames when approving MFF accounts.
+- **Run as the user:** every listing, read and save runs **as that account** through one root-owned helper:
 
-   Nothing outside these: no hidden (dot) names, no `.`/`..`, and no symbolic link leading out of the folder. Real paths are compared, and such links are not even listed.
-3. **Unix permissions.** Inside the home and listed folders, every listing, read and save is first checked for the linked account, as the kernel would. The check covers:
-   - its uid and all its groups;
-   - search (x) on every folder from `/` down;
-   - r to read, r+x to list, w+x on the folder to save;
-   - POSIX ACLs (read with `getfacl`): named users and groups, and the mask.
+      /usr/bin/sudo -n -u <user> -- /usr/local/libexec/mff-moorhen/moorhen-files
 
-   It is checked again on every file read, so a permission change applies at once.
-4. **What actually reads and writes is the MFF backend's own account**, after the check. A user therefore never gets more than their Unix account would allow, nor more than the backend's account can reach. **Saved files belong to the backend's account** (mode 644), not to the user. Note: on <server>, home folders are `drwxr-xr-x`, so a Unix account may read other people's homes; but browsing is confined to the folders in point 2.
+  It takes no arguments and gets one JSON request on standard input. The kernel decides every access, and saved files belong to the user (mode 0644, never replacing a file).
+- **Folders:** set in Settings. The default is `~` (the user's home), `<data-folder>` and `<local-folder>`. Users go into them as far as their account may. The helper refuses hidden names, `.`/`..`, and paths or links leading out of a folder.
+- **Projects:** a Moorhen window opens in the project chosen in the tabs (read access needed). Saving needs write access to that project. Sessions and saves are recorded with their project (`moorhen_sessions`, `moorhen_saves`). How they also appear in the project's own lists (core events, Science items) is being agreed with mff-core and mff-science.
+
+### Install the helper (root, once per new helper version)
+
+From a checkout of this repo:
+
+    sudo install -d -o root -g root -m 0755 /usr/local/libexec/mff-moorhen
+    sudo install -o root -g root -m 0755 helper/moorhen-files /usr/local/libexec/mff-moorhen/moorhen-files
+    sha256sum /usr/local/libexec/mff-moorhen/moorhen-files    # must be 9f28d79e310b64889a42d34ab6e4b11fe58ad5e90e3cb2f2947d20d217f30ace
+    sudo /usr/sbin/visudo -cf helper/sudoers.example
+    sudo install -o root -g root -m 0440 helper/sudoers.example /etc/sudoers.d/mff-moorhen
+    sudo /usr/sbin/visudo -c
+
+The sudoers line (the only non-comment line of `helper/sudoers.example`):
+
+    <backend-account> ALL=(%<facility-users-group>) NOPASSWD: /usr/local/libexec/mff-moorhen/moorhen-files ""
+
+`<backend-account>` is the account running the MFF backend on <server>; `""` means no arguments. The Settings tab says whether the helper is installed (root-owned, not writable by others). Each user's Settings tab says whether it works for them.
 
 ## The two Moorhen builds (Stable and Dev)
 
@@ -55,13 +62,14 @@ Both are installed from npm with this module and served by MFF itself. **Nothing
 
 Moorhen's WebAssembly uses threads, so it needs `SharedArrayBuffer`, so its page must be **cross-origin isolated**.
 
-- The viewer is served only on **core's apps origin** (`coreApi.appsOrigin`; manifest `identifiedRoutes` `/viewer`, `"origin": "apps"`), never on MFF's own address. If the apps origin is not set up, the Open button says so.
+- The viewer is served only on **core's apps origin** (`coreApi.appsOrigin`; manifest `identifiedRoutes` `/viewer`, `"origin": "apps"`), never on MFF's own address. If the apps origin is not set up, the Moorhen tab says so.
 - Every viewer response carries:
   - `Cross-Origin-Opener-Policy: same-origin`;
   - `Cross-Origin-Embedder-Policy: require-corp`;
   - `Document-Isolation-Policy: isolate-and-require-corp`;
   - `Cross-Origin-Resource-Policy: same-origin`.
-- The page's `Content-Security-Policy` allows scripts only from its own origin. `'unsafe-eval'` is needed because Moorhen's bundled gemmi builds functions with `new Function`. All files come from the same origin, so no CORS is needed. The web server in front must pass these headers through unchanged.
+- The page's `Content-Security-Policy` allows scripts only from its own origin. `'unsafe-eval'` is needed because Moorhen's bundled gemmi builds functions with `new Function`.
+- The documentation copy (`npm run moorhen:docs` refreshes it; `moorhen-docs/SNAPSHOT.json` says when) is served on MFF's own address at `/mff-api/moorhen/help/`. It is public and read-only, and it is sandboxed so its scripts cannot reach MFF. The licence of the docs is **not confirmed** (Moorhen itself is BSD-3-Clause). All files come from the same origin, so no CORS is needed. The web server in front must pass these headers through unchanged.
 - Sign-in on the apps origin:
   1. The MFF page asks the backend for a one-use link (valid 60 s).
   2. The link sets an HttpOnly, `SameSite=Strict` cookie for `/mff-api/moorhen/viewer` (8 h at most). It ends when the user's MFF sign-in ends, and a backend restart also ends it.
@@ -69,12 +77,10 @@ Moorhen's WebAssembly uses threads, so it needs `SharedArrayBuffer`, so its page
   4. Each opened viewer is bound to its user.
 - **Browsers, tested 02/12/2026 in headless browsers on <server>:**
   - **Inside the MFF page** needs `Document-Isolation-Policy`, which today only Chromium-based browsers have (Google Chrome 158 tested: works; Edge should behave the same, not tested).
-  - **Firefox** (153 ESR tested) shows "This browser cannot run Moorhen inside an MFF page" with a link to its own tab, where it works fully.
+  - **Firefox** (153 ESR tested; v0.1.3) runs it in its own tab. The Moorhen tab then shows one line only, a link "Open Moorhen in its own tab".
   - **Safari**: not tested; expected to behave like Firefox.
-  - Choosing "in its own browser tab" works in all of them.
   - The Claude desktop app's built-in browser has no WebGL, so Moorhen (moorhen.org too) cannot draw there.
-- Moorhen's own backups (its "time capsule") are switched off: they would go to the browser's storage on the apps origin, shared by every MFF user of that browser. Users save models to the server instead.
-- Moorhen's scripting console is off (`allowScripting = false`).
+- Moorhen's scripting console is off (`allowScripting = false`, as the web component guide's start-up options allow).
 - Moorhen's own menus show some dates in Moorhen's own format: third-party UI, accepted.
 - Ligand restraints: the **CCP4 monomer library folder** is a setting on the Settings tab. The default is `CLIBD_MON` if the backend has it, otherwise `<ccp4-folder>/lib/data/monomers`. It is served read-only on the same origin.
 
@@ -84,33 +90,20 @@ Moorhen's WebAssembly uses threads, so it needs `SharedArrayBuffer`, so its page
 - The WebAssembly inside it includes Coot, the CCP4 libraries, gemmi and others under their own licences. Their sources are linked from Moorhen's repository.
 - This module only installs and serves Moorhen's published npm packages unchanged.
 
-## Tests done (02/12/2026, before the first push)
+## Tests done
 
-- **Stand-in core** written from `docs/MFF-Core_module-core-api.md`:
-  - MFF's port and the apps port;
-  - the flagged-path, cross-site, identify and page checks;
-  - bodies not parsed on the apps port;
-  - with this module's real backend, a throwaway MariaDB, and real <server> accounts and files.
-- **API**: 51 checks pass. They cover:
-  - roots per user, the `..`/hidden/symlink refusals;
-  - another account refused on a 700 folder;
-  - ACL grant and deny for named users;
-  - ticket use once, cookie flags, isolation headers;
-  - the real PDB streamed byte-identical;
-  - monomer files (`AUX.cif` → `AUX_AUX.cif`);
-  - save never overwrites;
-  - cross-site save refused;
-  - sign-out ends the viewer;
-  - root refused as a Unix account.
-
-  The two remaining "failures" were outdated expectations in the test itself.
-- **Headless Google Chrome 158 (software WebGL), both builds**:
-  - the MFF page opens Moorhen inside the page with Coot's `tutorial-modern.pdb` and `rnasa-1.8-all_refmac1.mtz` from <server>;
-  - the model, 2Fo-Fc and difference maps draw;
-  - the model saves back as a new mmCIF (1465 atoms) and reopens from the server;
-  - the own-tab mode is isolated.
-- **Headless Firefox 153 ESR**: the in-page message is shown, and the own tab loads the files.
-- **Not tested**: a real mff-core, production's Apache in front of the apps port, Safari, Edge, a real GPU, large cryo-EM maps.
+- **v0.1.3 (02/12/2026)**: headless Chrome 158, both builds. Moorhen inside the page with Coot's tutorial PDB and MTZ from <server>; the maps drew; a save came back as a 1465-atom mmCIF. In Firefox 153 ESR, the frame offers its own tab, and that works.
+- **This version**, focused API tests on a stand-in core (26 pass):
+  - username = account; an unknown username is refused with a reason;
+  - project access to open; a read-only project cannot save;
+  - browse `~` and `<data-folder>` through the helper (run directly as <backend-account>; no root here);
+  - `..` and hidden names refused;
+  - the real PDB read byte-identical;
+  - the save is owned by <backend-account>, 0644, never overwritten;
+  - backups per user and project (2.5 MB chunked; list without data);
+  - "no sudo rule" is reported plainly;
+  - another user cannot use a viewer session.
+- **Not tested yet**: the real sudo rule and a second real account (needs the root install), a real mff-core, production's Apache, Safari.
 
 ---
 

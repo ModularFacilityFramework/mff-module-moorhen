@@ -10,42 +10,42 @@
   <script type="module" src="__APP__/boot.js"></script>
 </head>
 <body>
-  <header id="bar">
-    <span class="title">Moorhen</span>
-    <span id="build" class="build"></span>
-    <button type="button" id="btn-files" aria-expanded="false" aria-controls="panel-files">Server files</button>
-    <button type="button" id="btn-save" aria-expanded="false" aria-controls="panel-save">Save to server</button>
-    <span id="account" class="account"></span>
-    <a id="own-tab" class="own-tab" href="#" target="_blank" rel="noopener" hidden>Open in its own tab</a>
-    <span id="status" class="status" role="status" aria-live="polite"></span>
-  </header>
-  <main id="main">
-    <aside id="panel-files" class="panel" hidden>
-      <div class="panel-head">
-        <label for="root-select">Folder</label>
-        <select id="root-select"></select>
-      </div>
-      <nav id="crumbs" class="crumbs" aria-label="Folder path"></nav>
-      <div id="listing" class="listing"></div>
-      <p class="hint">Click a model, map or MTZ file to open it in Moorhen. What you can open is what your Unix account may read.</p>
-    </aside>
-    <aside id="panel-save" class="panel" hidden>
-      <div class="panel-head"><strong>Save a model to the server</strong></div>
-      <label for="save-molecule">Model</label>
-      <select id="save-molecule"></select>
-      <label for="save-format">Format</label>
-      <select id="save-format">
-        <option value="mmcif">mmCIF (.cif)</option>
-        <option value="pdb">PDB (.pdb)</option>
-      </select>
-      <label for="save-name">File name</label>
-      <input id="save-name" type="text" autocomplete="off" spellcheck="false">
-      <p class="hint">Saved as a new file in the folder open in "Server files": <span id="save-folder"></span>. An existing file is never replaced.</p>
-      <button type="button" id="save-go">Save</button>
-      <p id="save-result" class="result" role="status" aria-live="polite"></p>
-    </aside>
-    <section id="stage" aria-label="Moorhen"></section>
-  </main>
+  <div id="stage"></div>
+
+  <div id="dlg-files" class="dlg" role="dialog" aria-modal="false" aria-labelledby="dlg-files-title" hidden>
+    <div class="dlg-head">
+      <strong id="dlg-files-title">Open from server</strong>
+      <button type="button" class="dlg-close" data-close="dlg-files" aria-label="Close">×</button>
+    </div>
+    <div class="row">
+      <label for="root-select">Folder</label>
+      <select id="root-select"></select>
+    </div>
+    <nav id="crumbs" class="crumbs" aria-label="Folder path"></nav>
+    <div id="listing" class="listing"></div>
+    <p class="hint">Click a model, map or MTZ file to open it. You see what your server account <span class="acct"></span> may read.</p>
+  </div>
+
+  <div id="dlg-save" class="dlg" role="dialog" aria-modal="false" aria-labelledby="dlg-save-title" hidden>
+    <div class="dlg-head">
+      <strong id="dlg-save-title">Save to server</strong>
+      <button type="button" class="dlg-close" data-close="dlg-save" aria-label="Close">×</button>
+    </div>
+    <label for="save-molecule">Model</label>
+    <select id="save-molecule"></select>
+    <label for="save-format">Format</label>
+    <select id="save-format">
+      <option value="mmcif">mmCIF (.cif)</option>
+      <option value="pdb">PDB (.pdb)</option>
+    </select>
+    <label for="save-name">File name</label>
+    <input id="save-name" type="text" autocomplete="off" spellcheck="false">
+    <p class="hint">Saved as a new file, owned by your account <span class="acct"></span>, in the folder last opened in "Open from server": <span id="save-folder"></span>. An existing file is never replaced.</p>
+    <button type="button" id="save-go">Save</button>
+    <p id="save-result" class="result" role="status" aria-live="polite"></p>
+  </div>
+
+  <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
   <div id="blocked" class="blocked" hidden></div>
 </body>
 </html>

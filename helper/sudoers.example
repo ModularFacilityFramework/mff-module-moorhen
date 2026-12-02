@@ -1,0 +1,5 @@
+# /etc/sudoers.d/mff-moorhen  (root:root 0440; check with: visudo -cf <file>)
+# The MFF backend's account (<backend-account> on <server>) may run the Moorhen file helper,
+# with no arguments, as any facility user (group <facility-users-group>), never as root.
+# The helper itself also refuses root, uid < 1000 and nobody.
+<backend-account> ALL=(%<facility-users-group>) NOPASSWD: /usr/local/libexec/mff-moorhen/moorhen-files ""

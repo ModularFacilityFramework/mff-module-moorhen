@@ -1,0 +1,18 @@
+{
+  "source": "https://moorhen.org/docs/",
+  "fetchedAt": "2026-12-02T14:09:35.387Z",
+  "files": 532,
+  "bytes": 10680161,
+  "failed": [
+    "https://moorhen.org/docs/guides/developer/main.ts (404)"
+  ],
+  "externalSitesLinked": [
+    "https://developer.mozilla.org",
+    "https://github.com",
+    "https://moorhen-coot.github.io",
+    "https://moorhen.org",
+    "https://raw.githubusercontent.com",
+    "https://typedoc.org"
+  ],
+  "licence": "Not confirmed: Moorhen itself is BSD-3-Clause; the licence of its documentation site was not found stated."
+}

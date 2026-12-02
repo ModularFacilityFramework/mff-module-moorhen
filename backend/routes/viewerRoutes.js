@@ -11,14 +11,17 @@
 //     browsers that support it, i.e. Chromium-based ones)
 //   Cross-Origin-Resource-Policy: same-origin
 // Everything the page loads comes from this same origin, so nothing needs CORS.
+//
+// Server files are listed, read and written AS the signed-in user through
+// the root-owned file helper (../lib/helper.js).
 const express = require('express');
 const fs = require('fs');
 const path = require('path');
-const crypto = require('crypto');
 const store = require('../lib/store');
 const serverFiles = require('../lib/serverFiles');
 const builds = require('../lib/moorhenBuilds');
 const sessions = require('../lib/viewerSessions');
+const projects = require('../lib/projects');
 const { userContext, monomerLibrary, rootsForClient } = require('../lib/context');
 const { sendError } = require('./apiRoutes');
 
@@ -47,8 +50,9 @@ function isolation(req, res, next) {
 }
 
 // Scripts only from this origin. Moorhen's bundled gemmi (embind) builds
-// functions with `new Function`, hence 'unsafe-eval'. No other site is
-// reached (MathJax falls back to the copy in MoorhenAssets).
+// functions with `new Function`, and Moorhen's own scripting console runs
+// the user's scripts, hence 'unsafe-eval'. No other site is reached (MathJax
+// falls back to the copy in MoorhenAssets).
 const PAGE_CSP = [
   "default-src 'self'",
   "script-src 'self' 'unsafe-eval' 'wasm-unsafe-eval'",
@@ -116,7 +120,7 @@ module.exports = function buildViewerRouter(api, { viewerBase, moduleVersion }) 
   function currentSession(req, res) {
     const s = sessions.sessionFor(req.params.sid, Number(req.user && req.user.id));
     if (!s) {
-      res.status(404).json({ error: 'no_session', message: 'This Moorhen window has ended. Open Moorhen again from MFF.' });
+      res.status(404).json({ error: 'no_session', message: 'This Moorhen window has ended. Open the Moorhen tab again.' });
       return null;
     }
     return s;
@@ -125,7 +129,7 @@ module.exports = function buildViewerRouter(api, { viewerBase, moduleVersion }) 
   // ---- open: the one-use ticket becomes this browser's viewer cookie ----
   router.get('/viewer/open', (req, res) => {
     const r = req.moorhenRedeemed;
-    if (!r || r.login.userId !== Number(req.user.id)) return res.status(401).send('This link has expired. Open Moorhen again from MFF.');
+    if (!r || r.login.userId !== Number(req.user.id)) return res.status(401).send('This link has expired. Open the Moorhen tab again.');
     const secure = req.secure || req.headers['x-forwarded-proto'] === 'https';
     const maxAge = Math.floor(sessions.LOGIN_MS / 1000);
     res.setHeader('Set-Cookie', `${COOKIE}=${encodeURIComponent(r.login.id)}; Path=${viewerBase}; HttpOnly; SameSite=Strict; Max-Age=${maxAge}${secure ? '; Secure' : ''}`);
@@ -146,21 +150,33 @@ module.exports = function buildViewerRouter(api, { viewerBase, moduleVersion }) 
       const build = builds.get(s.channel);
       if (!build) return res.status(503).send('This Moorhen build is not installed.');
       const ctx = await userContext(api, req.user);
+      const access = await projects.access(api, req.user, s.projectId);
+      if (!access.canRead) return res.status(403).send('You can no longer open this project.');
+      let roots = [];
+      let filesProblem = ctx.account.ok ? null : ctx.account.reason;
+      if (ctx.account.ok) {
+        try {
+          roots = await serverFiles.availableRoots(ctx);
+        } catch (err) {
+          filesProblem = err.message;
+        }
+      }
       const lastFolder = await store.getState(api.pool, req.user.id, 'lastFolder');
       const cfg = {
         base: viewerBase,
         sid: s.id,
         channel: s.channel,
-        channelLabel: build.label,
         version: build.version,
         assets: `${viewerBase}/assets/${build.key}/${build.version}`,
         monomers: monomerLibrary(ctx.settings) ? `${viewerBase}/monomers` : null,
-        files: [...s.files].map(([id, f]) => ({ id, name: f.name })),
-        unixName: ctx.unixName,
-        unixAccountFound: !!ctx.account,
-        roots: rootsForClient(ctx.roots),
+        account: ctx.account.ok ? ctx.account.name : null,
+        filesProblem,
+        roots: rootsForClient(roots),
         lastFolder,
-        canSave: !req.user.viewAs
+        canSave: !req.user.viewAs && access.canWrite && !filesProblem,
+        readOnlyReason: access.canWrite ? null : 'This project is read-only for you, so models cannot be saved from it.',
+        helpUrl: s.helpUrl || null,
+        parentOrigin: s.parentOrigin || null
       };
       const html = fs.readFileSync(path.join(VIEWER_DIR, 'index.html'), 'utf8')
         .replace('__CONFIG__', escapeJsonForHtml(cfg))
@@ -230,7 +246,7 @@ module.exports = function buildViewerRouter(api, { viewerBase, moduleVersion }) 
     return res.status(404).end();
   });
 
-  // ---- server files, as the user's Unix account ----
+  // ---- server files, AS the signed-in user ----
   router.get('/viewer/s/:sid/browse', async (req, res) => {
     const s = currentSession(req, res);
     if (!s) return;
@@ -250,62 +266,116 @@ module.exports = function buildViewerRouter(api, { viewerBase, moduleVersion }) 
   });
 
   // Adds a server file to this viewer; the page then fetches it by id.
-  router.post('/viewer/s/:sid/files', async (req, res) => {
+  router.post('/viewer/s/:sid/files', (req, res) => {
     const s = currentSession(req, res);
     if (!s) return;
-    try {
-      const ctx = await userContext(api, req.user);
-      const opened = await serverFiles.openForRead(ctx, String(req.query.root || ''), String(req.query.path || ''));
-      const id = sessions.addFile(s, { root: opened.root.key, rel: opened.rel, name: opened.name });
-      if (!id) return res.status(429).json({ error: 'too_many_files', message: 'Too many files in this Moorhen window.' });
-      res.json({ id, name: opened.name });
-    } catch (err) {
-      sendError(res, err);
-    }
+    const root = String(req.query.root || '');
+    const rel = String(req.query.path || '');
+    const name = rel.split('/').pop();
+    if (!root || !name) return res.status(400).json({ error: 'invalid', message: 'Invalid file.' });
+    const id = sessions.addFile(s, { root, rel, name });
+    if (!id) return res.status(429).json({ error: 'too_many_files', message: 'Too many files in this Moorhen window.' });
+    return res.json({ id, name });
   });
 
+  // Streams a server file, read AS the user (the kernel decides).
   router.get('/viewer/s/:sid/files/:fid/:name', async (req, res) => {
     const s = currentSession(req, res);
     if (!s) return;
     const f = s.files.get(req.params.fid);
     if (!f) return res.status(404).json({ error: 'no_file', message: 'Unknown file.' });
     try {
-      // Checked again on every read: permissions may have changed since.
       const ctx = await userContext(api, req.user);
-      const opened = await serverFiles.openForRead(ctx, f.root, f.rel);
+      const { header, stream, kill } = await serverFiles.openForRead(ctx, f.root, f.rel);
       res.setHeader('Cache-Control', 'no-store');
-      res.setHeader('Content-Length', String(opened.size));
+      res.setHeader('Content-Length', String(header.size));
       res.type('application/octet-stream');
-      const stream = fs.createReadStream(opened.real);
-      stream.on('error', () => res.destroy());
+      res.on('close', () => { if (!res.writableFinished) kill(); });
       stream.pipe(res);
+      stream.resume();
     } catch (err) {
       sendError(res, err);
     }
   });
 
-  // Saves a model as a NEW file (never replaces one). Body: the file text.
+  // Saves a model as a NEW file, written AS the user. Body: the file text.
   router.post('/viewer/s/:sid/save', async (req, res) => {
     const s = currentSession(req, res);
     if (!s) return;
     if (req.user.viewAs) return res.status(403).json({ error: 'view_as', message: 'Saving is off while viewing as someone else.' });
     try {
+      const access = await projects.access(api, req.user, s.projectId);
+      if (!access.canWrite) return res.status(403).json({ error: 'read_only', message: 'This project is read-only for you, so models cannot be saved from it.' });
       const data = await readBody(req, MAX_SAVE_BYTES);
       if (data.length === 0) return res.status(400).json({ error: 'empty', message: 'Nothing to save.' });
       const ctx = await userContext(api, req.user);
       const saved = await serverFiles.saveNew(ctx, String(req.query.root || ''), String(req.query.path || ''), String(req.query.name || ''), data);
-      await store.recordSave(api.pool, {
+      const saveId = await store.recordSave(api.pool, {
+        sessionId: s.dbSessionId,
         userId: req.user.id,
-        unixName: ctx.unixName,
-        rootKey: String(req.query.root),
+        projectId: s.projectId,
+        accountName: ctx.account.name,
         filePath: saved.path,
-        size: saved.size,
-        channel: s.channel
+        size: saved.size
       });
-      res.json({ path: saved.path, rel: saved.rel, size: saved.size, id: crypto.randomUUID() });
+      await projects.saveRecorded(api, req.user, { projectId: s.projectId, saveId, path: saved.path, size: saved.size });
+      res.json({ path: saved.path, rel: saved.rel, size: saved.size });
     } catch (err) {
       if (err && err.tooLarge) return res.status(413).json({ error: 'too_large', message: 'The model is larger than 200 MB.' });
       sendError(res, err);
+    }
+  });
+
+  // ---- Moorhen's own backups (documented backupStorage), per user and project ----
+  const MAX_BACKUP_BYTES = 300 * 1024 * 1024;
+  router.get('/viewer/s/:sid/backups', async (req, res) => {
+    const s = currentSession(req, res);
+    if (!s) return;
+    try {
+      res.json(await store.listBackups(api.pool, req.user.id, s.projectId));
+    } catch (err) {
+      sendError(res, err);
+    }
+  });
+  router.get('/viewer/s/:sid/backups/:serNo', async (req, res) => {
+    const s = currentSession(req, res);
+    if (!s) return;
+    try {
+      const b = await store.loadBackup(api.pool, req.user.id, s.projectId, req.params.serNo);
+      if (!b) return res.status(404).json({ error: 'not_found', message: 'No such backup.' });
+      return res.json(b);
+    } catch (err) {
+      return sendError(res, err);
+    }
+  });
+  router.post('/viewer/s/:sid/backups', async (req, res) => {
+    const s = currentSession(req, res);
+    if (!s) return;
+    if (req.user.viewAs) return res.status(403).json({ error: 'view_as', message: 'Read-only while viewing as someone else.' });
+    try {
+      const body = JSON.parse((await readBody(req, MAX_BACKUP_BYTES)).toString('utf8'));
+      if (!body || (typeof body.serNo !== 'string' && typeof body.serNo !== 'number') || typeof body.data !== 'string') {
+        return res.status(400).json({ error: 'invalid', message: 'Invalid backup.' });
+      }
+      const { data, ...meta } = body;
+      await store.saveBackup(api.pool, req.user.id, s.projectId, body.serNo, meta, data);
+      return res.json({ serNo: body.serNo });
+    } catch (err) {
+      if (err && err.tooLarge) return res.status(413).json({ error: 'too_large', message: 'Backup larger than 300 MB.' });
+      if (err && err.quota) return res.status(413).json({ error: 'quota', message: err.message });
+      if (err instanceof SyntaxError) return res.status(400).json({ error: 'invalid', message: 'Invalid backup.' });
+      return sendError(res, err);
+    }
+  });
+  router.delete('/viewer/s/:sid/backups/:serNo', async (req, res) => {
+    const s = currentSession(req, res);
+    if (!s) return;
+    if (req.user.viewAs) return res.status(403).json({ error: 'view_as', message: 'Read-only while viewing as someone else.' });
+    try {
+      await store.removeBackup(api.pool, req.user.id, s.projectId, req.params.serNo);
+      return res.json({ ok: true });
+    } catch (err) {
+      return sendError(res, err);
     }
   });
 

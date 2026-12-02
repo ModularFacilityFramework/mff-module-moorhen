@@ -1,0 +1,462 @@
+<!DOCTYPE html><html class="default" lang="en" data-base="../"><head><meta charset="utf-8"/><meta http-equiv="x-ua-compatible" content="IE=edge"/><title>ColourRule | Moorhen API Reference - v1.2.0-beta</title><meta name="description" content="Documentation for Moorhen API Reference"/><meta name="viewport" content="width=device-width, initial-scale=1"/><link rel="stylesheet" href="../assets/style.css"/><link rel="stylesheet" href="../assets/highlight.css"/><script defer src="../assets/main.js"></script><script async src="../assets/icons.js" id="tsd-icons-script"></script><script async src="../assets/search.js" id="tsd-search-script"></script><script async src="../assets/navigation.js" id="tsd-nav-script"></script><script async src="../assets/hierarchy.js" id="tsd-hierarchy-script"></script></head><body><script>document.documentElement.dataset.theme = localStorage.getItem("tsd-theme") || "os";document.body.style.display="none";setTimeout(() => window.app?app.showPage():document.body.style.removeProperty("display"),500)</script><header class="tsd-page-toolbar">
+<div class="tsd-toolbar-contents container"><a href="../index.html" class="title">Moorhen API Reference - v1.2.0-beta</a>
+<div id="tsd-toolbar-links"></div><button id="tsd-search-trigger" class="tsd-widget" aria-label="Search"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><use href="../assets/icons.svg#icon-search"></use></svg></button><dialog id="tsd-search" aria-label="Search"><input role="combobox" id="tsd-search-input" aria-controls="tsd-search-results" aria-autocomplete="list" aria-expanded="true" autocapitalize="off" autocomplete="off" placeholder="Search the docs" maxLength="100"/>
+<ul role="listbox" id="tsd-search-results"></ul>
+<div id="tsd-search-status" aria-live="polite" aria-atomic="true">
+<div>Preparing search index...</div></div></dialog><a href="#" class="tsd-widget menu" id="tsd-toolbar-menu-trigger" data-toggle="menu" aria-label="Menu"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><use href="../assets/icons.svg#icon-menu"></use></svg></a></div></header>
+<div class="container container-main">
+<div class="col-content">
+<div class="tsd-page-title">
+<ul class="tsd-breadcrumb" aria-label="Breadcrumb">
+<li><a href="../modules/moorhen.html">moorhen</a></li>
+<li><a href="" aria-current="page">ColourRule</a></li></ul>
+<h1>Class ColourRule</h1></div>
+<section class="tsd-panel tsd-comment">
+<div class="tsd-comment tsd-typography"><p>Represents a colour rule for a given representation</p>
+</div>
+<div class="tsd-comment tsd-typography">
+<div class="tsd-tag-param">
+<h4 class="tsd-anchor-link" id="param-ruletype">Param: ruleType<a href="#param-ruletype" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h4><p>The type of this colour rule instance</p>
+</div>
+<div class="tsd-tag-param">
+<h4 class="tsd-anchor-link" id="param-cid">Param: cid<a href="#param-cid" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h4><p>The CID selection for this colour rule</p>
+</div>
+<div class="tsd-tag-param">
+<h4 class="tsd-anchor-link" id="param-color">Param: color<a href="#param-color" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h4><p>The colour for this rule (hex format)</p>
+</div>
+<div class="tsd-tag-param">
+<h4 class="tsd-anchor-link" id="param-commandcentre">Param: commandCentre<a href="#param-commandcentre" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h4><p>The command centre instance</p>
+</div>
+<div class="tsd-tag-param">
+<h4 class="tsd-anchor-link" id="param-ismulticolourrule">Param: isMultiColourRule<a href="#param-ismulticolourrule" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h4><p>Indicates whether this colour rule consists of multiple colours assigned to different residues</p>
+</div>
+<div class="tsd-tag-param">
+<h4 class="tsd-anchor-link" id="param-applycolourtononcarbonatoms">Param: applyColourToNonCarbonAtoms<a href="#param-applycolourtononcarbonatoms" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h4><p>Indicates if the colour rule will also be applied to non carbon atoms</p>
+</div>
+<div class="tsd-tag-param">
+<h4 class="tsd-anchor-link" id="param-multicolourdata">Param: multiColourData<a href="#param-multicolourdata" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h4><p>Encoded CID/colour data for multi-colour rules</p>
+</div>
+<div class="tsd-tag-example">
+<h4 class="tsd-anchor-link" id="example">Example<a href="#example" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h4><pre><code class="ts"><span class="hl-0">import</span><span class="hl-1"> { </span><span class="hl-2">MoorhenMolecule</span><span class="hl-1">, </span><span class="hl-2">MoorhenColourRule</span><span class="hl-1"> } </span><span class="hl-0">from</span><span class="hl-1"> </span><span class="hl-3">&#39;moorhen&#39;</span><span class="hl-1">;</span><br/><br/><span class="hl-4">const</span><span class="hl-1"> </span><span class="hl-5">example</span><span class="hl-1"> = </span><span class="hl-4">async</span><span class="hl-1"> (</span><span class="hl-2">ruleArgs</span><span class="hl-1">) </span><span class="hl-4">=&gt;</span><span class="hl-1"> {</span><br/><span class="hl-1">   </span><span class="hl-4">const</span><span class="hl-1"> </span><span class="hl-6">molecule</span><span class="hl-1"> = </span><span class="hl-4">new</span><span class="hl-1"> </span><span class="hl-5">MoorhenMolecule</span><span class="hl-1">(</span><span class="hl-2">commandCentre</span><span class="hl-1">, </span><span class="hl-2">glRef</span><span class="hl-1">, </span><span class="hl-2">monomerLibraryPath</span><span class="hl-1">);</span><br/><br/><span class="hl-1">   </span><span class="hl-4">const</span><span class="hl-1"> </span><span class="hl-6">colourRule</span><span class="hl-1"> = </span><span class="hl-4">new</span><span class="hl-1"> </span><span class="hl-5">MoorhenColourRule</span><span class="hl-1">(</span><br/><span class="hl-1">     </span><span class="hl-3">&#39;molecule&#39;</span><span class="hl-1">, </span><span class="hl-3">&quot;//&quot;</span><span class="hl-1">, </span><span class="hl-3">&quot;#ffffff&quot;</span><span class="hl-1">, </span><span class="hl-2">commandCentre</span><br/><span class="hl-1">   )</span><br/><br/><span class="hl-1">   </span><span class="hl-2">colourRule</span><span class="hl-1">.</span><span class="hl-5">setParentMolecule</span><span class="hl-1">(</span><span class="hl-2">molecule</span><span class="hl-1">)</span><br/><span class="hl-1">}</span>
+</code><button type="button">Copy</button></pre>
+
+</div></div></section><aside class="tsd-sources">
+<ul>
+<li>Defined in <a href="https://github.com/moorhen-coot/Moorhen/blob/ca09aded03dcf3ca70dbeecb31041fe7f3612ad8/baby-gru/src/utils/MoorhenColourRule.tsx#L68">src/utils/MoorhenColourRule.tsx:68</a></li></ul></aside>
+<section class="tsd-panel-group tsd-index-group">
+<section class="tsd-panel tsd-index-panel">
+<details class="tsd-index-content tsd-accordion" open><summary class="tsd-accordion-summary tsd-index-summary"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true"><use href="../assets/icons.svg#icon-chevronDown"></use></svg>
+<h5 class="tsd-index-heading uppercase">Index</h5></summary>
+<div class="tsd-accordion-details">
+<section class="tsd-index-section">
+<h3 class="tsd-index-heading tsd-anchor-link" id="constructors">Constructors<a href="#constructors" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h3>
+<div class="tsd-index-list"><a href="#constructor" class="tsd-index-link"><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Constructor"><use href="../assets/icons.svg#icon-512"></use></svg><span>constructor</span></a>
+</div></section>
+<section class="tsd-index-section">
+<h3 class="tsd-index-heading tsd-anchor-link" id="methods">Methods<a href="#methods" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h3>
+<div class="tsd-index-list"><a href="#apply" class="tsd-index-link"><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Method"><use href="../assets/icons.svg#icon-2048"></use></svg><span>apply</span></a>
+<a href="#getcootcolourruleargs" class="tsd-index-link"><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Method"><use href="../assets/icons.svg#icon-2048"></use></svg><span>get<wbr/>Coot<wbr/>Colour<wbr/>Rule<wbr/>Args</span></a>
+<a href="#getuserdefinedcolours" class="tsd-index-link"><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Method"><use href="../assets/icons.svg#icon-2048"></use></svg><span>get<wbr/>User<wbr/>Defined<wbr/>Colours</span></a>
+<a href="#objectify" class="tsd-index-link"><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Method"><use href="../assets/icons.svg#icon-2048"></use></svg><span>objectify</span></a>
+<a href="#setapplycolourtononcarbonatoms" class="tsd-index-link"><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Method"><use href="../assets/icons.svg#icon-2048"></use></svg><span>set<wbr/>Apply<wbr/>Colour<wbr/>To<wbr/>Non<wbr/>Carbon<wbr/>Atoms</span></a>
+<a href="#setcolor" class="tsd-index-link"><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Method"><use href="../assets/icons.svg#icon-2048"></use></svg><span>set<wbr/>Color</span></a>
+<a href="#setlabel" class="tsd-index-link"><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Method"><use href="../assets/icons.svg#icon-2048"></use></svg><span>set<wbr/>Label</span></a>
+<a href="#setmulticolourdata" class="tsd-index-link"><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Method"><use href="../assets/icons.svg#icon-2048"></use></svg><span>set<wbr/>Multi<wbr/>Colour<wbr/>Data</span></a>
+<a href="#setparentmolecule" class="tsd-index-link"><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Method"><use href="../assets/icons.svg#icon-2048"></use></svg><span>set<wbr/>Parent<wbr/>Molecule</span></a>
+<a href="#setparentrepresentation" class="tsd-index-link"><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Method"><use href="../assets/icons.svg#icon-2048"></use></svg><span>set<wbr/>Parent<wbr/>Representation</span></a>
+<a href="#stringify" class="tsd-index-link"><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Method"><use href="../assets/icons.svg#icon-2048"></use></svg><span>stringify</span></a>
+<a href="#initfromdataobject-1" class="tsd-index-link"><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Method"><use href="../assets/icons.svg#icon-2048"></use></svg><span>init<wbr/>From<wbr/>Data<wbr/>Object</span></a>
+<a href="#initfromstring-1" class="tsd-index-link"><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Method"><use href="../assets/icons.svg#icon-2048"></use></svg><span>init<wbr/>From<wbr/>String</span></a>
+<a href="#parsehextorgba-1" class="tsd-index-link"><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Method"><use href="../assets/icons.svg#icon-2048"></use></svg><span>parse<wbr/>Hex<wbr/>To<wbr/>Rgba</span></a>
+</div></section>
+<section class="tsd-index-section">
+<h3 class="tsd-index-heading tsd-anchor-link" id="properties">Properties<a href="#properties" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h3>
+<div class="tsd-index-list"><a href="#applycolourtononcarbonatoms" class="tsd-index-link"><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Property"><use href="../assets/icons.svg#icon-1024"></use></svg><span>apply<wbr/>Colour<wbr/>To<wbr/>Non<wbr/>Carbon<wbr/>Atoms</span></a>
+<a href="#cid" class="tsd-index-link"><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Property"><use href="../assets/icons.svg#icon-1024"></use></svg><span>cid</span></a>
+<a href="#color" class="tsd-index-link"><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Property"><use href="../assets/icons.svg#icon-1024"></use></svg><span>color</span></a>
+<a href="#commandcentre" class="tsd-index-link"><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Property"><use href="../assets/icons.svg#icon-1024"></use></svg><span>command<wbr/>Centre</span></a>
+<a href="#initfromdataobject" class="tsd-index-link"><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Property"><use href="../assets/icons.svg#icon-1024"></use></svg><span>init<wbr/>From<wbr/>Data<wbr/>Object</span></a>
+<a href="#initfromstring" class="tsd-index-link"><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Property"><use href="../assets/icons.svg#icon-1024"></use></svg><span>init<wbr/>From<wbr/>String</span></a>
+<a href="#ismulticolourrule" class="tsd-index-link"><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Property"><use href="../assets/icons.svg#icon-1024"></use></svg><span>is<wbr/>Multi<wbr/>Colour<wbr/>Rule</span></a>
+<a href="#label" class="tsd-index-link"><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Property"><use href="../assets/icons.svg#icon-1024"></use></svg><span>label</span></a>
+<a href="#multicolourdata" class="tsd-index-link"><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Property"><use href="../assets/icons.svg#icon-1024"></use></svg><span>multi<wbr/>Colour<wbr/>Data</span></a>
+<a href="#parentmolecule" class="tsd-index-link"><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Property"><use href="../assets/icons.svg#icon-1024"></use></svg><span>parent<wbr/>Molecule</span></a>
+<a href="#parentrepresentation" class="tsd-index-link"><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Property"><use href="../assets/icons.svg#icon-1024"></use></svg><span>parent<wbr/>Representation</span></a>
+<a href="#parsehextorgba" class="tsd-index-link"><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Property"><use href="../assets/icons.svg#icon-1024"></use></svg><span>parse<wbr/>Hex<wbr/>To<wbr/>Rgba</span></a>
+<a href="#propertytype" class="tsd-index-link"><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Property"><use href="../assets/icons.svg#icon-1024"></use></svg><span>property<wbr/>Type</span></a>
+<a href="#ruletype" class="tsd-index-link"><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Property"><use href="../assets/icons.svg#icon-1024"></use></svg><span>rule<wbr/>Type</span></a>
+<a href="#uniqueid" class="tsd-index-link"><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Property"><use href="../assets/icons.svg#icon-1024"></use></svg><span>unique<wbr/>Id</span></a>
+</div></section></div></details></section></section>
+<details class="tsd-panel-group tsd-member-group tsd-accordion" open><summary class="tsd-accordion-summary" data-key="section-Constructors"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true"><use href="../assets/icons.svg#icon-chevronDown"></use></svg>
+<h2 class="tsd-anchor-link" id="constructors-1">Constructors<a href="#constructors-1" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h2></summary>
+<section>
+<section class="tsd-panel tsd-member">
+<h3 class="tsd-anchor-link" id="constructor"><span>constructor</span><a href="#constructor" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h3>
+<ul class="tsd-signatures">
+<li class="">
+<div class="tsd-signature tsd-anchor-link" id="constructorcolourrule"><span class="tsd-signature-keyword">new</span> <span class="tsd-kind-constructor-signature">ColourRule</span><span class="tsd-signature-symbol">(</span><br/>    <span class="tsd-kind-parameter">ruleType</span><span class="tsd-signature-symbol">:</span> <a href="../types/moorhen.ColourRuleType.html" class="tsd-signature-type tsd-kind-type-alias">ColourRuleType</a><span class="tsd-signature-symbol">,</span><br/>    <span class="tsd-kind-parameter">cid</span><span class="tsd-signature-symbol">:</span> <span class="tsd-signature-type">string</span><span class="tsd-signature-symbol">,</span><br/>    <span class="tsd-kind-parameter">color</span><span class="tsd-signature-symbol">:</span> <span class="tsd-signature-type">string</span><span class="tsd-signature-symbol">,</span><br/>    <span class="tsd-kind-parameter">commandCentre</span><span class="tsd-signature-symbol">:</span> <a href="moorhen.CommandCentre.html" class="tsd-signature-type tsd-kind-class">CommandCentre</a><span class="tsd-signature-symbol">,</span><br/>    <span class="tsd-kind-parameter">isMultiColourRule</span><span class="tsd-signature-symbol">?:</span> <span class="tsd-signature-type">boolean</span><span class="tsd-signature-symbol">,</span><br/>    <span class="tsd-kind-parameter">applyColourToNonCarbonAtoms</span><span class="tsd-signature-symbol">?:</span> <span class="tsd-signature-type">boolean</span><span class="tsd-signature-symbol">,</span><br/>    <span class="tsd-kind-parameter">multiColourData</span><span class="tsd-signature-symbol">?:</span> <span class="tsd-signature-type">string</span><span class="tsd-signature-symbol">,</span><br/><span class="tsd-signature-symbol">)</span><span class="tsd-signature-symbol">:</span> <a href="" class="tsd-signature-type tsd-kind-class">ColourRule</a><a href="#constructorcolourrule" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></div>
+<div class="tsd-description">
+<div class="tsd-parameters">
+<h4 class="tsd-parameters-title">Parameters</h4>
+<ul class="tsd-parameter-list">
+<li><span><span class="tsd-kind-parameter">ruleType</span>: <a href="../types/moorhen.ColourRuleType.html" class="tsd-signature-type tsd-kind-type-alias">ColourRuleType</a></span></li>
+<li><span><span class="tsd-kind-parameter">cid</span>: <span class="tsd-signature-type">string</span></span></li>
+<li><span><span class="tsd-kind-parameter">color</span>: <span class="tsd-signature-type">string</span></span></li>
+<li><span><span class="tsd-kind-parameter">commandCentre</span>: <a href="moorhen.CommandCentre.html" class="tsd-signature-type tsd-kind-class">CommandCentre</a></span></li>
+<li><span><span class="tsd-kind-parameter">isMultiColourRule</span>: <span class="tsd-signature-type">boolean</span><span class="tsd-signature-symbol"> = false</span></span></li>
+<li><span><span class="tsd-kind-parameter">applyColourToNonCarbonAtoms</span>: <span class="tsd-signature-type">boolean</span><span class="tsd-signature-symbol"> = false</span></span></li>
+<li><span><span class="tsd-kind-parameter">multiColourData</span>: <span class="tsd-signature-type">string</span><span class="tsd-signature-symbol"> = &quot;&quot;</span></span></li></ul></div>
+<h4 class="tsd-returns-title">Returns <a href="" class="tsd-signature-type tsd-kind-class">ColourRule</a></h4><aside class="tsd-sources">
+<ul>
+<li>Defined in <a href="https://github.com/moorhen-coot/Moorhen/blob/ca09aded03dcf3ca70dbeecb31041fe7f3612ad8/baby-gru/src/utils/MoorhenColourRule.tsx#L93">src/utils/MoorhenColourRule.tsx:93</a></li></ul></aside></div></li></ul></section></section></details>
+<details class="tsd-panel-group tsd-member-group tsd-accordion" open><summary class="tsd-accordion-summary" data-key="section-Methods"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true"><use href="../assets/icons.svg#icon-chevronDown"></use></svg>
+<h2 class="tsd-anchor-link" id="methods-1">Methods<a href="#methods-1" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h2></summary>
+<section>
+<section class="tsd-panel tsd-member">
+<h3 class="tsd-anchor-link" id="apply"><span>apply</span><a href="#apply" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h3>
+<ul class="tsd-signatures">
+<li class="">
+<div class="tsd-signature tsd-anchor-link" id="apply-1"><span class="tsd-kind-call-signature">apply</span><span class="tsd-signature-symbol">(</span><span class="tsd-kind-parameter">style</span><span class="tsd-signature-symbol">?:</span> <span class="tsd-signature-type">string</span><span class="tsd-signature-symbol">)</span><span class="tsd-signature-symbol">:</span> <span class="tsd-signature-type">Promise</span><span class="tsd-signature-symbol">&lt;</span><span class="tsd-signature-type">void</span><span class="tsd-signature-symbol">&gt;</span><a href="#apply-1" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></div>
+<div class="tsd-description">
+<div class="tsd-comment tsd-typography"><p>Use libcoot API to apply this colour rule</p>
+</div>
+<div class="tsd-parameters">
+<h4 class="tsd-parameters-title">Parameters</h4>
+<ul class="tsd-parameter-list">
+<li><span><code class="tsd-tag">Optional</code><span class="tsd-kind-parameter">style</span>: <span class="tsd-signature-type">string</span></span>
+<div class="tsd-comment tsd-typography"><p>The style of the molecule representation associated with this colour rule. Defaults to the parent representation's style.</p>
+</div></li></ul></div>
+<h4 class="tsd-returns-title">Returns <span class="tsd-signature-type">Promise</span><span class="tsd-signature-symbol">&lt;</span><span class="tsd-signature-type">void</span><span class="tsd-signature-symbol">&gt;</span></h4><aside class="tsd-sources">
+<ul>
+<li>Defined in <a href="https://github.com/moorhen-coot/Moorhen/blob/ca09aded03dcf3ca70dbeecb31041fe7f3612ad8/baby-gru/src/utils/MoorhenColourRule.tsx#L290">src/utils/MoorhenColourRule.tsx:290</a></li></ul></aside></div></li></ul></section>
+<section class="tsd-panel tsd-member">
+<h3 class="tsd-anchor-link" id="getcootcolourruleargs"><span>get<wbr/>Coot<wbr/>Colour<wbr/>Rule<wbr/>Args</span><a href="#getcootcolourruleargs" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h3>
+<ul class="tsd-signatures">
+<li class="">
+<div class="tsd-signature tsd-anchor-link" id="getcootcolourruleargs-1"><span class="tsd-kind-call-signature">getCootColourRuleArgs</span><span class="tsd-signature-symbol">()</span><span class="tsd-signature-symbol">:</span> <span class="tsd-signature-symbol">[</span><span class="tsd-signature-type">string</span><span class="tsd-signature-symbol">,</span> <span class="tsd-signature-type">string</span><span class="tsd-signature-symbol">]</span> <span class="tsd-signature-symbol">|</span> <span class="tsd-signature-symbol">[</span><span class="tsd-signature-type">string</span><span class="tsd-signature-symbol">]</span><a href="#getcootcolourruleargs-1" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></div>
+<div class="tsd-description">
+<div class="tsd-comment tsd-typography"><p>Get the colour-rule payload expected by Coot's non-bond commands.</p>
+</div>
+<h4 class="tsd-returns-title">Returns <span class="tsd-signature-symbol">[</span><span class="tsd-signature-type">string</span><span class="tsd-signature-symbol">,</span> <span class="tsd-signature-type">string</span><span class="tsd-signature-symbol">]</span> <span class="tsd-signature-symbol">|</span> <span class="tsd-signature-symbol">[</span><span class="tsd-signature-type">string</span><span class="tsd-signature-symbol">]</span></h4><aside class="tsd-sources">
+<ul>
+<li>Defined in <a href="https://github.com/moorhen-coot/Moorhen/blob/ca09aded03dcf3ca70dbeecb31041fe7f3612ad8/baby-gru/src/utils/MoorhenColourRule.tsx#L282">src/utils/MoorhenColourRule.tsx:282</a></li></ul></aside></div></li></ul></section>
+<section class="tsd-panel tsd-member">
+<h3 class="tsd-anchor-link" id="getuserdefinedcolours"><span>get<wbr/>User<wbr/>Defined<wbr/>Colours</span><a href="#getuserdefinedcolours" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h3>
+<ul class="tsd-signatures">
+<li class="">
+<div class="tsd-signature tsd-anchor-link" id="getuserdefinedcolours-1"><span class="tsd-kind-call-signature">getUserDefinedColours</span><span class="tsd-signature-symbol">()</span><span class="tsd-signature-symbol">:</span> <span class="tsd-signature-symbol">{</span><br/>    <span class="tsd-kind-property">applyColourToNonCarbonAtoms</span><span class="tsd-signature-symbol">:</span> <span class="tsd-signature-type">boolean</span><span class="tsd-signature-symbol">;</span><br/>    <span class="tsd-kind-property">cid</span><span class="tsd-signature-symbol">:</span> <span class="tsd-signature-type">string</span><span class="tsd-signature-symbol">;</span><br/>    <span class="tsd-kind-property">rgba</span><span class="tsd-signature-symbol">:</span> <span class="tsd-signature-symbol">[</span><span class="tsd-signature-type">number</span><span class="tsd-signature-symbol">,</span> <span class="tsd-signature-type">number</span><span class="tsd-signature-symbol">,</span> <span class="tsd-signature-type">number</span><span class="tsd-signature-symbol">,</span> <span class="tsd-signature-type">number</span><span class="tsd-signature-symbol">]</span><span class="tsd-signature-symbol">;</span><br/><span class="tsd-signature-symbol">}</span><span class="tsd-signature-symbol">[]</span><a href="#getuserdefinedcolours-1" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></div>
+<div class="tsd-description">
+<div class="tsd-comment tsd-typography"><p>Get a list of user-defined colour objects that can be passed directly to libcoot API based on this colour rule instance</p>
+</div>
+<h4 class="tsd-returns-title">Returns <span class="tsd-signature-symbol">{</span><br/>    <span class="tsd-kind-property">applyColourToNonCarbonAtoms</span><span class="tsd-signature-symbol">:</span> <span class="tsd-signature-type">boolean</span><span class="tsd-signature-symbol">;</span><br/>    <span class="tsd-kind-property">cid</span><span class="tsd-signature-symbol">:</span> <span class="tsd-signature-type">string</span><span class="tsd-signature-symbol">;</span><br/>    <span class="tsd-kind-property">rgba</span><span class="tsd-signature-symbol">:</span> <span class="tsd-signature-symbol">[</span><span class="tsd-signature-type">number</span><span class="tsd-signature-symbol">,</span> <span class="tsd-signature-type">number</span><span class="tsd-signature-symbol">,</span> <span class="tsd-signature-type">number</span><span class="tsd-signature-symbol">,</span> <span class="tsd-signature-type">number</span><span class="tsd-signature-symbol">]</span><span class="tsd-signature-symbol">;</span><br/><span class="tsd-signature-symbol">}</span><span class="tsd-signature-symbol">[]</span></h4><p>The user-defined colour objects</p>
+<aside class="tsd-sources">
+<ul>
+<li>Defined in <a href="https://github.com/moorhen-coot/Moorhen/blob/ca09aded03dcf3ca70dbeecb31041fe7f3612ad8/baby-gru/src/utils/MoorhenColourRule.tsx#L254">src/utils/MoorhenColourRule.tsx:254</a></li></ul></aside></div></li></ul></section>
+<section class="tsd-panel tsd-member">
+<h3 class="tsd-anchor-link" id="objectify"><span>objectify</span><a href="#objectify" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h3>
+<ul class="tsd-signatures">
+<li class="">
+<div class="tsd-signature tsd-anchor-link" id="objectify-1"><span class="tsd-kind-call-signature">objectify</span><span class="tsd-signature-symbol">()</span><span class="tsd-signature-symbol">:</span> <span class="tsd-signature-symbol">{</span><br/>    <span class="tsd-kind-property">applyColourToNonCarbonAtoms</span><span class="tsd-signature-symbol">:</span> <span class="tsd-signature-type">boolean</span><span class="tsd-signature-symbol">;</span><br/>    <span class="tsd-kind-property">args</span><span class="tsd-signature-symbol">:</span> <span class="tsd-signature-type">string</span><span class="tsd-signature-symbol">[]</span><span class="tsd-signature-symbol">;</span><br/>    <span class="tsd-kind-property">cid</span><span class="tsd-signature-symbol">:</span> <span class="tsd-signature-type">string</span><span class="tsd-signature-symbol">;</span><br/>    <span class="tsd-kind-property">color</span><span class="tsd-signature-symbol">:</span> <span class="tsd-signature-type">string</span><span class="tsd-signature-symbol">;</span><br/>    <span class="tsd-kind-property">isMultiColourRule</span><span class="tsd-signature-symbol">:</span> <span class="tsd-signature-type">boolean</span><span class="tsd-signature-symbol">;</span><br/>    <span class="tsd-kind-property">label</span><span class="tsd-signature-symbol">:</span> <span class="tsd-signature-type">string</span><span class="tsd-signature-symbol">;</span><br/>    <span class="tsd-kind-property">parentMoleculeMolNo</span><span class="tsd-signature-symbol">:</span> <span class="tsd-signature-type">number</span><span class="tsd-signature-symbol">;</span><br/>    <span class="tsd-kind-property">parentRepresentationUniqueId</span><span class="tsd-signature-symbol">:</span> <span class="tsd-signature-type">string</span><span class="tsd-signature-symbol">;</span><br/>    <span class="tsd-kind-property">ruleType</span><span class="tsd-signature-symbol">:</span> <a href="../types/moorhen.ColourRuleType.html" class="tsd-signature-type tsd-kind-type-alias">ColourRuleType</a><span class="tsd-signature-symbol">;</span><br/>    <span class="tsd-kind-property">uniqueId</span><span class="tsd-signature-symbol">:</span> <span class="tsd-signature-type">string</span><span class="tsd-signature-symbol">;</span><br/><span class="tsd-signature-symbol">}</span><a href="#objectify-1" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></div>
+<div class="tsd-description">
+<div class="tsd-comment tsd-typography"><p>Get a colour rule data object for this colour rule instance</p>
+</div>
+<h4 class="tsd-returns-title">Returns <span class="tsd-signature-symbol">{</span><br/>    <span class="tsd-kind-property">applyColourToNonCarbonAtoms</span><span class="tsd-signature-symbol">:</span> <span class="tsd-signature-type">boolean</span><span class="tsd-signature-symbol">;</span><br/>    <span class="tsd-kind-property">args</span><span class="tsd-signature-symbol">:</span> <span class="tsd-signature-type">string</span><span class="tsd-signature-symbol">[]</span><span class="tsd-signature-symbol">;</span><br/>    <span class="tsd-kind-property">cid</span><span class="tsd-signature-symbol">:</span> <span class="tsd-signature-type">string</span><span class="tsd-signature-symbol">;</span><br/>    <span class="tsd-kind-property">color</span><span class="tsd-signature-symbol">:</span> <span class="tsd-signature-type">string</span><span class="tsd-signature-symbol">;</span><br/>    <span class="tsd-kind-property">isMultiColourRule</span><span class="tsd-signature-symbol">:</span> <span class="tsd-signature-type">boolean</span><span class="tsd-signature-symbol">;</span><br/>    <span class="tsd-kind-property">label</span><span class="tsd-signature-symbol">:</span> <span class="tsd-signature-type">string</span><span class="tsd-signature-symbol">;</span><br/>    <span class="tsd-kind-property">parentMoleculeMolNo</span><span class="tsd-signature-symbol">:</span> <span class="tsd-signature-type">number</span><span class="tsd-signature-symbol">;</span><br/>    <span class="tsd-kind-property">parentRepresentationUniqueId</span><span class="tsd-signature-symbol">:</span> <span class="tsd-signature-type">string</span><span class="tsd-signature-symbol">;</span><br/>    <span class="tsd-kind-property">ruleType</span><span class="tsd-signature-symbol">:</span> <a href="../types/moorhen.ColourRuleType.html" class="tsd-signature-type tsd-kind-type-alias">ColourRuleType</a><span class="tsd-signature-symbol">;</span><br/>    <span class="tsd-kind-property">uniqueId</span><span class="tsd-signature-symbol">:</span> <span class="tsd-signature-type">string</span><span class="tsd-signature-symbol">;</span><br/><span class="tsd-signature-symbol">}</span></h4><p>The colour rule data object</p>
+<aside class="tsd-sources">
+<ul>
+<li>Defined in <a href="https://github.com/moorhen-coot/Moorhen/blob/ca09aded03dcf3ca70dbeecb31041fe7f3612ad8/baby-gru/src/utils/MoorhenColourRule.tsx#L185">src/utils/MoorhenColourRule.tsx:185</a></li></ul></aside></div></li></ul></section>
+<section class="tsd-panel tsd-member">
+<h3 class="tsd-anchor-link" id="setapplycolourtononcarbonatoms"><span>set<wbr/>Apply<wbr/>Colour<wbr/>To<wbr/>Non<wbr/>Carbon<wbr/>Atoms</span><a href="#setapplycolourtononcarbonatoms" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h3>
+<ul class="tsd-signatures">
+<li class="">
+<div class="tsd-signature tsd-anchor-link" id="setapplycolourtononcarbonatoms-1"><span class="tsd-kind-call-signature">setApplyColourToNonCarbonAtoms</span><span class="tsd-signature-symbol">(</span><span class="tsd-kind-parameter">newVal</span><span class="tsd-signature-symbol">:</span> <span class="tsd-signature-type">boolean</span><span class="tsd-signature-symbol">)</span><span class="tsd-signature-symbol">:</span> <span class="tsd-signature-type">void</span><a href="#setapplycolourtononcarbonatoms-1" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></div>
+<div class="tsd-description">
+<div class="tsd-comment tsd-typography"><p>Set whether this colour rule should also be applied to non carbon atoms</p>
+</div>
+<div class="tsd-parameters">
+<h4 class="tsd-parameters-title">Parameters</h4>
+<ul class="tsd-parameter-list">
+<li><span><span class="tsd-kind-parameter">newVal</span>: <span class="tsd-signature-type">boolean</span></span>
+<div class="tsd-comment tsd-typography"><p>The new attribute value</p>
+</div></li></ul></div>
+<h4 class="tsd-returns-title">Returns <span class="tsd-signature-type">void</span></h4><aside class="tsd-sources">
+<ul>
+<li>Defined in <a href="https://github.com/moorhen-coot/Moorhen/blob/ca09aded03dcf3ca70dbeecb31041fe7f3612ad8/baby-gru/src/utils/MoorhenColourRule.tsx#L246">src/utils/MoorhenColourRule.tsx:246</a></li></ul></aside></div></li></ul></section>
+<section class="tsd-panel tsd-member">
+<h3 class="tsd-anchor-link" id="setcolor"><span>set<wbr/>Color</span><a href="#setcolor" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h3>
+<ul class="tsd-signatures">
+<li class="">
+<div class="tsd-signature tsd-anchor-link" id="setcolor-1"><span class="tsd-kind-call-signature">setColor</span><span class="tsd-signature-symbol">(</span><span class="tsd-kind-parameter">color</span><span class="tsd-signature-symbol">:</span> <span class="tsd-signature-type">string</span><span class="tsd-signature-symbol">)</span><span class="tsd-signature-symbol">:</span> <span class="tsd-signature-type">void</span><a href="#setcolor-1" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></div>
+<div class="tsd-description">
+<div class="tsd-parameters">
+<h4 class="tsd-parameters-title">Parameters</h4>
+<ul class="tsd-parameter-list">
+<li><span><span class="tsd-kind-parameter">color</span>: <span class="tsd-signature-type">string</span></span></li></ul></div>
+<h4 class="tsd-returns-title">Returns <span class="tsd-signature-type">void</span></h4><aside class="tsd-sources">
+<ul>
+<li>Defined in <a href="https://github.com/moorhen-coot/Moorhen/blob/ca09aded03dcf3ca70dbeecb31041fe7f3612ad8/baby-gru/src/utils/MoorhenColourRule.tsx#L217">src/utils/MoorhenColourRule.tsx:217</a></li></ul></aside></div></li></ul></section>
+<section class="tsd-panel tsd-member">
+<h3 class="tsd-anchor-link" id="setlabel"><span>set<wbr/>Label</span><a href="#setlabel" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h3>
+<ul class="tsd-signatures">
+<li class="">
+<div class="tsd-signature tsd-anchor-link" id="setlabel-1"><span class="tsd-kind-call-signature">setLabel</span><span class="tsd-signature-symbol">(</span><span class="tsd-kind-parameter">label</span><span class="tsd-signature-symbol">:</span> <span class="tsd-signature-type">string</span><span class="tsd-signature-symbol">)</span><span class="tsd-signature-symbol">:</span> <span class="tsd-signature-type">void</span><a href="#setlabel-1" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></div>
+<div class="tsd-description">
+<div class="tsd-comment tsd-typography"><p>Set the label attribute for this colour rule instance</p>
+</div>
+<div class="tsd-parameters">
+<h4 class="tsd-parameters-title">Parameters</h4>
+<ul class="tsd-parameter-list">
+<li><span><span class="tsd-kind-parameter">label</span>: <span class="tsd-signature-type">string</span></span>
+<div class="tsd-comment tsd-typography"><p>The new label</p>
+</div></li></ul></div>
+<h4 class="tsd-returns-title">Returns <span class="tsd-signature-type">void</span></h4><aside class="tsd-sources">
+<ul>
+<li>Defined in <a href="https://github.com/moorhen-coot/Moorhen/blob/ca09aded03dcf3ca70dbeecb31041fe7f3612ad8/baby-gru/src/utils/MoorhenColourRule.tsx#L213">src/utils/MoorhenColourRule.tsx:213</a></li></ul></aside></div></li></ul></section>
+<section class="tsd-panel tsd-member">
+<h3 class="tsd-anchor-link" id="setmulticolourdata"><span>set<wbr/>Multi<wbr/>Colour<wbr/>Data</span><a href="#setmulticolourdata" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h3>
+<ul class="tsd-signatures">
+<li class="">
+<div class="tsd-signature tsd-anchor-link" id="setmulticolourdata-1"><span class="tsd-kind-call-signature">setMultiColourData</span><span class="tsd-signature-symbol">(</span><span class="tsd-kind-parameter">multiColourData</span><span class="tsd-signature-symbol">:</span> <span class="tsd-signature-type">string</span><span class="tsd-signature-symbol">)</span><span class="tsd-signature-symbol">:</span> <span class="tsd-signature-type">void</span><a href="#setmulticolourdata-1" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></div>
+<div class="tsd-description">
+<div class="tsd-parameters">
+<h4 class="tsd-parameters-title">Parameters</h4>
+<ul class="tsd-parameter-list">
+<li><span><span class="tsd-kind-parameter">multiColourData</span>: <span class="tsd-signature-type">string</span></span></li></ul></div>
+<h4 class="tsd-returns-title">Returns <span class="tsd-signature-type">void</span></h4><aside class="tsd-sources">
+<ul>
+<li>Defined in <a href="https://github.com/moorhen-coot/Moorhen/blob/ca09aded03dcf3ca70dbeecb31041fe7f3612ad8/baby-gru/src/utils/MoorhenColourRule.tsx#L221">src/utils/MoorhenColourRule.tsx:221</a></li></ul></aside></div></li></ul></section>
+<section class="tsd-panel tsd-member">
+<h3 class="tsd-anchor-link" id="setparentmolecule"><span>set<wbr/>Parent<wbr/>Molecule</span><a href="#setparentmolecule" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h3>
+<ul class="tsd-signatures">
+<li class="">
+<div class="tsd-signature tsd-anchor-link" id="setparentmolecule-1"><span class="tsd-kind-call-signature">setParentMolecule</span><span class="tsd-signature-symbol">(</span><span class="tsd-kind-parameter">molecule</span><span class="tsd-signature-symbol">:</span> <a href="moorhen.MoorhenMolecule.html" class="tsd-signature-type tsd-kind-class">MoorhenMolecule</a><span class="tsd-signature-symbol">)</span><span class="tsd-signature-symbol">:</span> <span class="tsd-signature-type">void</span><a href="#setparentmolecule-1" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></div>
+<div class="tsd-description">
+<div class="tsd-comment tsd-typography"><p>Set the molecule instance associated to this colour rule instance</p>
+</div>
+<div class="tsd-parameters">
+<h4 class="tsd-parameters-title">Parameters</h4>
+<ul class="tsd-parameter-list">
+<li><span><span class="tsd-kind-parameter">molecule</span>: <a href="moorhen.MoorhenMolecule.html" class="tsd-signature-type tsd-kind-class">MoorhenMolecule</a></span>
+<div class="tsd-comment tsd-typography"><p>The molecule instance</p>
+</div></li></ul></div>
+<h4 class="tsd-returns-title">Returns <span class="tsd-signature-type">void</span></h4><aside class="tsd-sources">
+<ul>
+<li>Defined in <a href="https://github.com/moorhen-coot/Moorhen/blob/ca09aded03dcf3ca70dbeecb31041fe7f3612ad8/baby-gru/src/utils/MoorhenColourRule.tsx#L229">src/utils/MoorhenColourRule.tsx:229</a></li></ul></aside></div></li></ul></section>
+<section class="tsd-panel tsd-member">
+<h3 class="tsd-anchor-link" id="setparentrepresentation"><span>set<wbr/>Parent<wbr/>Representation</span><a href="#setparentrepresentation" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h3>
+<ul class="tsd-signatures">
+<li class="">
+<div class="tsd-signature tsd-anchor-link" id="setparentrepresentation-1"><span class="tsd-kind-call-signature">setParentRepresentation</span><span class="tsd-signature-symbol">(</span><span class="tsd-kind-parameter">representation</span><span class="tsd-signature-symbol">:</span> <a href="moorhen.MoleculeRepresentation.html" class="tsd-signature-type tsd-kind-class">MoleculeRepresentation</a><span class="tsd-signature-symbol">)</span><span class="tsd-signature-symbol">:</span> <span class="tsd-signature-type">void</span><a href="#setparentrepresentation-1" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></div>
+<div class="tsd-description">
+<div class="tsd-comment tsd-typography"><p>Set the molecule representation associated to this colour rule instance</p>
+</div>
+<div class="tsd-parameters">
+<h4 class="tsd-parameters-title">Parameters</h4>
+<ul class="tsd-parameter-list">
+<li><span><span class="tsd-kind-parameter">representation</span>: <a href="moorhen.MoleculeRepresentation.html" class="tsd-signature-type tsd-kind-class">MoleculeRepresentation</a></span>
+<div class="tsd-comment tsd-typography"><p>The molecule representation instance</p>
+</div></li></ul></div>
+<h4 class="tsd-returns-title">Returns <span class="tsd-signature-type">void</span></h4><aside class="tsd-sources">
+<ul>
+<li>Defined in <a href="https://github.com/moorhen-coot/Moorhen/blob/ca09aded03dcf3ca70dbeecb31041fe7f3612ad8/baby-gru/src/utils/MoorhenColourRule.tsx#L237">src/utils/MoorhenColourRule.tsx:237</a></li></ul></aside></div></li></ul></section>
+<section class="tsd-panel tsd-member">
+<h3 class="tsd-anchor-link" id="stringify"><span>stringify</span><a href="#stringify" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h3>
+<ul class="tsd-signatures">
+<li class="">
+<div class="tsd-signature tsd-anchor-link" id="stringify-1"><span class="tsd-kind-call-signature">stringify</span><span class="tsd-signature-symbol">()</span><span class="tsd-signature-symbol">:</span> <span class="tsd-signature-type">string</span><a href="#stringify-1" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></div>
+<div class="tsd-description">
+<div class="tsd-comment tsd-typography"><p>Get a JSON string representation of the colour rule data object for this colour rule instance</p>
+</div>
+<h4 class="tsd-returns-title">Returns <span class="tsd-signature-type">string</span></h4><p>A JSON string representation of the colour rule data object</p>
+<aside class="tsd-sources">
+<ul>
+<li>Defined in <a href="https://github.com/moorhen-coot/Moorhen/blob/ca09aded03dcf3ca70dbeecb31041fe7f3612ad8/baby-gru/src/utils/MoorhenColourRule.tsx#L205">src/utils/MoorhenColourRule.tsx:205</a></li></ul></aside></div></li></ul></section>
+<section class="tsd-panel tsd-member">
+<h3 class="tsd-anchor-link" id="initfromdataobject-1"><code class="tsd-tag">Static</code><span>init<wbr/>From<wbr/>Data<wbr/>Object</span><a href="#initfromdataobject-1" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h3>
+<ul class="tsd-signatures">
+<li class="">
+<div class="tsd-signature tsd-anchor-link" id="initfromdataobject-2"><span class="tsd-kind-call-signature">initFromDataObject</span><span class="tsd-signature-symbol">(</span><br/>    <span class="tsd-kind-parameter">data</span><span class="tsd-signature-symbol">:</span> <span class="tsd-signature-type">ColourRuleObject</span><span class="tsd-signature-symbol">,</span><br/>    <span class="tsd-kind-parameter">commandCentre</span><span class="tsd-signature-symbol">:</span> <a href="moorhen.CommandCentre.html" class="tsd-signature-type tsd-kind-class">CommandCentre</a><span class="tsd-signature-symbol">,</span><br/>    <span class="tsd-kind-parameter">molecule</span><span class="tsd-signature-symbol">:</span> <a href="moorhen.MoorhenMolecule.html" class="tsd-signature-type tsd-kind-class">MoorhenMolecule</a><span class="tsd-signature-symbol">,</span><br/><span class="tsd-signature-symbol">)</span><span class="tsd-signature-symbol">:</span> <a href="" class="tsd-signature-type tsd-kind-class">ColourRule</a><a href="#initfromdataobject-2" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></div>
+<div class="tsd-description">
+<div class="tsd-comment tsd-typography"><p>Static method that can be used to create a new colour rule from a colour rule data object</p>
+</div>
+<div class="tsd-parameters">
+<h4 class="tsd-parameters-title">Parameters</h4>
+<ul class="tsd-parameter-list">
+<li><span><span class="tsd-kind-parameter">data</span>: <span class="tsd-signature-type">ColourRuleObject</span></span>
+<div class="tsd-comment tsd-typography"><p>The colour rule data object</p>
+</div></li>
+<li><span><span class="tsd-kind-parameter">commandCentre</span>: <a href="moorhen.CommandCentre.html" class="tsd-signature-type tsd-kind-class">CommandCentre</a></span>
+<div class="tsd-comment tsd-typography"><p>The command centre instance</p>
+</div></li>
+<li><span><span class="tsd-kind-parameter">molecule</span>: <a href="moorhen.MoorhenMolecule.html" class="tsd-signature-type tsd-kind-class">MoorhenMolecule</a></span>
+<div class="tsd-comment tsd-typography"><p>The molecule that will be associated to this colour rule</p>
+</div></li></ul></div>
+<h4 class="tsd-returns-title">Returns <a href="" class="tsd-signature-type tsd-kind-class">ColourRule</a></h4><p>The new colour rule</p>
+<aside class="tsd-sources">
+<ul>
+<li>Defined in <a href="https://github.com/moorhen-coot/Moorhen/blob/ca09aded03dcf3ca70dbeecb31041fe7f3612ad8/baby-gru/src/utils/MoorhenColourRule.tsx#L137">src/utils/MoorhenColourRule.tsx:137</a></li></ul></aside></div></li></ul></section>
+<section class="tsd-panel tsd-member">
+<h3 class="tsd-anchor-link" id="initfromstring-1"><code class="tsd-tag">Static</code><span>init<wbr/>From<wbr/>String</span><a href="#initfromstring-1" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h3>
+<ul class="tsd-signatures">
+<li class="">
+<div class="tsd-signature tsd-anchor-link" id="initfromstring-2"><span class="tsd-kind-call-signature">initFromString</span><span class="tsd-signature-symbol">(</span><br/>    <span class="tsd-kind-parameter">stringifiedObject</span><span class="tsd-signature-symbol">:</span> <span class="tsd-signature-type">string</span><span class="tsd-signature-symbol">,</span><br/>    <span class="tsd-kind-parameter">commandCentre</span><span class="tsd-signature-symbol">:</span> <a href="moorhen.CommandCentre.html" class="tsd-signature-type tsd-kind-class">CommandCentre</a><span class="tsd-signature-symbol">,</span><br/>    <span class="tsd-kind-parameter">molecule</span><span class="tsd-signature-symbol">:</span> <a href="moorhen.MoorhenMolecule.html" class="tsd-signature-type tsd-kind-class">MoorhenMolecule</a><span class="tsd-signature-symbol">,</span><br/><span class="tsd-signature-symbol">)</span><span class="tsd-signature-symbol">:</span> <a href="" class="tsd-signature-type tsd-kind-class">ColourRule</a><a href="#initfromstring-2" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></div>
+<div class="tsd-description">
+<div class="tsd-comment tsd-typography"><p>Static method that can be used to create a new colour rule from a JSON string representation of a colour rule data object</p>
+</div>
+<div class="tsd-parameters">
+<h4 class="tsd-parameters-title">Parameters</h4>
+<ul class="tsd-parameter-list">
+<li><span><span class="tsd-kind-parameter">stringifiedObject</span>: <span class="tsd-signature-type">string</span></span>
+<div class="tsd-comment tsd-typography"><p>The JSON string representation of a colour rule data object</p>
+</div></li>
+<li><span><span class="tsd-kind-parameter">commandCentre</span>: <a href="moorhen.CommandCentre.html" class="tsd-signature-type tsd-kind-class">CommandCentre</a></span>
+<div class="tsd-comment tsd-typography"><p>The command centre instance</p>
+</div></li>
+<li><span><span class="tsd-kind-parameter">molecule</span>: <a href="moorhen.MoorhenMolecule.html" class="tsd-signature-type tsd-kind-class">MoorhenMolecule</a></span>
+<div class="tsd-comment tsd-typography"><p>The molecule that will be associated to this colour rule</p>
+</div></li></ul></div>
+<h4 class="tsd-returns-title">Returns <a href="" class="tsd-signature-type tsd-kind-class">ColourRule</a></h4><p>The new colour rule</p>
+<aside class="tsd-sources">
+<ul>
+<li>Defined in <a href="https://github.com/moorhen-coot/Moorhen/blob/ca09aded03dcf3ca70dbeecb31041fe7f3612ad8/baby-gru/src/utils/MoorhenColourRule.tsx#L121">src/utils/MoorhenColourRule.tsx:121</a></li></ul></aside></div></li></ul></section>
+<section class="tsd-panel tsd-member">
+<h3 class="tsd-anchor-link" id="parsehextorgba-1"><code class="tsd-tag">Static</code><span>parse<wbr/>Hex<wbr/>To<wbr/>Rgba</span><a href="#parsehextorgba-1" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h3>
+<ul class="tsd-signatures">
+<li class="">
+<div class="tsd-signature tsd-anchor-link" id="parsehextorgba-2"><span class="tsd-kind-call-signature">parseHexToRgba</span><span class="tsd-signature-symbol">(</span><span class="tsd-kind-parameter">hex</span><span class="tsd-signature-symbol">:</span> <span class="tsd-signature-type">string</span><span class="tsd-signature-symbol">)</span><span class="tsd-signature-symbol">:</span> <span class="tsd-signature-symbol">[</span><span class="tsd-signature-type">number</span><span class="tsd-signature-symbol">,</span> <span class="tsd-signature-type">number</span><span class="tsd-signature-symbol">,</span> <span class="tsd-signature-type">number</span><span class="tsd-signature-symbol">,</span> <span class="tsd-signature-type">number</span><span class="tsd-signature-symbol">]</span><a href="#parsehextorgba-2" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></div>
+<div class="tsd-description">
+<div class="tsd-comment tsd-typography"><p>Static method that can be used to parse a HEX string into RGBA</p>
+</div>
+<div class="tsd-parameters">
+<h4 class="tsd-parameters-title">Parameters</h4>
+<ul class="tsd-parameter-list">
+<li><span><span class="tsd-kind-parameter">hex</span>: <span class="tsd-signature-type">string</span></span>
+<div class="tsd-comment tsd-typography"><p>The HEX string</p>
+</div></li></ul></div>
+<h4 class="tsd-returns-title">Returns <span class="tsd-signature-symbol">[</span><span class="tsd-signature-type">number</span><span class="tsd-signature-symbol">,</span> <span class="tsd-signature-type">number</span><span class="tsd-signature-symbol">,</span> <span class="tsd-signature-type">number</span><span class="tsd-signature-symbol">,</span> <span class="tsd-signature-type">number</span><span class="tsd-signature-symbol">]</span></h4><p>A list of numbers corresponding with RGBA</p>
+<aside class="tsd-sources">
+<ul>
+<li>Defined in <a href="https://github.com/moorhen-coot/Moorhen/blob/ca09aded03dcf3ca70dbeecb31041fe7f3612ad8/baby-gru/src/utils/MoorhenColourRule.tsx#L161">src/utils/MoorhenColourRule.tsx:161</a></li></ul></aside></div></li></ul></section></section></details>
+<details class="tsd-panel-group tsd-member-group tsd-accordion" open><summary class="tsd-accordion-summary" data-key="section-Properties"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true"><use href="../assets/icons.svg#icon-chevronDown"></use></svg>
+<h2 class="tsd-anchor-link" id="properties-1">Properties<a href="#properties-1" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h2></summary>
+<section>
+<section class="tsd-panel tsd-member">
+<h3 class="tsd-anchor-link" id="applycolourtononcarbonatoms"><span>apply<wbr/>Colour<wbr/>To<wbr/>Non<wbr/>Carbon<wbr/>Atoms</span><a href="#applycolourtononcarbonatoms" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h3>
+<div class="tsd-signature"><span class="tsd-kind-property">applyColourToNonCarbonAtoms</span><span class="tsd-signature-symbol">:</span> <span class="tsd-signature-type">boolean</span></div>
+<div class="tsd-comment tsd-typography"><p>Indicates if the colour rule will also be applied to non carbon atoms</p>
+</div><aside class="tsd-sources">
+<ul>
+<li>Defined in <a href="https://github.com/moorhen-coot/Moorhen/blob/ca09aded03dcf3ca70dbeecb31041fe7f3612ad8/baby-gru/src/utils/MoorhenColourRule.tsx#L79">src/utils/MoorhenColourRule.tsx:79</a></li></ul></aside></section>
+<section class="tsd-panel tsd-member">
+<h3 class="tsd-anchor-link" id="cid"><span>cid</span><a href="#cid" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h3>
+<div class="tsd-signature"><span class="tsd-kind-property">cid</span><span class="tsd-signature-symbol">:</span> <span class="tsd-signature-type">string</span></div>
+<div class="tsd-comment tsd-typography"><p>The CID selection for this colour rule</p>
+</div><aside class="tsd-sources">
+<ul>
+<li>Defined in <a href="https://github.com/moorhen-coot/Moorhen/blob/ca09aded03dcf3ca70dbeecb31041fe7f3612ad8/baby-gru/src/utils/MoorhenColourRule.tsx#L71">src/utils/MoorhenColourRule.tsx:71</a></li></ul></aside></section>
+<section class="tsd-panel tsd-member">
+<h3 class="tsd-anchor-link" id="color"><span>color</span><a href="#color" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h3>
+<div class="tsd-signature"><span class="tsd-kind-property">color</span><span class="tsd-signature-symbol">:</span> <span class="tsd-signature-type">string</span></div>
+<div class="tsd-comment tsd-typography"><p>The colour for this rule in hexadecimal format</p>
+</div><aside class="tsd-sources">
+<ul>
+<li>Defined in <a href="https://github.com/moorhen-coot/Moorhen/blob/ca09aded03dcf3ca70dbeecb31041fe7f3612ad8/baby-gru/src/utils/MoorhenColourRule.tsx#L72">src/utils/MoorhenColourRule.tsx:72</a></li></ul></aside></section>
+<section class="tsd-panel tsd-member">
+<h3 class="tsd-anchor-link" id="commandcentre"><span>command<wbr/>Centre</span><a href="#commandcentre" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h3>
+<div class="tsd-signature"><span class="tsd-kind-property">commandCentre</span><span class="tsd-signature-symbol">:</span> <a href="moorhen.CommandCentre.html" class="tsd-signature-type tsd-kind-class">CommandCentre</a></div><aside class="tsd-sources">
+<ul>
+<li>Defined in <a href="https://github.com/moorhen-coot/Moorhen/blob/ca09aded03dcf3ca70dbeecb31041fe7f3612ad8/baby-gru/src/utils/MoorhenColourRule.tsx#L76">src/utils/MoorhenColourRule.tsx:76</a></li></ul></aside></section>
+<section class="tsd-panel tsd-member">
+<h3 class="tsd-anchor-link" id="initfromdataobject"><span>init<wbr/>From<wbr/>Data<wbr/>Object</span><a href="#initfromdataobject" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h3>
+<div class="tsd-signature"><span class="tsd-kind-property">initFromDataObject</span><span class="tsd-signature-symbol">:</span> <span class="tsd-signature-symbol">(</span><br/>    <span class="tsd-kind-parameter">data</span><span class="tsd-signature-symbol">:</span> <span class="tsd-signature-type">ColourRuleObject</span><span class="tsd-signature-symbol">,</span><br/>    <span class="tsd-kind-parameter">commandCentre</span><span class="tsd-signature-symbol">:</span> <a href="moorhen.CommandCentre.html" class="tsd-signature-type tsd-kind-class">CommandCentre</a><span class="tsd-signature-symbol">,</span><br/>    <span class="tsd-kind-parameter">molecule</span><span class="tsd-signature-symbol">:</span> <a href="moorhen.MoorhenMolecule.html" class="tsd-signature-type tsd-kind-class">MoorhenMolecule</a><span class="tsd-signature-symbol">,</span><br/><span class="tsd-signature-symbol">)</span> <span class="tsd-signature-symbol">=&gt;</span> <a href="" class="tsd-signature-type tsd-kind-class">ColourRule</a></div><aside class="tsd-sources">
+<ul>
+<li>Defined in <a href="https://github.com/moorhen-coot/Moorhen/blob/ca09aded03dcf3ca70dbeecb31041fe7f3612ad8/baby-gru/src/utils/MoorhenColourRule.tsx#L86">src/utils/MoorhenColourRule.tsx:86</a></li></ul></aside></section>
+<section class="tsd-panel tsd-member">
+<h3 class="tsd-anchor-link" id="initfromstring"><span>init<wbr/>From<wbr/>String</span><a href="#initfromstring" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h3>
+<div class="tsd-signature"><span class="tsd-kind-property">initFromString</span><span class="tsd-signature-symbol">:</span> <span class="tsd-signature-symbol">(</span><br/>    <span class="tsd-kind-parameter">stringifiedObject</span><span class="tsd-signature-symbol">:</span> <span class="tsd-signature-type">string</span><span class="tsd-signature-symbol">,</span><br/>    <span class="tsd-kind-parameter">commandCentre</span><span class="tsd-signature-symbol">:</span> <a href="moorhen.CommandCentre.html" class="tsd-signature-type tsd-kind-class">CommandCentre</a><span class="tsd-signature-symbol">,</span><br/>    <span class="tsd-kind-parameter">molecule</span><span class="tsd-signature-symbol">:</span> <a href="moorhen.MoorhenMolecule.html" class="tsd-signature-type tsd-kind-class">MoorhenMolecule</a><span class="tsd-signature-symbol">,</span><br/><span class="tsd-signature-symbol">)</span> <span class="tsd-signature-symbol">=&gt;</span> <a href="" class="tsd-signature-type tsd-kind-class">ColourRule</a></div><aside class="tsd-sources">
+<ul>
+<li>Defined in <a href="https://github.com/moorhen-coot/Moorhen/blob/ca09aded03dcf3ca70dbeecb31041fe7f3612ad8/baby-gru/src/utils/MoorhenColourRule.tsx#L81">src/utils/MoorhenColourRule.tsx:81</a></li></ul></aside></section>
+<section class="tsd-panel tsd-member">
+<h3 class="tsd-anchor-link" id="ismulticolourrule"><span>is<wbr/>Multi<wbr/>Colour<wbr/>Rule</span><a href="#ismulticolourrule" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h3>
+<div class="tsd-signature"><span class="tsd-kind-property">isMultiColourRule</span><span class="tsd-signature-symbol">:</span> <span class="tsd-signature-type">boolean</span></div>
+<div class="tsd-comment tsd-typography"><p>Indicates whether this colour rule consists of multiple colours assigned to different residues</p>
+</div><aside class="tsd-sources">
+<ul>
+<li>Defined in <a href="https://github.com/moorhen-coot/Moorhen/blob/ca09aded03dcf3ca70dbeecb31041fe7f3612ad8/baby-gru/src/utils/MoorhenColourRule.tsx#L75">src/utils/MoorhenColourRule.tsx:75</a></li></ul></aside></section>
+<section class="tsd-panel tsd-member">
+<h3 class="tsd-anchor-link" id="label"><span>label</span><a href="#label" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h3>
+<div class="tsd-signature"><span class="tsd-kind-property">label</span><span class="tsd-signature-symbol">:</span> <span class="tsd-signature-type">string</span></div>
+<div class="tsd-comment tsd-typography"><p>Label displayed in the UI for this colour rule</p>
+</div><aside class="tsd-sources">
+<ul>
+<li>Defined in <a href="https://github.com/moorhen-coot/Moorhen/blob/ca09aded03dcf3ca70dbeecb31041fe7f3612ad8/baby-gru/src/utils/MoorhenColourRule.tsx#L74">src/utils/MoorhenColourRule.tsx:74</a></li></ul></aside></section>
+<section class="tsd-panel tsd-member">
+<h3 class="tsd-anchor-link" id="multicolourdata"><span>multi<wbr/>Colour<wbr/>Data</span><a href="#multicolourdata" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h3>
+<div class="tsd-signature"><span class="tsd-kind-property">multiColourData</span><span class="tsd-signature-symbol">:</span> <span class="tsd-signature-type">string</span></div>
+<div class="tsd-comment tsd-typography"><p>Encoded CID/colour data for multi-colour rules</p>
+</div><aside class="tsd-sources">
+<ul>
+<li>Defined in <a href="https://github.com/moorhen-coot/Moorhen/blob/ca09aded03dcf3ca70dbeecb31041fe7f3612ad8/baby-gru/src/utils/MoorhenColourRule.tsx#L73">src/utils/MoorhenColourRule.tsx:73</a></li></ul></aside></section>
+<section class="tsd-panel tsd-member">
+<h3 class="tsd-anchor-link" id="parentmolecule"><span>parent<wbr/>Molecule</span><a href="#parentmolecule" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h3>
+<div class="tsd-signature"><span class="tsd-kind-property">parentMolecule</span><span class="tsd-signature-symbol">:</span> <a href="moorhen.MoorhenMolecule.html" class="tsd-signature-type tsd-kind-class">MoorhenMolecule</a></div>
+<div class="tsd-comment tsd-typography"><p>The molecule assigned to this colour rule</p>
+</div><aside class="tsd-sources">
+<ul>
+<li>Defined in <a href="https://github.com/moorhen-coot/Moorhen/blob/ca09aded03dcf3ca70dbeecb31041fe7f3612ad8/baby-gru/src/utils/MoorhenColourRule.tsx#L77">src/utils/MoorhenColourRule.tsx:77</a></li></ul></aside></section>
+<section class="tsd-panel tsd-member">
+<h3 class="tsd-anchor-link" id="parentrepresentation"><span>parent<wbr/>Representation</span><a href="#parentrepresentation" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h3>
+<div class="tsd-signature"><span class="tsd-kind-property">parentRepresentation</span><span class="tsd-signature-symbol">:</span> <a href="moorhen.MoleculeRepresentation.html" class="tsd-signature-type tsd-kind-class">MoleculeRepresentation</a></div>
+<div class="tsd-comment tsd-typography"><p>The molecule representation assigned to this colour rule</p>
+</div><aside class="tsd-sources">
+<ul>
+<li>Defined in <a href="https://github.com/moorhen-coot/Moorhen/blob/ca09aded03dcf3ca70dbeecb31041fe7f3612ad8/baby-gru/src/utils/MoorhenColourRule.tsx#L78">src/utils/MoorhenColourRule.tsx:78</a></li></ul></aside></section>
+<section class="tsd-panel tsd-member">
+<h3 class="tsd-anchor-link" id="parsehextorgba"><span>parse<wbr/>Hex<wbr/>To<wbr/>Rgba</span><a href="#parsehextorgba" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h3>
+<div class="tsd-signature"><span class="tsd-kind-property">parseHexToRgba</span><span class="tsd-signature-symbol">:</span> <span class="tsd-signature-symbol">(</span><span class="tsd-kind-parameter">hex</span><span class="tsd-signature-symbol">:</span> <span class="tsd-signature-type">string</span><span class="tsd-signature-symbol">)</span> <span class="tsd-signature-symbol">=&gt;</span> <span class="tsd-signature-symbol">[</span><span class="tsd-signature-type">number</span><span class="tsd-signature-symbol">,</span> <span class="tsd-signature-type">number</span><span class="tsd-signature-symbol">,</span> <span class="tsd-signature-type">number</span><span class="tsd-signature-symbol">,</span> <span class="tsd-signature-type">number</span><span class="tsd-signature-symbol">]</span></div><aside class="tsd-sources">
+<ul>
+<li>Defined in <a href="https://github.com/moorhen-coot/Moorhen/blob/ca09aded03dcf3ca70dbeecb31041fe7f3612ad8/baby-gru/src/utils/MoorhenColourRule.tsx#L91">src/utils/MoorhenColourRule.tsx:91</a></li></ul></aside></section>
+<section class="tsd-panel tsd-member">
+<h3 class="tsd-anchor-link" id="propertytype"><span>property<wbr/>Type</span><a href="#propertytype" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h3>
+<div class="tsd-signature"><span class="tsd-kind-property">propertyType</span><span class="tsd-signature-symbol">:</span> <a href="../types/moorhen.ColourRulePropertyType.html" class="tsd-signature-type tsd-kind-type-alias">ColourRulePropertyType</a></div><aside class="tsd-sources">
+<ul>
+<li>Defined in <a href="https://github.com/moorhen-coot/Moorhen/blob/ca09aded03dcf3ca70dbeecb31041fe7f3612ad8/baby-gru/src/utils/MoorhenColourRule.tsx#L70">src/utils/MoorhenColourRule.tsx:70</a></li></ul></aside></section>
+<section class="tsd-panel tsd-member">
+<h3 class="tsd-anchor-link" id="ruletype"><span>rule<wbr/>Type</span><a href="#ruletype" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h3>
+<div class="tsd-signature"><span class="tsd-kind-property">ruleType</span><span class="tsd-signature-symbol">:</span> <a href="../types/moorhen.ColourRuleType.html" class="tsd-signature-type tsd-kind-type-alias">ColourRuleType</a></div>
+<div class="tsd-comment tsd-typography"><p>The type of this colour rule instance</p>
+</div><aside class="tsd-sources">
+<ul>
+<li>Defined in <a href="https://github.com/moorhen-coot/Moorhen/blob/ca09aded03dcf3ca70dbeecb31041fe7f3612ad8/baby-gru/src/utils/MoorhenColourRule.tsx#L69">src/utils/MoorhenColourRule.tsx:69</a></li></ul></aside></section>
+<section class="tsd-panel tsd-member">
+<h3 class="tsd-anchor-link" id="uniqueid"><span>unique<wbr/>Id</span><a href="#uniqueid" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h3>
+<div class="tsd-signature"><span class="tsd-kind-property">uniqueId</span><span class="tsd-signature-symbol">:</span> <span class="tsd-signature-type">string</span></div>
+<div class="tsd-comment tsd-typography"><p>A unique identifier for this colour rule</p>
+</div><aside class="tsd-sources">
+<ul>
+<li>Defined in <a href="https://github.com/moorhen-coot/Moorhen/blob/ca09aded03dcf3ca70dbeecb31041fe7f3612ad8/baby-gru/src/utils/MoorhenColourRule.tsx#L80">src/utils/MoorhenColourRule.tsx:80</a></li></ul></aside></section></section></details></div>
+<div class="col-sidebar">
+<div class="page-menu">
+<div class="tsd-navigation settings">
+<details class="tsd-accordion"><summary class="tsd-accordion-summary"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true"><use href="../assets/icons.svg#icon-chevronDown"></use></svg>
+<h3>Settings</h3></summary>
+<div class="tsd-accordion-details">
+<div class="tsd-filter-visibility"><span class="settings-label">Member Visibility</span>
+<ul id="tsd-filter-options">
+<li class="tsd-filter-item"><label class="tsd-filter-input"><input type="checkbox" id="tsd-filter-protected" name="protected"/><svg width="32" height="32" viewBox="0 0 32 32" aria-hidden="true"><rect class="tsd-checkbox-background" width="30" height="30" x="1" y="1" rx="6" fill="none"></rect><path class="tsd-checkbox-checkmark" d="M8.35422 16.8214L13.2143 21.75L24.6458 10.25" stroke="none" stroke-width="3.5" stroke-linejoin="round" fill="none"></path></svg><span>Protected</span></label></li>
+<li class="tsd-filter-item"><label class="tsd-filter-input"><input type="checkbox" id="tsd-filter-inherited" name="inherited" checked/><svg width="32" height="32" viewBox="0 0 32 32" aria-hidden="true"><rect class="tsd-checkbox-background" width="30" height="30" x="1" y="1" rx="6" fill="none"></rect><path class="tsd-checkbox-checkmark" d="M8.35422 16.8214L13.2143 21.75L24.6458 10.25" stroke="none" stroke-width="3.5" stroke-linejoin="round" fill="none"></path></svg><span>Inherited</span></label></li></ul></div>
+<div class="tsd-theme-toggle"><label class="settings-label" for="tsd-theme">Theme</label><select id="tsd-theme"><option value="os">OS</option><option value="light">Light</option><option value="dark">Dark</option></select></div></div></details></div>
+<details open class="tsd-accordion tsd-page-navigation"><summary class="tsd-accordion-summary"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true"><use href="../assets/icons.svg#icon-chevronDown"></use></svg>
+<h3>On This Page</h3></summary>
+<div class="tsd-accordion-details">
+<details open class="tsd-accordion tsd-page-navigation-section"><summary class="tsd-accordion-summary" data-key="section-Constructors"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true"><use href="../assets/icons.svg#icon-chevronDown"></use></svg>Constructors</summary>
+<div><a href="#constructor"><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Constructor"><use href="../assets/icons.svg#icon-512"></use></svg><span>constructor</span></a></div></details>
+<details open class="tsd-accordion tsd-page-navigation-section"><summary class="tsd-accordion-summary" data-key="section-Methods"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true"><use href="../assets/icons.svg#icon-chevronDown"></use></svg>Methods</summary>
+<div><a href="#apply"><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Method"><use href="../assets/icons.svg#icon-2048"></use></svg><span>apply</span></a><a href="#getcootcolourruleargs"><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Method"><use href="../assets/icons.svg#icon-2048"></use></svg><span>get<wbr/>Coot<wbr/>Colour<wbr/>Rule<wbr/>Args</span></a><a href="#getuserdefinedcolours"><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Method"><use href="../assets/icons.svg#icon-2048"></use></svg><span>get<wbr/>User<wbr/>Defined<wbr/>Colours</span></a><a href="#objectify"><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Method"><use href="../assets/icons.svg#icon-2048"></use></svg><span>objectify</span></a><a href="#setapplycolourtononcarbonatoms"><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Method"><use href="../assets/icons.svg#icon-2048"></use></svg><span>set<wbr/>Apply<wbr/>Colour<wbr/>To<wbr/>Non<wbr/>Carbon<wbr/>Atoms</span></a><a href="#setcolor"><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Method"><use href="../assets/icons.svg#icon-2048"></use></svg><span>set<wbr/>Color</span></a><a href="#setlabel"><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Method"><use href="../assets/icons.svg#icon-2048"></use></svg><span>set<wbr/>Label</span></a><a href="#setmulticolourdata"><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Method"><use href="../assets/icons.svg#icon-2048"></use></svg><span>set<wbr/>Multi<wbr/>Colour<wbr/>Data</span></a><a href="#setparentmolecule"><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Method"><use href="../assets/icons.svg#icon-2048"></use></svg><span>set<wbr/>Parent<wbr/>Molecule</span></a><a href="#setparentrepresentation"><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Method"><use href="../assets/icons.svg#icon-2048"></use></svg><span>set<wbr/>Parent<wbr/>Representation</span></a><a href="#stringify"><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Method"><use href="../assets/icons.svg#icon-2048"></use></svg><span>stringify</span></a><a href="#initfromdataobject-1"><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Method"><use href="../assets/icons.svg#icon-2048"></use></svg><span>init<wbr/>From<wbr/>Data<wbr/>Object</span></a><a href="#initfromstring-1"><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Method"><use href="../assets/icons.svg#icon-2048"></use></svg><span>init<wbr/>From<wbr/>String</span></a><a href="#parsehextorgba-1"><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Method"><use href="../assets/icons.svg#icon-2048"></use></svg><span>parse<wbr/>Hex<wbr/>To<wbr/>Rgba</span></a></div></details>
+<details open class="tsd-accordion tsd-page-navigation-section"><summary class="tsd-accordion-summary" data-key="section-Properties"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true"><use href="../assets/icons.svg#icon-chevronDown"></use></svg>Properties</summary>
+<div><a href="#applycolourtononcarbonatoms"><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Property"><use href="../assets/icons.svg#icon-1024"></use></svg><span>apply<wbr/>Colour<wbr/>To<wbr/>Non<wbr/>Carbon<wbr/>Atoms</span></a><a href="#cid"><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Property"><use href="../assets/icons.svg#icon-1024"></use></svg><span>cid</span></a><a href="#color"><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Property"><use href="../assets/icons.svg#icon-1024"></use></svg><span>color</span></a><a href="#commandcentre"><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Property"><use href="../assets/icons.svg#icon-1024"></use></svg><span>command<wbr/>Centre</span></a><a href="#initfromdataobject"><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Property"><use href="../assets/icons.svg#icon-1024"></use></svg><span>init<wbr/>From<wbr/>Data<wbr/>Object</span></a><a href="#initfromstring"><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Property"><use href="../assets/icons.svg#icon-1024"></use></svg><span>init<wbr/>From<wbr/>String</span></a><a href="#ismulticolourrule"><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Property"><use href="../assets/icons.svg#icon-1024"></use></svg><span>is<wbr/>Multi<wbr/>Colour<wbr/>Rule</span></a><a href="#label"><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Property"><use href="../assets/icons.svg#icon-1024"></use></svg><span>label</span></a><a href="#multicolourdata"><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Property"><use href="../assets/icons.svg#icon-1024"></use></svg><span>multi<wbr/>Colour<wbr/>Data</span></a><a href="#parentmolecule"><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Property"><use href="../assets/icons.svg#icon-1024"></use></svg><span>parent<wbr/>Molecule</span></a><a href="#parentrepresentation"><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Property"><use href="../assets/icons.svg#icon-1024"></use></svg><span>parent<wbr/>Representation</span></a><a href="#parsehextorgba"><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Property"><use href="../assets/icons.svg#icon-1024"></use></svg><span>parse<wbr/>Hex<wbr/>To<wbr/>Rgba</span></a><a href="#propertytype"><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Property"><use href="../assets/icons.svg#icon-1024"></use></svg><span>property<wbr/>Type</span></a><a href="#ruletype"><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Property"><use href="../assets/icons.svg#icon-1024"></use></svg><span>rule<wbr/>Type</span></a><a href="#uniqueid"><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Property"><use href="../assets/icons.svg#icon-1024"></use></svg><span>unique<wbr/>Id</span></a></div></details></div></details></div>
+<div class="site-menu">
+<nav class="tsd-navigation"><a href="../index.html">Moorhen API Reference - v1.2.0-beta</a>
+<ul class="tsd-small-nested-navigation" id="tsd-nav-container">
+<li>Loading...</li></ul></nav></div></div></div><footer>
+<p class="tsd-generator">Generated using <a href="https://typedoc.org/" target="_blank">TypeDoc</a></p></footer>
+<div class="overlay"></div></body></html>

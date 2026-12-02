@@ -1,0 +1,475 @@
+<!DOCTYPE html><html class="default" lang="en" data-base="../"><head><meta charset="utf-8"/><meta http-equiv="x-ua-compatible" content="IE=edge"/><title>CootCommandWrapper | Moorhen API Reference - v1.2.0-beta</title><meta name="description" content="Documentation for Moorhen API Reference"/><meta name="viewport" content="width=device-width, initial-scale=1"/><link rel="stylesheet" href="../assets/style.css"/><link rel="stylesheet" href="../assets/highlight.css"/><script defer src="../assets/main.js"></script><script async src="../assets/icons.js" id="tsd-icons-script"></script><script async src="../assets/search.js" id="tsd-search-script"></script><script async src="../assets/navigation.js" id="tsd-nav-script"></script><script async src="../assets/hierarchy.js" id="tsd-hierarchy-script"></script></head><body><script>document.documentElement.dataset.theme = localStorage.getItem("tsd-theme") || "os";document.body.style.display="none";setTimeout(() => window.app?app.showPage():document.body.style.removeProperty("display"),500)</script><header class="tsd-page-toolbar">
+<div class="tsd-toolbar-contents container"><a href="../index.html" class="title">Moorhen API Reference - v1.2.0-beta</a>
+<div id="tsd-toolbar-links"></div><button id="tsd-search-trigger" class="tsd-widget" aria-label="Search"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><use href="../assets/icons.svg#icon-search"></use></svg></button><dialog id="tsd-search" aria-label="Search"><input role="combobox" id="tsd-search-input" aria-controls="tsd-search-results" aria-autocomplete="list" aria-expanded="true" autocapitalize="off" autocomplete="off" placeholder="Search the docs" maxLength="100"/>
+<ul role="listbox" id="tsd-search-results"></ul>
+<div id="tsd-search-status" aria-live="polite" aria-atomic="true">
+<div>Preparing search index...</div></div></dialog><a href="#" class="tsd-widget menu" id="tsd-toolbar-menu-trigger" data-toggle="menu" aria-label="Menu"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><use href="../assets/icons.svg#icon-menu"></use></svg></a></div></header>
+<div class="container container-main">
+<div class="col-content">
+<div class="tsd-page-title">
+<ul class="tsd-breadcrumb" aria-label="Breadcrumb">
+<li><a href="../modules/moorhen.html">moorhen</a></li>
+<li><a href="" aria-current="page">CootCommandWrapper</a></li></ul>
+<h1>Class CootCommandWrapper</h1></div>
+<section class="tsd-panel tsd-comment">
+<div class="tsd-comment tsd-typography"><p>CootCommand wrapper allowing the execution of web worker commands.</p>
+<p>It is not destined to be used directly, but attached to the
+<code>moorhenInstance</code> as <code>moorhenInstance.cootCommand</code> and used as
+<code>moorhenInstance.cootCommandWrapper.command(params)</code>.</p>
+<p>Its goal is to provide fully typed methods for each command, with proper argument and return types.
+It <em>will</em> also manage the queue of commands and their execution, as well as the journal of commands executed.
+It is very incomplete, and slowly growing, you can open a github issue or PR for any commands you need to be wrapped.</p>
+</div>
+<div class="tsd-comment tsd-typography">
+<div class="tsd-tag-remarks">
+<h4 class="tsd-anchor-link" id="remarks">Remarks<a href="#remarks" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h4><p>Each method corresponds to a Coot web worker command and forwards its
+arguments to the internal <code>cootCommand</code> handler, returning the
+resulting <a href="../types/moorhen.WorkerResponse.html" class="tsd-kind-type-alias">WorkerResponse</a>.</p>
+</div></div></section><aside class="tsd-sources">
+<ul>
+<li>Defined in <a href="https://github.com/moorhen-coot/Moorhen/blob/ca09aded03dcf3ca70dbeecb31041fe7f3612ad8/baby-gru/src/InstanceManager/CommandCentre/CootCommandWrapper.ts#L145">src/InstanceManager/CommandCentre/CootCommandWrapper.ts:145</a></li></ul></aside>
+<section class="tsd-panel-group tsd-index-group">
+<section class="tsd-panel tsd-index-panel">
+<details class="tsd-index-content tsd-accordion" open><summary class="tsd-accordion-summary tsd-index-summary"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true"><use href="../assets/icons.svg#icon-chevronDown"></use></svg>
+<h5 class="tsd-index-heading uppercase">Index</h5></summary>
+<div class="tsd-accordion-details">
+<section class="tsd-index-section">
+<h3 class="tsd-index-heading tsd-anchor-link" id="constructors">Constructors<a href="#constructors" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h3>
+<div class="tsd-index-list"><a href="#constructor" class="tsd-index-link"><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Constructor"><use href="../assets/icons.svg#icon-512"></use></svg><span>constructor</span></a>
+</div></section>
+<section class="tsd-index-section">
+<h3 class="tsd-index-heading tsd-anchor-link" id="methods">Methods<a href="#methods" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h3>
+<div class="tsd-index-list"><a href="#add_water" class="tsd-index-link"><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Method"><use href="../assets/icons.svg#icon-2048"></use></svg><span>add_<wbr/>water</span></a>
+<a href="#dedust_map" class="tsd-index-link"><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Method"><use href="../assets/icons.svg#icon-2048"></use></svg><span>dedust_<wbr/>map</span></a>
+<a href="#delete_merged_molecule" class="tsd-index-link"><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Method"><use href="../assets/icons.svg#icon-2048"></use></svg><span>delete_<wbr/>merged_<wbr/>molecule</span></a>
+<a href="#detect_xhpi_interactions" class="tsd-index-link"><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Method"><use href="../assets/icons.svg#icon-2048"></use></svg><span>detect_<wbr/>xhpi_<wbr/>interactions</span></a>
+<a href="#get_h_bonds_between" class="tsd-index-link"><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Method"><use href="../assets/icons.svg#icon-2048"></use></svg><span>get_<wbr/>h_<wbr/>bonds_<wbr/>between</span></a>
+<a href="#get_map_bounding_sphere" class="tsd-index-link"><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Method"><use href="../assets/icons.svg#icon-2048"></use></svg><span>get_<wbr/>map_<wbr/>bounding_<wbr/>sphere</span></a>
+<a href="#get_pdb_from_smiles" class="tsd-index-link"><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Method"><use href="../assets/icons.svg#icon-2048"></use></svg><span>get_<wbr/>pdb_<wbr/>from_<wbr/>smiles</span></a>
+<a href="#get_residue_names_with_no_dictionary" class="tsd-index-link"><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Method"><use href="../assets/icons.svg#icon-2048"></use></svg><span>get_<wbr/>residue_<wbr/>names_<wbr/>with_<wbr/>no_<wbr/>dictionary</span></a>
+<a href="#get_salt_bridges" class="tsd-index-link"><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Method"><use href="../assets/icons.svg#icon-2048"></use></svg><span>get_<wbr/>salt_<wbr/>bridges</span></a>
+<a href="#get_svg_for_2d_ligand_environment_view" class="tsd-index-link"><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Method"><use href="../assets/icons.svg#icon-2048"></use></svg><span>get_<wbr/>svg_<wbr/>for_<wbr/>2d_<wbr/>ligand_<wbr/>environment_<wbr/>view</span></a>
+<a href="#getbvalidationdata" class="tsd-index-link"><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Method"><use href="../assets/icons.svg#icon-2048"></use></svg><span>get<wbr/>B<wbr/>Validation<wbr/>Data</span></a>
+<a href="#getdensitycorrelationanalysis" class="tsd-index-link"><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Method"><use href="../assets/icons.svg#icon-2048"></use></svg><span>get<wbr/>Density<wbr/>Correlation<wbr/>Analysis</span></a>
+<a href="#getdensityfitanalysis" class="tsd-index-link"><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Method"><use href="../assets/icons.svg#icon-2048"></use></svg><span>get<wbr/>Density<wbr/>Fit<wbr/>Analysis</span></a>
+<a href="#getgeovalidationdata" class="tsd-index-link"><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Method"><use href="../assets/icons.svg#icon-2048"></use></svg><span>get<wbr/>Geo<wbr/>Validation<wbr/>Data</span></a>
+<a href="#getpeptideomegaanalysis" class="tsd-index-link"><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Method"><use href="../assets/icons.svg#icon-2048"></use></svg><span>get<wbr/>Peptide<wbr/>Omega<wbr/>Analysis</span></a>
+<a href="#getqscore" class="tsd-index-link"><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Method"><use href="../assets/icons.svg#icon-2048"></use></svg><span>get<wbr/>Q<wbr/>Score</span></a>
+<a href="#make_merged_molecule" class="tsd-index-link"><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Method"><use href="../assets/icons.svg#icon-2048"></use></svg><span>make_<wbr/>merged_<wbr/>molecule</span></a>
+<a href="#set_add_waters_sigma_cutoff" class="tsd-index-link"><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Method"><use href="../assets/icons.svg#icon-2048"></use></svg><span>set_<wbr/>add_<wbr/>waters_<wbr/>sigma_<wbr/>cutoff</span></a>
+<a href="#set_max_number_of_simple_mesh_vertices" class="tsd-index-link"><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Method"><use href="../assets/icons.svg#icon-2048"></use></svg><span>set_<wbr/>max_<wbr/>number_<wbr/>of_<wbr/>simple_<wbr/>mesh_<wbr/>vertices</span></a>
+</div></section></div></details></section></section>
+<details class="tsd-panel-group tsd-member-group tsd-accordion" open><summary class="tsd-accordion-summary" data-key="section-Constructors"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true"><use href="../assets/icons.svg#icon-chevronDown"></use></svg>
+<h2 class="tsd-anchor-link" id="constructors-1">Constructors<a href="#constructors-1" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h2></summary>
+<section>
+<section class="tsd-panel tsd-member">
+<h3 class="tsd-anchor-link" id="constructor"><span>constructor</span><a href="#constructor" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h3>
+<ul class="tsd-signatures">
+<li class="">
+<div class="tsd-signature tsd-anchor-link" id="constructorcootcommandwrapper"><span class="tsd-signature-keyword">new</span> <span class="tsd-kind-constructor-signature">CootCommandWrapper</span><span class="tsd-signature-symbol">(</span><br/>    <span class="tsd-kind-parameter">cootCommand</span><span class="tsd-signature-symbol">:</span> <span class="tsd-signature-symbol">(</span><br/>        <span class="tsd-kind-parameter">kwargs</span><span class="tsd-signature-symbol">:</span> <a href="../interfaces/moorhen.cootCommandKwargs.html" class="tsd-signature-type tsd-kind-interface">cootCommandKwargs</a><span class="tsd-signature-symbol">,</span><br/>        <span class="tsd-kind-parameter">doJournal</span><span class="tsd-signature-symbol">:</span> <span class="tsd-signature-type">boolean</span><span class="tsd-signature-symbol">,</span><br/>    <span class="tsd-signature-symbol">)</span> <span class="tsd-signature-symbol">=&gt;</span> <span class="tsd-signature-type">Promise</span><span class="tsd-signature-symbol">&lt;</span><a href="../types/moorhen.WorkerResponse.html" class="tsd-signature-type tsd-kind-type-alias">WorkerResponse</a><span class="tsd-signature-symbol">&gt;</span><span class="tsd-signature-symbol">,</span><br/><span class="tsd-signature-symbol">)</span><span class="tsd-signature-symbol">:</span> <a href="" class="tsd-signature-type tsd-kind-class">CootCommandWrapper</a><a href="#constructorcootcommandwrapper" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></div>
+<div class="tsd-description">
+<div class="tsd-parameters">
+<h4 class="tsd-parameters-title">Parameters</h4>
+<ul class="tsd-parameter-list">
+<li><span><span class="tsd-kind-parameter">cootCommand</span>: <span class="tsd-signature-symbol">(</span><span class="tsd-kind-parameter">kwargs</span><span class="tsd-signature-symbol">:</span> <a href="../interfaces/moorhen.cootCommandKwargs.html" class="tsd-signature-type tsd-kind-interface">cootCommandKwargs</a><span class="tsd-signature-symbol">,</span> <span class="tsd-kind-parameter">doJournal</span><span class="tsd-signature-symbol">:</span> <span class="tsd-signature-type">boolean</span><span class="tsd-signature-symbol">)</span> <span class="tsd-signature-symbol">=&gt;</span> <span class="tsd-signature-type">Promise</span><span class="tsd-signature-symbol">&lt;</span><a href="../types/moorhen.WorkerResponse.html" class="tsd-signature-type tsd-kind-type-alias">WorkerResponse</a><span class="tsd-signature-symbol">&gt;</span></span></li></ul></div>
+<h4 class="tsd-returns-title">Returns <a href="" class="tsd-signature-type tsd-kind-class">CootCommandWrapper</a></h4><aside class="tsd-sources">
+<ul>
+<li>Defined in <a href="https://github.com/moorhen-coot/Moorhen/blob/ca09aded03dcf3ca70dbeecb31041fe7f3612ad8/baby-gru/src/InstanceManager/CommandCentre/CootCommandWrapper.ts#L147">src/InstanceManager/CommandCentre/CootCommandWrapper.ts:147</a></li></ul></aside></div></li></ul></section></section></details>
+<details class="tsd-panel-group tsd-member-group tsd-accordion" open><summary class="tsd-accordion-summary" data-key="section-Methods"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true"><use href="../assets/icons.svg#icon-chevronDown"></use></svg>
+<h2 class="tsd-anchor-link" id="methods-1">Methods<a href="#methods-1" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h2></summary>
+<section>
+<section class="tsd-panel tsd-member">
+<h3 class="tsd-anchor-link" id="add_water"><span>add_<wbr/>water</span><a href="#add_water" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h3>
+<ul class="tsd-signatures">
+<li class="">
+<div class="tsd-signature tsd-anchor-link" id="add_water-1"><span class="tsd-kind-call-signature">add_water</span><span class="tsd-signature-symbol">(</span><span class="tsd-kind-parameter">moleculeMolNo</span><span class="tsd-signature-symbol">:</span> <span class="tsd-signature-type">any</span><span class="tsd-signature-symbol">,</span> <span class="tsd-kind-parameter">mapMolNo</span><span class="tsd-signature-symbol">:</span> <span class="tsd-signature-type">any</span><span class="tsd-signature-symbol">)</span><span class="tsd-signature-symbol">:</span> <span class="tsd-signature-type">Promise</span><span class="tsd-signature-symbol">&lt;</span><a href="../types/moorhen.WorkerResponse.html" class="tsd-signature-type tsd-kind-type-alias">WorkerResponse</a><span class="tsd-signature-symbol">&gt;</span><a href="#add_water-1" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></div>
+<div class="tsd-description">
+<div class="tsd-comment tsd-typography"><p>Adds water molecules to the specified molecule using the provided map.</p>
+</div>
+<div class="tsd-parameters">
+<h4 class="tsd-parameters-title">Parameters</h4>
+<ul class="tsd-parameter-list">
+<li><span><span class="tsd-kind-parameter">moleculeMolNo</span>: <span class="tsd-signature-type">any</span></span>
+<div class="tsd-comment tsd-typography"><p>The molecule number to which water molecules will be added.</p>
+</div></li>
+<li><span><span class="tsd-kind-parameter">mapMolNo</span>: <span class="tsd-signature-type">any</span></span>
+<div class="tsd-comment tsd-typography"><p>The map molecule number used for water placement.</p>
+</div></li></ul></div>
+<h4 class="tsd-returns-title">Returns <span class="tsd-signature-type">Promise</span><span class="tsd-signature-symbol">&lt;</span><a href="../types/moorhen.WorkerResponse.html" class="tsd-signature-type tsd-kind-type-alias">WorkerResponse</a><span class="tsd-signature-symbol">&gt;</span></h4><p>A promise that resolves to a <a href="../types/moorhen.WorkerResponse.html" class="tsd-kind-type-alias">WorkerResponse</a> indicating the status of the operation.</p>
+<aside class="tsd-sources">
+<ul>
+<li>Defined in <a href="https://github.com/moorhen-coot/Moorhen/blob/ca09aded03dcf3ca70dbeecb31041fe7f3612ad8/baby-gru/src/InstanceManager/CommandCentre/CootCommandWrapper.ts#L268">src/InstanceManager/CommandCentre/CootCommandWrapper.ts:268</a></li></ul></aside></div></li></ul></section>
+<section class="tsd-panel tsd-member">
+<h3 class="tsd-anchor-link" id="dedust_map"><span>dedust_<wbr/>map</span><a href="#dedust_map" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h3>
+<ul class="tsd-signatures">
+<li class="">
+<div class="tsd-signature tsd-anchor-link" id="dedust_map-1"><span class="tsd-kind-call-signature">dedust_map</span><span class="tsd-signature-symbol">(</span><span class="tsd-kind-parameter">imol</span><span class="tsd-signature-symbol">:</span> <span class="tsd-signature-type">any</span><span class="tsd-signature-symbol">)</span><span class="tsd-signature-symbol">:</span> <span class="tsd-signature-type">Promise</span><span class="tsd-signature-symbol">&lt;</span><a href="../types/moorhen.WorkerResponse.html" class="tsd-signature-type tsd-kind-type-alias">WorkerResponse</a><span class="tsd-signature-symbol">&gt;</span><a href="#dedust_map-1" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></div>
+<div class="tsd-description">
+<div class="tsd-comment tsd-typography"><p>Removes dust artifacts from the specified map.</p>
+<p>This method sends a 'dedust_map' command to the Coot backend, which processes the map
+identified by the given <code>imol</code> parameter to eliminate dust or noise artifacts.</p>
+</div>
+<div class="tsd-parameters">
+<h4 class="tsd-parameters-title">Parameters</h4>
+<ul class="tsd-parameter-list">
+<li><span><span class="tsd-kind-parameter">imol</span>: <span class="tsd-signature-type">any</span></span>
+<div class="tsd-comment tsd-typography"><p>The identifier of the map to be dedusted.</p>
+</div></li></ul></div>
+<h4 class="tsd-returns-title">Returns <span class="tsd-signature-type">Promise</span><span class="tsd-signature-symbol">&lt;</span><a href="../types/moorhen.WorkerResponse.html" class="tsd-signature-type tsd-kind-type-alias">WorkerResponse</a><span class="tsd-signature-symbol">&gt;</span></h4><aside class="tsd-sources">
+<ul>
+<li>Defined in <a href="https://github.com/moorhen-coot/Moorhen/blob/ca09aded03dcf3ca70dbeecb31041fe7f3612ad8/baby-gru/src/InstanceManager/CommandCentre/CootCommandWrapper.ts#L305">src/InstanceManager/CommandCentre/CootCommandWrapper.ts:305</a></li></ul></aside></div></li></ul></section>
+<section class="tsd-panel tsd-member">
+<h3 class="tsd-anchor-link" id="delete_merged_molecule"><span>delete_<wbr/>merged_<wbr/>molecule</span><a href="#delete_merged_molecule" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h3>
+<ul class="tsd-signatures">
+<li class="">
+<div class="tsd-signature tsd-anchor-link" id="delete_merged_molecule-1"><span class="tsd-kind-call-signature">delete_merged_molecule</span><span class="tsd-signature-symbol">(</span><span class="tsd-kind-parameter">imol</span><span class="tsd-signature-symbol">:</span> <span class="tsd-signature-type">number</span><span class="tsd-signature-symbol">)</span><span class="tsd-signature-symbol">:</span> <span class="tsd-signature-type">Promise</span><span class="tsd-signature-symbol">&lt;</span><span class="tsd-signature-type">void</span><span class="tsd-signature-symbol">&gt;</span><a href="#delete_merged_molecule-1" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></div>
+<div class="tsd-description">
+<div class="tsd-comment tsd-typography"><p>Delete a molecule made by <a href="#make_merged_molecule" class="tsd-kind-method">make_merged_molecule</a>, and any closed molecules after it,
+so that their indices are reused.</p>
+</div>
+<div class="tsd-parameters">
+<h4 class="tsd-parameters-title">Parameters</h4>
+<ul class="tsd-parameter-list">
+<li><span><span class="tsd-kind-parameter">imol</span>: <span class="tsd-signature-type">number</span></span></li></ul></div>
+<h4 class="tsd-returns-title">Returns <span class="tsd-signature-type">Promise</span><span class="tsd-signature-symbol">&lt;</span><span class="tsd-signature-type">void</span><span class="tsd-signature-symbol">&gt;</span></h4><aside class="tsd-sources">
+<ul>
+<li>Defined in <a href="https://github.com/moorhen-coot/Moorhen/blob/ca09aded03dcf3ca70dbeecb31041fe7f3612ad8/baby-gru/src/InstanceManager/CommandCentre/CootCommandWrapper.ts#L195">src/InstanceManager/CommandCentre/CootCommandWrapper.ts:195</a></li></ul></aside></div></li></ul></section>
+<section class="tsd-panel tsd-member">
+<h3 class="tsd-anchor-link" id="detect_xhpi_interactions"><span>detect_<wbr/>xhpi_<wbr/>interactions</span><a href="#detect_xhpi_interactions" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h3>
+<ul class="tsd-signatures">
+<li class="">
+<div class="tsd-signature tsd-anchor-link" id="detect_xhpi_interactions-1"><span class="tsd-kind-call-signature">detect_xhpi_interactions</span><span class="tsd-signature-symbol">(</span><br/>    <span class="tsd-kind-parameter">imol</span><span class="tsd-signature-symbol">:</span> <span class="tsd-signature-type">number</span><span class="tsd-signature-symbol">,</span><br/>    <span class="tsd-kind-parameter">ligandDictionaries</span><span class="tsd-signature-symbol">?:</span> <span class="tsd-signature-type">Record</span><span class="tsd-signature-symbol">&lt;</span><span class="tsd-signature-type">string</span><span class="tsd-signature-symbol">,</span> <span class="tsd-signature-type">string</span><span class="tsd-signature-symbol">&gt;</span><span class="tsd-signature-symbol">,</span><br/><span class="tsd-signature-symbol">)</span><span class="tsd-signature-symbol">:</span> <span class="tsd-signature-type">Promise</span><span class="tsd-signature-symbol">&lt;</span><a href="../types/moorhen.XhpiInteraction.html" class="tsd-signature-type tsd-kind-type-alias">XhpiInteraction</a><span class="tsd-signature-symbol">[]</span><span class="tsd-signature-symbol">&gt;</span><a href="#detect_xhpi_interactions-1" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></div>
+<div class="tsd-description">
+<div class="tsd-comment tsd-typography"><p>XH-π interactions in a molecule, by XPID. XPID adds hydrogens from the monomer library, so
+dictionaries it would not find there (ligands) are passed by comp id.</p>
+</div>
+<div class="tsd-parameters">
+<h4 class="tsd-parameters-title">Parameters</h4>
+<ul class="tsd-parameter-list">
+<li><span><span class="tsd-kind-parameter">imol</span>: <span class="tsd-signature-type">number</span></span></li>
+<li><span><span class="tsd-kind-parameter">ligandDictionaries</span>: <span class="tsd-signature-type">Record</span><span class="tsd-signature-symbol">&lt;</span><span class="tsd-signature-type">string</span><span class="tsd-signature-symbol">,</span> <span class="tsd-signature-type">string</span><span class="tsd-signature-symbol">&gt;</span><span class="tsd-signature-symbol"> = {}</span></span></li></ul></div>
+<h4 class="tsd-returns-title">Returns <span class="tsd-signature-type">Promise</span><span class="tsd-signature-symbol">&lt;</span><a href="../types/moorhen.XhpiInteraction.html" class="tsd-signature-type tsd-kind-type-alias">XhpiInteraction</a><span class="tsd-signature-symbol">[]</span><span class="tsd-signature-symbol">&gt;</span></h4><aside class="tsd-sources">
+<ul>
+<li>Defined in <a href="https://github.com/moorhen-coot/Moorhen/blob/ca09aded03dcf3ca70dbeecb31041fe7f3612ad8/baby-gru/src/InstanceManager/CommandCentre/CootCommandWrapper.ts#L224">src/InstanceManager/CommandCentre/CootCommandWrapper.ts:224</a></li></ul></aside></div></li></ul></section>
+<section class="tsd-panel tsd-member">
+<h3 class="tsd-anchor-link" id="get_h_bonds_between"><span>get_<wbr/>h_<wbr/>bonds_<wbr/>between</span><a href="#get_h_bonds_between" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h3>
+<ul class="tsd-signatures">
+<li class="">
+<div class="tsd-signature tsd-anchor-link" id="get_h_bonds_between-1"><span class="tsd-kind-call-signature">get_h_bonds_between</span><span class="tsd-signature-symbol">(</span><br/>    <span class="tsd-kind-parameter">imol</span><span class="tsd-signature-symbol">:</span> <span class="tsd-signature-type">number</span><span class="tsd-signature-symbol">,</span><br/>    <span class="tsd-kind-parameter">cid1</span><span class="tsd-signature-symbol">:</span> <span class="tsd-signature-type">string</span><span class="tsd-signature-symbol">,</span><br/>    <span class="tsd-kind-parameter">cid2</span><span class="tsd-signature-symbol">:</span> <span class="tsd-signature-type">string</span><span class="tsd-signature-symbol">,</span><br/>    <span class="tsd-kind-parameter">mcdonaldAndThornton</span><span class="tsd-signature-symbol">?:</span> <span class="tsd-signature-type">boolean</span><span class="tsd-signature-symbol">,</span><br/><span class="tsd-signature-symbol">)</span><span class="tsd-signature-symbol">:</span> <span class="tsd-signature-type">Promise</span><span class="tsd-signature-symbol">&lt;</span><a href="../types/moorhen.SelectionHBond.html" class="tsd-signature-type tsd-kind-type-alias">SelectionHBond</a><span class="tsd-signature-symbol">[]</span><span class="tsd-signature-symbol">&gt;</span><a href="#get_h_bonds_between-1" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></div>
+<div class="tsd-description">
+<div class="tsd-comment tsd-typography"><p>Hydrogen bonds between two selections of a molecule. The second selection never includes
+atoms of the first, so &quot;/*&quot; as the second means &quot;everything else&quot;.</p>
+</div>
+<div class="tsd-parameters">
+<h4 class="tsd-parameters-title">Parameters</h4>
+<ul class="tsd-parameter-list">
+<li><span><span class="tsd-kind-parameter">imol</span>: <span class="tsd-signature-type">number</span></span></li>
+<li><span><span class="tsd-kind-parameter">cid1</span>: <span class="tsd-signature-type">string</span></span></li>
+<li><span><span class="tsd-kind-parameter">cid2</span>: <span class="tsd-signature-type">string</span></span></li>
+<li><span><span class="tsd-kind-parameter">mcdonaldAndThornton</span>: <span class="tsd-signature-type">boolean</span><span class="tsd-signature-symbol"> = false</span></span>
+<div class="tsd-comment tsd-typography"><p>Use explicit hydrogens (McDonald &amp; Thornton). Otherwise donors and
+acceptors come from the dictionaries and no hydrogens are needed.</p>
+</div></li></ul></div>
+<h4 class="tsd-returns-title">Returns <span class="tsd-signature-type">Promise</span><span class="tsd-signature-symbol">&lt;</span><a href="../types/moorhen.SelectionHBond.html" class="tsd-signature-type tsd-kind-type-alias">SelectionHBond</a><span class="tsd-signature-symbol">[]</span><span class="tsd-signature-symbol">&gt;</span></h4><aside class="tsd-sources">
+<ul>
+<li>Defined in <a href="https://github.com/moorhen-coot/Moorhen/blob/ca09aded03dcf3ca70dbeecb31041fe7f3612ad8/baby-gru/src/InstanceManager/CommandCentre/CootCommandWrapper.ts#L206">src/InstanceManager/CommandCentre/CootCommandWrapper.ts:206</a></li></ul></aside></div></li></ul></section>
+<section class="tsd-panel tsd-member">
+<h3 class="tsd-anchor-link" id="get_map_bounding_sphere"><span>get_<wbr/>map_<wbr/>bounding_<wbr/>sphere</span><a href="#get_map_bounding_sphere" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h3>
+<ul class="tsd-signatures">
+<li class="">
+<div class="tsd-signature tsd-anchor-link" id="get_map_bounding_sphere-1"><span class="tsd-kind-call-signature">get_map_bounding_sphere</span><span class="tsd-signature-symbol">(</span><br/>    <span class="tsd-kind-parameter">imol</span><span class="tsd-signature-symbol">:</span> <span class="tsd-signature-type">number</span><span class="tsd-signature-symbol">,</span><br/>    <span class="tsd-kind-parameter">thresold</span><span class="tsd-signature-symbol">:</span> <span class="tsd-signature-type">number</span><span class="tsd-signature-symbol">,</span><br/><span class="tsd-signature-symbol">)</span><span class="tsd-signature-symbol">:</span> <span class="tsd-signature-type">Promise</span><span class="tsd-signature-symbol">&lt;</span><span class="tsd-signature-symbol">{</span> <span class="tsd-kind-property">center</span><span class="tsd-signature-symbol">:</span> <span class="tsd-signature-symbol">[</span><span class="tsd-signature-type">number</span><span class="tsd-signature-symbol">,</span> <span class="tsd-signature-type">number</span><span class="tsd-signature-symbol">,</span> <span class="tsd-signature-type">number</span><span class="tsd-signature-symbol">]</span><span class="tsd-signature-symbol">;</span> <span class="tsd-kind-property">radius</span><span class="tsd-signature-symbol">:</span> <span class="tsd-signature-type">number</span> <span class="tsd-signature-symbol">}</span><span class="tsd-signature-symbol">&gt;</span><a href="#get_map_bounding_sphere-1" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></div>
+<div class="tsd-description">
+<div class="tsd-parameters">
+<h4 class="tsd-parameters-title">Parameters</h4>
+<ul class="tsd-parameter-list">
+<li><span><span class="tsd-kind-parameter">imol</span>: <span class="tsd-signature-type">number</span></span></li>
+<li><span><span class="tsd-kind-parameter">thresold</span>: <span class="tsd-signature-type">number</span></span></li></ul></div>
+<h4 class="tsd-returns-title">Returns <span class="tsd-signature-type">Promise</span><span class="tsd-signature-symbol">&lt;</span><span class="tsd-signature-symbol">{</span> <span class="tsd-kind-property">center</span><span class="tsd-signature-symbol">:</span> <span class="tsd-signature-symbol">[</span><span class="tsd-signature-type">number</span><span class="tsd-signature-symbol">,</span> <span class="tsd-signature-type">number</span><span class="tsd-signature-symbol">,</span> <span class="tsd-signature-type">number</span><span class="tsd-signature-symbol">]</span><span class="tsd-signature-symbol">;</span> <span class="tsd-kind-property">radius</span><span class="tsd-signature-symbol">:</span> <span class="tsd-signature-type">number</span> <span class="tsd-signature-symbol">}</span><span class="tsd-signature-symbol">&gt;</span></h4><aside class="tsd-sources">
+<ul>
+<li>Defined in <a href="https://github.com/moorhen-coot/Moorhen/blob/ca09aded03dcf3ca70dbeecb31041fe7f3612ad8/baby-gru/src/InstanceManager/CommandCentre/CootCommandWrapper.ts#L446">src/InstanceManager/CommandCentre/CootCommandWrapper.ts:446</a></li></ul></aside></div></li></ul></section>
+<section class="tsd-panel tsd-member">
+<h3 class="tsd-anchor-link" id="get_pdb_from_smiles"><span>get_<wbr/>pdb_<wbr/>from_<wbr/>smiles</span><a href="#get_pdb_from_smiles" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h3>
+<ul class="tsd-signatures">
+<li class="">
+<div class="tsd-signature tsd-anchor-link" id="get_pdb_from_smiles-1"><span class="tsd-kind-call-signature">get_pdb_from_smiles</span><span class="tsd-signature-symbol">(</span><br/>    <span class="tsd-kind-parameter">smiles</span><span class="tsd-signature-symbol">:</span> <span class="tsd-signature-type">string</span><span class="tsd-signature-symbol">,</span><br/>    <span class="tsd-kind-parameter">name</span><span class="tsd-signature-symbol">:</span> <span class="tsd-signature-type">string</span><span class="tsd-signature-symbol">,</span><br/>    <span class="tsd-kind-parameter">conformers</span><span class="tsd-signature-symbol">:</span> <span class="tsd-signature-type">number</span><span class="tsd-signature-symbol">,</span><br/>    <span class="tsd-kind-parameter">iterations</span><span class="tsd-signature-symbol">:</span> <span class="tsd-signature-type">number</span><span class="tsd-signature-symbol">,</span><br/><span class="tsd-signature-symbol">)</span><span class="tsd-signature-symbol">:</span> <span class="tsd-signature-type">Promise</span><span class="tsd-signature-symbol">&lt;</span><span class="tsd-signature-type">string</span><span class="tsd-signature-symbol">&gt;</span><a href="#get_pdb_from_smiles-1" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></div>
+<div class="tsd-description">
+<div class="tsd-parameters">
+<h4 class="tsd-parameters-title">Parameters</h4>
+<ul class="tsd-parameter-list">
+<li><span><span class="tsd-kind-parameter">smiles</span>: <span class="tsd-signature-type">string</span></span></li>
+<li><span><span class="tsd-kind-parameter">name</span>: <span class="tsd-signature-type">string</span></span></li>
+<li><span><span class="tsd-kind-parameter">conformers</span>: <span class="tsd-signature-type">number</span></span></li>
+<li><span><span class="tsd-kind-parameter">iterations</span>: <span class="tsd-signature-type">number</span></span></li></ul></div>
+<h4 class="tsd-returns-title">Returns <span class="tsd-signature-type">Promise</span><span class="tsd-signature-symbol">&lt;</span><span class="tsd-signature-type">string</span><span class="tsd-signature-symbol">&gt;</span></h4><aside class="tsd-sources">
+<ul>
+<li>Defined in <a href="https://github.com/moorhen-coot/Moorhen/blob/ca09aded03dcf3ca70dbeecb31041fe7f3612ad8/baby-gru/src/InstanceManager/CommandCentre/CootCommandWrapper.ts#L460">src/InstanceManager/CommandCentre/CootCommandWrapper.ts:460</a></li></ul></aside></div></li></ul></section>
+<section class="tsd-panel tsd-member">
+<h3 class="tsd-anchor-link" id="get_residue_names_with_no_dictionary"><span>get_<wbr/>residue_<wbr/>names_<wbr/>with_<wbr/>no_<wbr/>dictionary</span><a href="#get_residue_names_with_no_dictionary" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h3>
+<ul class="tsd-signatures">
+<li class="">
+<div class="tsd-signature tsd-anchor-link" id="get_residue_names_with_no_dictionary-1"><span class="tsd-kind-call-signature">get_residue_names_with_no_dictionary</span><span class="tsd-signature-symbol">(</span><span class="tsd-kind-parameter">imol</span><span class="tsd-signature-symbol">:</span> <span class="tsd-signature-type">number</span><span class="tsd-signature-symbol">)</span><span class="tsd-signature-symbol">:</span> <span class="tsd-signature-type">Promise</span><span class="tsd-signature-symbol">&lt;</span><span class="tsd-signature-type">string</span><span class="tsd-signature-symbol">[]</span><span class="tsd-signature-symbol">&gt;</span><a href="#get_residue_names_with_no_dictionary-1" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></div>
+<div class="tsd-description">
+<div class="tsd-comment tsd-typography"><p>The residue types of a molecule for which Coot has no dictionary (no restraints in its
+geometry store): such residues are drawn from guessed bonds and cannot be refined.</p>
+</div>
+<div class="tsd-parameters">
+<h4 class="tsd-parameters-title">Parameters</h4>
+<ul class="tsd-parameter-list">
+<li><span><span class="tsd-kind-parameter">imol</span>: <span class="tsd-signature-type">number</span></span></li></ul></div>
+<h4 class="tsd-returns-title">Returns <span class="tsd-signature-type">Promise</span><span class="tsd-signature-symbol">&lt;</span><span class="tsd-signature-type">string</span><span class="tsd-signature-symbol">[]</span><span class="tsd-signature-symbol">&gt;</span></h4><aside class="tsd-sources">
+<ul>
+<li>Defined in <a href="https://github.com/moorhen-coot/Moorhen/blob/ca09aded03dcf3ca70dbeecb31041fe7f3612ad8/baby-gru/src/InstanceManager/CommandCentre/CootCommandWrapper.ts#L171">src/InstanceManager/CommandCentre/CootCommandWrapper.ts:171</a></li></ul></aside></div></li></ul></section>
+<section class="tsd-panel tsd-member">
+<h3 class="tsd-anchor-link" id="get_salt_bridges"><span>get_<wbr/>salt_<wbr/>bridges</span><a href="#get_salt_bridges" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h3>
+<ul class="tsd-signatures">
+<li class="">
+<div class="tsd-signature tsd-anchor-link" id="get_salt_bridges-1"><span class="tsd-kind-call-signature">get_salt_bridges</span><span class="tsd-signature-symbol">(</span><br/>    <span class="tsd-kind-parameter">imol</span><span class="tsd-signature-symbol">:</span> <span class="tsd-signature-type">number</span><span class="tsd-signature-symbol">,</span><br/>    <span class="tsd-kind-parameter">cid1</span><span class="tsd-signature-symbol">:</span> <span class="tsd-signature-type">string</span><span class="tsd-signature-symbol">,</span><br/>    <span class="tsd-kind-parameter">cid2</span><span class="tsd-signature-symbol">:</span> <span class="tsd-signature-type">string</span><span class="tsd-signature-symbol">,</span><br/>    <span class="tsd-kind-parameter">maxDistance</span><span class="tsd-signature-symbol">?:</span> <span class="tsd-signature-type">number</span><span class="tsd-signature-symbol">,</span><br/><span class="tsd-signature-symbol">)</span><span class="tsd-signature-symbol">:</span> <span class="tsd-signature-type">Promise</span><span class="tsd-signature-symbol">&lt;</span><a href="../types/moorhen.SaltBridge.html" class="tsd-signature-type tsd-kind-type-alias">SaltBridge</a><span class="tsd-signature-symbol">[]</span><span class="tsd-signature-symbol">&gt;</span><a href="#get_salt_bridges-1" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></div>
+<div class="tsd-description">
+<div class="tsd-comment tsd-typography"><p>Salt bridges between two selections of a molecule: oppositely charged N / O / S atoms within
+<code>maxDistance</code>, once per pair of charged groups. Standard residues use a fixed table, other
+residues the formal charges of their dictionaries. &quot;/*&quot; as the second selection means
+&quot;everything else&quot;.</p>
+</div>
+<div class="tsd-parameters">
+<h4 class="tsd-parameters-title">Parameters</h4>
+<ul class="tsd-parameter-list">
+<li><span><span class="tsd-kind-parameter">imol</span>: <span class="tsd-signature-type">number</span></span></li>
+<li><span><span class="tsd-kind-parameter">cid1</span>: <span class="tsd-signature-type">string</span></span></li>
+<li><span><span class="tsd-kind-parameter">cid2</span>: <span class="tsd-signature-type">string</span></span></li>
+<li><span><span class="tsd-kind-parameter">maxDistance</span>: <span class="tsd-signature-type">number</span><span class="tsd-signature-symbol"> = 4.0</span></span></li></ul></div>
+<h4 class="tsd-returns-title">Returns <span class="tsd-signature-type">Promise</span><span class="tsd-signature-symbol">&lt;</span><a href="../types/moorhen.SaltBridge.html" class="tsd-signature-type tsd-kind-type-alias">SaltBridge</a><span class="tsd-signature-symbol">[]</span><span class="tsd-signature-symbol">&gt;</span></h4><aside class="tsd-sources">
+<ul>
+<li>Defined in <a href="https://github.com/moorhen-coot/Moorhen/blob/ca09aded03dcf3ca70dbeecb31041fe7f3612ad8/baby-gru/src/InstanceManager/CommandCentre/CootCommandWrapper.ts#L216">src/InstanceManager/CommandCentre/CootCommandWrapper.ts:216</a></li></ul></aside></div></li></ul></section>
+<section class="tsd-panel tsd-member">
+<h3 class="tsd-anchor-link" id="get_svg_for_2d_ligand_environment_view"><span>get_<wbr/>svg_<wbr/>for_<wbr/>2d_<wbr/>ligand_<wbr/>environment_<wbr/>view</span><a href="#get_svg_for_2d_ligand_environment_view" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h3>
+<ul class="tsd-signatures">
+<li class="">
+<div class="tsd-signature tsd-anchor-link" id="get_svg_for_2d_ligand_environment_view-1"><span class="tsd-kind-call-signature">get_svg_for_2d_ligand_environment_view</span><span class="tsd-signature-symbol">(</span><br/>    <span class="tsd-kind-parameter">imol</span><span class="tsd-signature-symbol">:</span> <span class="tsd-signature-type">number</span><span class="tsd-signature-symbol">,</span><br/>    <span class="tsd-kind-parameter">residueCid</span><span class="tsd-signature-symbol">:</span> <span class="tsd-signature-type">string</span><span class="tsd-signature-symbol">,</span><br/>    <span class="tsd-kind-parameter">addKey</span><span class="tsd-signature-symbol">?:</span> <span class="tsd-signature-type">boolean</span><span class="tsd-signature-symbol">,</span><br/><span class="tsd-signature-symbol">)</span><span class="tsd-signature-symbol">:</span> <span class="tsd-signature-type">Promise</span><span class="tsd-signature-symbol">&lt;</span><span class="tsd-signature-type">string</span><span class="tsd-signature-symbol">&gt;</span><a href="#get_svg_for_2d_ligand_environment_view-1" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></div>
+<div class="tsd-description">
+<div class="tsd-comment tsd-typography"><p>Coot's 2D ligand environment diagram (FLEV) as SVG; empty when Coot cannot draw it. The
+ligand's dictionary must be loaded.</p>
+</div>
+<div class="tsd-parameters">
+<h4 class="tsd-parameters-title">Parameters</h4>
+<ul class="tsd-parameter-list">
+<li><span><span class="tsd-kind-parameter">imol</span>: <span class="tsd-signature-type">number</span></span></li>
+<li><span><span class="tsd-kind-parameter">residueCid</span>: <span class="tsd-signature-type">string</span></span>
+<div class="tsd-comment tsd-typography"><p>The ligand residue, e.g. &quot;//B/1&quot;.</p>
+</div></li>
+<li><span><span class="tsd-kind-parameter">addKey</span>: <span class="tsd-signature-type">boolean</span><span class="tsd-signature-symbol"> = false</span></span></li></ul></div>
+<h4 class="tsd-returns-title">Returns <span class="tsd-signature-type">Promise</span><span class="tsd-signature-symbol">&lt;</span><span class="tsd-signature-type">string</span><span class="tsd-signature-symbol">&gt;</span></h4><aside class="tsd-sources">
+<ul>
+<li>Defined in <a href="https://github.com/moorhen-coot/Moorhen/blob/ca09aded03dcf3ca70dbeecb31041fe7f3612ad8/baby-gru/src/InstanceManager/CommandCentre/CootCommandWrapper.ts#L234">src/InstanceManager/CommandCentre/CootCommandWrapper.ts:234</a></li></ul></aside></div></li></ul></section>
+<section class="tsd-panel tsd-member">
+<h3 class="tsd-anchor-link" id="getbvalidationdata"><span>get<wbr/>B<wbr/>Validation<wbr/>Data</span><a href="#getbvalidationdata" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h3>
+<ul class="tsd-signatures">
+<li class="">
+<div class="tsd-signature tsd-anchor-link" id="getbvalidationdata-1"><span class="tsd-kind-call-signature">getBValidationData</span><span class="tsd-signature-symbol">(</span><span class="tsd-kind-parameter">imol</span><span class="tsd-signature-symbol">:</span> <span class="tsd-signature-type">any</span><span class="tsd-signature-symbol">)</span><span class="tsd-signature-symbol">:</span> <span class="tsd-signature-type">Promise</span><span class="tsd-signature-symbol">&lt;</span><a href="../types/moorhen.ValidationData.html" class="tsd-signature-type tsd-kind-type-alias">ValidationData</a><span class="tsd-signature-symbol">&gt;</span><a href="#getbvalidationdata-1" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></div>
+<div class="tsd-description">
+<div class="tsd-comment tsd-typography"><p>Retrieves per-residue B-factor validation data for a molecule.</p>
+<p>For each residue it provides the average B-factor of the main chain
+atoms and the average B-factor of the side chain atoms.</p>
+</div>
+<div class="tsd-parameters">
+<h4 class="tsd-parameters-title">Parameters</h4>
+<ul class="tsd-parameter-list">
+<li><span><span class="tsd-kind-parameter">imol</span>: <span class="tsd-signature-type">any</span></span>
+<div class="tsd-comment tsd-typography"><p>The molecule identifier for which to retrieve B-factor data.</p>
+</div></li></ul></div>
+<h4 class="tsd-returns-title">Returns <span class="tsd-signature-type">Promise</span><span class="tsd-signature-symbol">&lt;</span><a href="../types/moorhen.ValidationData.html" class="tsd-signature-type tsd-kind-type-alias">ValidationData</a><span class="tsd-signature-symbol">&gt;</span></h4><p>A promise that resolves to <a href="../types/moorhen.ValidationData.html" class="tsd-kind-type-alias">ValidationData</a> containing the
+per-residue B-factor averages organized by chain.</p>
+<aside class="tsd-sources">
+<ul>
+<li>Defined in <a href="https://github.com/moorhen-coot/Moorhen/blob/ca09aded03dcf3ca70dbeecb31041fe7f3612ad8/baby-gru/src/InstanceManager/CommandCentre/CootCommandWrapper.ts#L403">src/InstanceManager/CommandCentre/CootCommandWrapper.ts:403</a></li></ul></aside></div></li></ul></section>
+<section class="tsd-panel tsd-member">
+<h3 class="tsd-anchor-link" id="getdensitycorrelationanalysis"><span>get<wbr/>Density<wbr/>Correlation<wbr/>Analysis</span><a href="#getdensitycorrelationanalysis" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h3>
+<ul class="tsd-signatures">
+<li class="">
+<div class="tsd-signature tsd-anchor-link" id="getdensitycorrelationanalysis-1"><span class="tsd-kind-call-signature">getDensityCorrelationAnalysis</span><span class="tsd-signature-symbol">(</span><br/>    <span class="tsd-kind-parameter">imol</span><span class="tsd-signature-symbol">:</span> <span class="tsd-signature-type">any</span><span class="tsd-signature-symbol">,</span><br/>    <span class="tsd-kind-parameter">selectedMap</span><span class="tsd-signature-symbol">:</span> <span class="tsd-signature-type">any</span><span class="tsd-signature-symbol">,</span><br/><span class="tsd-signature-symbol">)</span><span class="tsd-signature-symbol">:</span> <span class="tsd-signature-type">Promise</span><span class="tsd-signature-symbol">&lt;</span><a href="../types/moorhen.CootValidationData.html" class="tsd-signature-type tsd-kind-type-alias">CootValidationData</a><span class="tsd-signature-symbol">&gt;</span><a href="#getdensitycorrelationanalysis-1" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></div>
+<div class="tsd-description">
+<div class="tsd-comment tsd-typography"><p>Retrieves density correlation analysis data for a molecule against a selected map.</p>
+</div>
+<div class="tsd-parameters">
+<h4 class="tsd-parameters-title">Parameters</h4>
+<ul class="tsd-parameter-list">
+<li><span><span class="tsd-kind-parameter">imol</span>: <span class="tsd-signature-type">any</span></span>
+<div class="tsd-comment tsd-typography"><p>The molecule identifier for which to analyze density correlation.</p>
+</div></li>
+<li><span><span class="tsd-kind-parameter">selectedMap</span>: <span class="tsd-signature-type">any</span></span>
+<div class="tsd-comment tsd-typography"><p>The map to use for density correlation analysis.</p>
+</div></li></ul></div>
+<h4 class="tsd-returns-title">Returns <span class="tsd-signature-type">Promise</span><span class="tsd-signature-symbol">&lt;</span><a href="../types/moorhen.CootValidationData.html" class="tsd-signature-type tsd-kind-type-alias">CootValidationData</a><span class="tsd-signature-symbol">&gt;</span></h4><p>A promise that resolves to <a href="../types/moorhen.CootValidationData.html" class="tsd-kind-type-alias">CootValidationData</a> containing the density correlation analysis results.</p>
+<aside class="tsd-sources">
+<ul>
+<li>Defined in <a href="https://github.com/moorhen-coot/Moorhen/blob/ca09aded03dcf3ca70dbeecb31041fe7f3612ad8/baby-gru/src/InstanceManager/CommandCentre/CootCommandWrapper.ts#L354">src/InstanceManager/CommandCentre/CootCommandWrapper.ts:354</a></li></ul></aside></div></li></ul></section>
+<section class="tsd-panel tsd-member">
+<h3 class="tsd-anchor-link" id="getdensityfitanalysis"><span>get<wbr/>Density<wbr/>Fit<wbr/>Analysis</span><a href="#getdensityfitanalysis" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h3>
+<ul class="tsd-signatures">
+<li class="">
+<div class="tsd-signature tsd-anchor-link" id="getdensityfitanalysis-1"><span class="tsd-kind-call-signature">getDensityFitAnalysis</span><span class="tsd-signature-symbol">(</span><br/>    <span class="tsd-kind-parameter">imol</span><span class="tsd-signature-symbol">:</span> <span class="tsd-signature-type">any</span><span class="tsd-signature-symbol">,</span><br/>    <span class="tsd-kind-parameter">selectedMap</span><span class="tsd-signature-symbol">:</span> <span class="tsd-signature-type">any</span><span class="tsd-signature-symbol">,</span><br/>    <span class="tsd-kind-parameter">mapRMS</span><span class="tsd-signature-symbol">?:</span> <span class="tsd-signature-type">number</span><span class="tsd-signature-symbol">,</span><br/><span class="tsd-signature-symbol">)</span><span class="tsd-signature-symbol">:</span> <span class="tsd-signature-type">Promise</span><span class="tsd-signature-symbol">&lt;</span><a href="../types/moorhen.CootValidationData.html" class="tsd-signature-type tsd-kind-type-alias">CootValidationData</a><span class="tsd-signature-symbol">&gt;</span><a href="#getdensityfitanalysis-1" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></div>
+<div class="tsd-description">
+<div class="tsd-comment tsd-typography"><p>Retrieves density fit analysis data for a molecule against a selected map.
+Density fit values represent the average map value at atomic centres and can be
+converted to Z-scores by dividing by the map RMS.</p>
+</div>
+<div class="tsd-parameters">
+<h4 class="tsd-parameters-title">Parameters</h4>
+<ul class="tsd-parameter-list">
+<li><span><span class="tsd-kind-parameter">imol</span>: <span class="tsd-signature-type">any</span></span>
+<div class="tsd-comment tsd-typography"><p>The molecule identifier for which to analyze density fit.</p>
+</div></li>
+<li><span><span class="tsd-kind-parameter">selectedMap</span>: <span class="tsd-signature-type">any</span></span>
+<div class="tsd-comment tsd-typography"><p>The map to use for density fit analysis.</p>
+</div></li>
+<li><span><code class="tsd-tag">Optional</code><span class="tsd-kind-parameter">mapRMS</span>: <span class="tsd-signature-type">number</span></span>
+<div class="tsd-comment tsd-typography"><p>Optional map RMS value to convert density fit values to Z-scores.</p>
+</div></li></ul></div>
+<h4 class="tsd-returns-title">Returns <span class="tsd-signature-type">Promise</span><span class="tsd-signature-symbol">&lt;</span><a href="../types/moorhen.CootValidationData.html" class="tsd-signature-type tsd-kind-type-alias">CootValidationData</a><span class="tsd-signature-symbol">&gt;</span></h4><p>A promise that resolves to <a href="../types/moorhen.CootValidationData.html" class="tsd-kind-type-alias">CootValidationData</a> containing the density fit analysis results.</p>
+<aside class="tsd-sources">
+<ul>
+<li>Defined in <a href="https://github.com/moorhen-coot/Moorhen/blob/ca09aded03dcf3ca70dbeecb31041fe7f3612ad8/baby-gru/src/InstanceManager/CommandCentre/CootCommandWrapper.ts#L326">src/InstanceManager/CommandCentre/CootCommandWrapper.ts:326</a></li></ul></aside></div></li></ul></section>
+<section class="tsd-panel tsd-member">
+<h3 class="tsd-anchor-link" id="getgeovalidationdata"><span>get<wbr/>Geo<wbr/>Validation<wbr/>Data</span><a href="#getgeovalidationdata" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h3>
+<ul class="tsd-signatures">
+<li class="">
+<div class="tsd-signature tsd-anchor-link" id="getgeovalidationdata-1"><span class="tsd-kind-call-signature">getGeoValidationData</span><span class="tsd-signature-symbol">(</span><span class="tsd-kind-parameter">imol</span><span class="tsd-signature-symbol">:</span> <span class="tsd-signature-type">any</span><span class="tsd-signature-symbol">)</span><span class="tsd-signature-symbol">:</span> <span class="tsd-signature-type">Promise</span><span class="tsd-signature-symbol">&lt;</span><a href="../types/moorhen.ValidationData.html" class="tsd-signature-type tsd-kind-type-alias">ValidationData</a><span class="tsd-signature-symbol">&gt;</span><a href="#getgeovalidationdata-1" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></div>
+<div class="tsd-description">
+<div class="tsd-comment tsd-typography"><p>Retrieves geometric validation data for a molecule.</p>
+</div>
+<div class="tsd-parameters">
+<h4 class="tsd-parameters-title">Parameters</h4>
+<ul class="tsd-parameter-list">
+<li><span><span class="tsd-kind-parameter">imol</span>: <span class="tsd-signature-type">any</span></span>
+<div class="tsd-comment tsd-typography"><p>The molecule identifier for which to retrieve validation data.</p>
+</div></li></ul></div>
+<h4 class="tsd-returns-title">Returns <span class="tsd-signature-type">Promise</span><span class="tsd-signature-symbol">&lt;</span><a href="../types/moorhen.ValidationData.html" class="tsd-signature-type tsd-kind-type-alias">ValidationData</a><span class="tsd-signature-symbol">&gt;</span></h4><p>A promise that resolves to <a href="../types/moorhen.ValidationData.html" class="tsd-kind-type-alias">ValidationData</a> containing the geometric validation results organized by chain.</p>
+<aside class="tsd-sources">
+<ul>
+<li>Defined in <a href="https://github.com/moorhen-coot/Moorhen/blob/ca09aded03dcf3ca70dbeecb31041fe7f3612ad8/baby-gru/src/InstanceManager/CommandCentre/CootCommandWrapper.ts#L373">src/InstanceManager/CommandCentre/CootCommandWrapper.ts:373</a></li></ul></aside></div></li></ul></section>
+<section class="tsd-panel tsd-member">
+<h3 class="tsd-anchor-link" id="getpeptideomegaanalysis"><span>get<wbr/>Peptide<wbr/>Omega<wbr/>Analysis</span><a href="#getpeptideomegaanalysis" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h3>
+<ul class="tsd-signatures">
+<li class="">
+<div class="tsd-signature tsd-anchor-link" id="getpeptideomegaanalysis-1"><span class="tsd-kind-call-signature">getPeptideOmegaAnalysis</span><span class="tsd-signature-symbol">(</span><span class="tsd-kind-parameter">selectedModel</span><span class="tsd-signature-symbol">:</span> <span class="tsd-signature-type">any</span><span class="tsd-signature-symbol">)</span><span class="tsd-signature-symbol">:</span> <span class="tsd-signature-type">Promise</span><span class="tsd-signature-symbol">&lt;</span><a href="../types/moorhen.CootValidationData.html" class="tsd-signature-type tsd-kind-type-alias">CootValidationData</a><span class="tsd-signature-symbol">&gt;</span><a href="#getpeptideomegaanalysis-1" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></div>
+<div class="tsd-description">
+<div class="tsd-parameters">
+<h4 class="tsd-parameters-title">Parameters</h4>
+<ul class="tsd-parameter-list">
+<li><span><span class="tsd-kind-parameter">selectedModel</span>: <span class="tsd-signature-type">any</span></span></li></ul></div>
+<h4 class="tsd-returns-title">Returns <span class="tsd-signature-type">Promise</span><span class="tsd-signature-symbol">&lt;</span><a href="../types/moorhen.CootValidationData.html" class="tsd-signature-type tsd-kind-type-alias">CootValidationData</a><span class="tsd-signature-symbol">&gt;</span></h4><aside class="tsd-sources">
+<ul>
+<li>Defined in <a href="https://github.com/moorhen-coot/Moorhen/blob/ca09aded03dcf3ca70dbeecb31041fe7f3612ad8/baby-gru/src/InstanceManager/CommandCentre/CootCommandWrapper.ts#L434">src/InstanceManager/CommandCentre/CootCommandWrapper.ts:434</a></li></ul></aside></div></li></ul></section>
+<section class="tsd-panel tsd-member">
+<h3 class="tsd-anchor-link" id="getqscore"><span>get<wbr/>Q<wbr/>Score</span><a href="#getqscore" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h3>
+<ul class="tsd-signatures">
+<li class="">
+<div class="tsd-signature tsd-anchor-link" id="getqscore-1"><span class="tsd-kind-call-signature">getQScore</span><span class="tsd-signature-symbol">(</span><span class="tsd-kind-parameter">selectedModel</span><span class="tsd-signature-symbol">:</span> <span class="tsd-signature-type">any</span><span class="tsd-signature-symbol">,</span> <span class="tsd-kind-parameter">selectedMap</span><span class="tsd-signature-symbol">:</span> <span class="tsd-signature-type">any</span><span class="tsd-signature-symbol">)</span><span class="tsd-signature-symbol">:</span> <span class="tsd-signature-type">Promise</span><span class="tsd-signature-symbol">&lt;</span><a href="../types/moorhen.CootValidationData.html" class="tsd-signature-type tsd-kind-type-alias">CootValidationData</a><span class="tsd-signature-symbol">&gt;</span><a href="#getqscore-1" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></div>
+<div class="tsd-description">
+<div class="tsd-comment tsd-typography"><p>Retrieves Q-score validation data for a model against a selected map.</p>
+</div>
+<div class="tsd-parameters">
+<h4 class="tsd-parameters-title">Parameters</h4>
+<ul class="tsd-parameter-list">
+<li><span><span class="tsd-kind-parameter">selectedModel</span>: <span class="tsd-signature-type">any</span></span>
+<div class="tsd-comment tsd-typography"><p>The model molecule identifier to score.</p>
+</div></li>
+<li><span><span class="tsd-kind-parameter">selectedMap</span>: <span class="tsd-signature-type">any</span></span>
+<div class="tsd-comment tsd-typography"><p>The map to use for Q-score calculation.</p>
+</div></li></ul></div>
+<h4 class="tsd-returns-title">Returns <span class="tsd-signature-type">Promise</span><span class="tsd-signature-symbol">&lt;</span><a href="../types/moorhen.CootValidationData.html" class="tsd-signature-type tsd-kind-type-alias">CootValidationData</a><span class="tsd-signature-symbol">&gt;</span></h4><p>A promise that resolves to <a href="../types/moorhen.CootValidationData.html" class="tsd-kind-type-alias">CootValidationData</a> containing the Q-score results.</p>
+<aside class="tsd-sources">
+<ul>
+<li>Defined in <a href="https://github.com/moorhen-coot/Moorhen/blob/ca09aded03dcf3ca70dbeecb31041fe7f3612ad8/baby-gru/src/InstanceManager/CommandCentre/CootCommandWrapper.ts#L422">src/InstanceManager/CommandCentre/CootCommandWrapper.ts:422</a></li></ul></aside></div></li></ul></section>
+<section class="tsd-panel tsd-member">
+<h3 class="tsd-anchor-link" id="make_merged_molecule"><span>make_<wbr/>merged_<wbr/>molecule</span><a href="#make_merged_molecule" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h3>
+<ul class="tsd-signatures">
+<li class="">
+<div class="tsd-signature tsd-anchor-link" id="make_merged_molecule-1"><span class="tsd-kind-call-signature">make_merged_molecule</span><span class="tsd-signature-symbol">(</span><br/>    <span class="tsd-kind-parameter">imol1</span><span class="tsd-signature-symbol">:</span> <span class="tsd-signature-type">number</span><span class="tsd-signature-symbol">,</span><br/>    <span class="tsd-kind-parameter">cid1</span><span class="tsd-signature-symbol">:</span> <span class="tsd-signature-type">string</span><span class="tsd-signature-symbol">,</span><br/>    <span class="tsd-kind-parameter">imol2</span><span class="tsd-signature-symbol">:</span> <span class="tsd-signature-type">number</span><span class="tsd-signature-symbol">,</span><br/>    <span class="tsd-kind-parameter">cid2</span><span class="tsd-signature-symbol">:</span> <span class="tsd-signature-type">string</span><span class="tsd-signature-symbol">,</span><br/><span class="tsd-signature-symbol">)</span><span class="tsd-signature-symbol">:</span> <span class="tsd-signature-type">Promise</span><span class="tsd-signature-symbol">&lt;</span><a href="../types/moorhen.MergedMolecule.html" class="tsd-signature-type tsd-kind-type-alias">MergedMolecule</a><span class="tsd-signature-symbol">&gt;</span><a href="#make_merged_molecule-1" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></div>
+<div class="tsd-description">
+<div class="tsd-comment tsd-typography"><p>Make a temporary molecule holding the atoms of <code>cid1</code> in molecule <code>imol1</code> and of <code>cid2</code> in
+<code>imol2</code>, so that analyses of one molecule (H-bonds, salt bridges, XH-π, FLEV...) can look
+across two. The first selection keeps its chain ids; a chain of the second gets a new id if
+the first already uses its own (<code>chains</code> says where each came from). Residue numbers are
+kept. Delete it with <a href="#delete_merged_molecule" class="tsd-kind-method">delete_merged_molecule</a> when done.</p>
+</div>
+<div class="tsd-parameters">
+<h4 class="tsd-parameters-title">Parameters</h4>
+<ul class="tsd-parameter-list">
+<li><span><span class="tsd-kind-parameter">imol1</span>: <span class="tsd-signature-type">number</span></span>
+<div class="tsd-comment tsd-typography"><p>The molecule of the first selection.</p>
+</div></li>
+<li><span><span class="tsd-kind-parameter">cid1</span>: <span class="tsd-signature-type">string</span></span>
+<div class="tsd-comment tsd-typography"><p>The first selection; several CIDs can be joined with &quot;||&quot;.</p>
+</div></li>
+<li><span><span class="tsd-kind-parameter">imol2</span>: <span class="tsd-signature-type">number</span></span>
+<div class="tsd-comment tsd-typography"><p>The molecule of the second selection.</p>
+</div></li>
+<li><span><span class="tsd-kind-parameter">cid2</span>: <span class="tsd-signature-type">string</span></span>
+<div class="tsd-comment tsd-typography"><p>The second selection.</p>
+</div></li></ul></div>
+<h4 class="tsd-returns-title">Returns <span class="tsd-signature-type">Promise</span><span class="tsd-signature-symbol">&lt;</span><a href="../types/moorhen.MergedMolecule.html" class="tsd-signature-type tsd-kind-type-alias">MergedMolecule</a><span class="tsd-signature-symbol">&gt;</span></h4><aside class="tsd-sources">
+<ul>
+<li>Defined in <a href="https://github.com/moorhen-coot/Moorhen/blob/ca09aded03dcf3ca70dbeecb31041fe7f3612ad8/baby-gru/src/InstanceManager/CommandCentre/CootCommandWrapper.ts#L187">src/InstanceManager/CommandCentre/CootCommandWrapper.ts:187</a></li></ul></aside></div></li></ul></section>
+<section class="tsd-panel tsd-member">
+<h3 class="tsd-anchor-link" id="set_add_waters_sigma_cutoff"><span>set_<wbr/>add_<wbr/>waters_<wbr/>sigma_<wbr/>cutoff</span><a href="#set_add_waters_sigma_cutoff" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h3>
+<ul class="tsd-signatures">
+<li class="">
+<div class="tsd-signature tsd-anchor-link" id="set_add_waters_sigma_cutoff-1"><span class="tsd-kind-call-signature">set_add_waters_sigma_cutoff</span><span class="tsd-signature-symbol">(</span><span class="tsd-kind-parameter">sigma</span><span class="tsd-signature-symbol">:</span> <span class="tsd-signature-type">number</span><span class="tsd-signature-symbol">)</span><span class="tsd-signature-symbol">:</span> <span class="tsd-signature-type">Promise</span><span class="tsd-signature-symbol">&lt;</span><a href="../types/moorhen.WorkerResponse.html" class="tsd-signature-type tsd-kind-type-alias">WorkerResponse</a><span class="tsd-signature-symbol">&gt;</span><a href="#set_add_waters_sigma_cutoff-1" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></div>
+<div class="tsd-description">
+<div class="tsd-comment tsd-typography"><p>Sets the sigma cutoff value for adding water molecules.</p>
+</div>
+<div class="tsd-parameters">
+<h4 class="tsd-parameters-title">Parameters</h4>
+<ul class="tsd-parameter-list">
+<li><span><span class="tsd-kind-parameter">sigma</span>: <span class="tsd-signature-type">number</span></span>
+<div class="tsd-comment tsd-typography"><p>The sigma cutoff threshold used to determine water placement criteria.</p>
+</div></li></ul></div>
+<h4 class="tsd-returns-title">Returns <span class="tsd-signature-type">Promise</span><span class="tsd-signature-symbol">&lt;</span><a href="../types/moorhen.WorkerResponse.html" class="tsd-signature-type tsd-kind-type-alias">WorkerResponse</a><span class="tsd-signature-symbol">&gt;</span></h4><p>A promise that resolves to a <a href="../types/moorhen.WorkerResponse.html" class="tsd-kind-type-alias">WorkerResponse</a> indicating the status of the operation.</p>
+<aside class="tsd-sources">
+<ul>
+<li>Defined in <a href="https://github.com/moorhen-coot/Moorhen/blob/ca09aded03dcf3ca70dbeecb31041fe7f3612ad8/baby-gru/src/InstanceManager/CommandCentre/CootCommandWrapper.ts#L286">src/InstanceManager/CommandCentre/CootCommandWrapper.ts:286</a></li></ul></aside></div></li></ul></section>
+<section class="tsd-panel tsd-member">
+<h3 class="tsd-anchor-link" id="set_max_number_of_simple_mesh_vertices"><span>set_<wbr/>max_<wbr/>number_<wbr/>of_<wbr/>simple_<wbr/>mesh_<wbr/>vertices</span><a href="#set_max_number_of_simple_mesh_vertices" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h3>
+<ul class="tsd-signatures">
+<li class="">
+<div class="tsd-signature tsd-anchor-link" id="set_max_number_of_simple_mesh_vertices-1"><span class="tsd-kind-call-signature">set_max_number_of_simple_mesh_vertices</span><span class="tsd-signature-symbol">(</span><br/>    <span class="tsd-kind-parameter">maxVertices</span><span class="tsd-signature-symbol">?:</span> <span class="tsd-signature-type">number</span><span class="tsd-signature-symbol">,</span><br/><span class="tsd-signature-symbol">)</span><span class="tsd-signature-symbol">:</span> <span class="tsd-signature-type">Promise</span><span class="tsd-signature-symbol">&lt;</span><a href="../types/moorhen.WorkerResponse.html" class="tsd-signature-type tsd-kind-type-alias">WorkerResponse</a><span class="tsd-signature-symbol">&gt;</span><a href="#set_max_number_of_simple_mesh_vertices-1" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></div>
+<div class="tsd-description">
+<div class="tsd-comment tsd-typography"><p>Sets the maximum number of vertices allowed for simple mesh rendering in Coot.
+This parameter controls the complexity of meshes that can be displayed, affecting
+both rendering performance and visual quality.</p>
+</div>
+<div class="tsd-parameters">
+<h4 class="tsd-parameters-title">Parameters</h4>
+<ul class="tsd-parameter-list">
+<li><span><span class="tsd-kind-parameter">maxVertices</span>: <span class="tsd-signature-type">number</span><span class="tsd-signature-symbol"> = 1000000000</span></span>
+<div class="tsd-comment tsd-typography"><p>The maximum number of vertices allowed for simple meshes.
+Default is 1,000,000,000. Higher values allow more detailed
+meshes but may impact performance.</p>
+</div></li></ul></div>
+<h4 class="tsd-returns-title">Returns <span class="tsd-signature-type">Promise</span><span class="tsd-signature-symbol">&lt;</span><a href="../types/moorhen.WorkerResponse.html" class="tsd-signature-type tsd-kind-type-alias">WorkerResponse</a><span class="tsd-signature-symbol">&gt;</span></h4><aside class="tsd-sources">
+<ul>
+<li>Defined in <a href="https://github.com/moorhen-coot/Moorhen/blob/ca09aded03dcf3ca70dbeecb31041fe7f3612ad8/baby-gru/src/InstanceManager/CommandCentre/CootCommandWrapper.ts#L250">src/InstanceManager/CommandCentre/CootCommandWrapper.ts:250</a></li></ul></aside></div></li></ul></section></section></details></div>
+<div class="col-sidebar">
+<div class="page-menu">
+<div class="tsd-navigation settings">
+<details class="tsd-accordion"><summary class="tsd-accordion-summary"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true"><use href="../assets/icons.svg#icon-chevronDown"></use></svg>
+<h3>Settings</h3></summary>
+<div class="tsd-accordion-details">
+<div class="tsd-filter-visibility"><span class="settings-label">Member Visibility</span>
+<ul id="tsd-filter-options">
+<li class="tsd-filter-item"><label class="tsd-filter-input"><input type="checkbox" id="tsd-filter-protected" name="protected"/><svg width="32" height="32" viewBox="0 0 32 32" aria-hidden="true"><rect class="tsd-checkbox-background" width="30" height="30" x="1" y="1" rx="6" fill="none"></rect><path class="tsd-checkbox-checkmark" d="M8.35422 16.8214L13.2143 21.75L24.6458 10.25" stroke="none" stroke-width="3.5" stroke-linejoin="round" fill="none"></path></svg><span>Protected</span></label></li>
+<li class="tsd-filter-item"><label class="tsd-filter-input"><input type="checkbox" id="tsd-filter-inherited" name="inherited" checked/><svg width="32" height="32" viewBox="0 0 32 32" aria-hidden="true"><rect class="tsd-checkbox-background" width="30" height="30" x="1" y="1" rx="6" fill="none"></rect><path class="tsd-checkbox-checkmark" d="M8.35422 16.8214L13.2143 21.75L24.6458 10.25" stroke="none" stroke-width="3.5" stroke-linejoin="round" fill="none"></path></svg><span>Inherited</span></label></li></ul></div>
+<div class="tsd-theme-toggle"><label class="settings-label" for="tsd-theme">Theme</label><select id="tsd-theme"><option value="os">OS</option><option value="light">Light</option><option value="dark">Dark</option></select></div></div></details></div>
+<details open class="tsd-accordion tsd-page-navigation"><summary class="tsd-accordion-summary"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true"><use href="../assets/icons.svg#icon-chevronDown"></use></svg>
+<h3>On This Page</h3></summary>
+<div class="tsd-accordion-details">
+<details open class="tsd-accordion tsd-page-navigation-section"><summary class="tsd-accordion-summary" data-key="section-Constructors"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true"><use href="../assets/icons.svg#icon-chevronDown"></use></svg>Constructors</summary>
+<div><a href="#constructor"><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Constructor"><use href="../assets/icons.svg#icon-512"></use></svg><span>constructor</span></a></div></details>
+<details open class="tsd-accordion tsd-page-navigation-section"><summary class="tsd-accordion-summary" data-key="section-Methods"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true"><use href="../assets/icons.svg#icon-chevronDown"></use></svg>Methods</summary>
+<div><a href="#add_water"><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Method"><use href="../assets/icons.svg#icon-2048"></use></svg><span>add_<wbr/>water</span></a><a href="#dedust_map"><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Method"><use href="../assets/icons.svg#icon-2048"></use></svg><span>dedust_<wbr/>map</span></a><a href="#delete_merged_molecule"><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Method"><use href="../assets/icons.svg#icon-2048"></use></svg><span>delete_<wbr/>merged_<wbr/>molecule</span></a><a href="#detect_xhpi_interactions"><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Method"><use href="../assets/icons.svg#icon-2048"></use></svg><span>detect_<wbr/>xhpi_<wbr/>interactions</span></a><a href="#get_h_bonds_between"><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Method"><use href="../assets/icons.svg#icon-2048"></use></svg><span>get_<wbr/>h_<wbr/>bonds_<wbr/>between</span></a><a href="#get_map_bounding_sphere"><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Method"><use href="../assets/icons.svg#icon-2048"></use></svg><span>get_<wbr/>map_<wbr/>bounding_<wbr/>sphere</span></a><a href="#get_pdb_from_smiles"><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Method"><use href="../assets/icons.svg#icon-2048"></use></svg><span>get_<wbr/>pdb_<wbr/>from_<wbr/>smiles</span></a><a href="#get_residue_names_with_no_dictionary"><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Method"><use href="../assets/icons.svg#icon-2048"></use></svg><span>get_<wbr/>residue_<wbr/>names_<wbr/>with_<wbr/>no_<wbr/>dictionary</span></a><a href="#get_salt_bridges"><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Method"><use href="../assets/icons.svg#icon-2048"></use></svg><span>get_<wbr/>salt_<wbr/>bridges</span></a><a href="#get_svg_for_2d_ligand_environment_view"><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Method"><use href="../assets/icons.svg#icon-2048"></use></svg><span>get_<wbr/>svg_<wbr/>for_<wbr/>2d_<wbr/>ligand_<wbr/>environment_<wbr/>view</span></a><a href="#getbvalidationdata"><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Method"><use href="../assets/icons.svg#icon-2048"></use></svg><span>get<wbr/>B<wbr/>Validation<wbr/>Data</span></a><a href="#getdensitycorrelationanalysis"><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Method"><use href="../assets/icons.svg#icon-2048"></use></svg><span>get<wbr/>Density<wbr/>Correlation<wbr/>Analysis</span></a><a href="#getdensityfitanalysis"><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Method"><use href="../assets/icons.svg#icon-2048"></use></svg><span>get<wbr/>Density<wbr/>Fit<wbr/>Analysis</span></a><a href="#getgeovalidationdata"><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Method"><use href="../assets/icons.svg#icon-2048"></use></svg><span>get<wbr/>Geo<wbr/>Validation<wbr/>Data</span></a><a href="#getpeptideomegaanalysis"><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Method"><use href="../assets/icons.svg#icon-2048"></use></svg><span>get<wbr/>Peptide<wbr/>Omega<wbr/>Analysis</span></a><a href="#getqscore"><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Method"><use href="../assets/icons.svg#icon-2048"></use></svg><span>get<wbr/>Q<wbr/>Score</span></a><a href="#make_merged_molecule"><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Method"><use href="../assets/icons.svg#icon-2048"></use></svg><span>make_<wbr/>merged_<wbr/>molecule</span></a><a href="#set_add_waters_sigma_cutoff"><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Method"><use href="../assets/icons.svg#icon-2048"></use></svg><span>set_<wbr/>add_<wbr/>waters_<wbr/>sigma_<wbr/>cutoff</span></a><a href="#set_max_number_of_simple_mesh_vertices"><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Method"><use href="../assets/icons.svg#icon-2048"></use></svg><span>set_<wbr/>max_<wbr/>number_<wbr/>of_<wbr/>simple_<wbr/>mesh_<wbr/>vertices</span></a></div></details></div></details></div>
+<div class="site-menu">
+<nav class="tsd-navigation"><a href="../index.html">Moorhen API Reference - v1.2.0-beta</a>
+<ul class="tsd-small-nested-navigation" id="tsd-nav-container">
+<li>Loading...</li></ul></nav></div></div></div><footer>
+<p class="tsd-generator">Generated using <a href="https://typedoc.org/" target="_blank">TypeDoc</a></p></footer>
+<div class="overlay"></div></body></html>

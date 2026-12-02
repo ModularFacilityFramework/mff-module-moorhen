@@ -1,10 +1,16 @@
-// The Moorhen viewer page (served by routes/viewerRoutes.js on the apps
-// origin). Plain browser JavaScript, no build step. It:
-//   1. stops with a clear message when the page is not cross-origin isolated
-//      (no SharedArrayBuffer, so Moorhen's threaded WebAssembly cannot run);
-//   2. loads the chosen Moorhen build (stable or dev) from this module;
-//   3. opens the server files chosen in MFF, and lets the user browse more
-//      server folders, open files and save models back as new files.
+// The Moorhen page (served by routes/viewerRoutes.js on the apps origin),
+// built the way Moorhen's web component guide documents it
+// (https://moorhen.org/docs/guides/developer/: webcomponent-setup,
+// webcomponent-instance-api, webcomponent-menu, webcomponent-events).
+// Plain browser JavaScript, no build step.
+//   1. Not cross-origin isolated (no SharedArrayBuffer): one line with a link
+//      to its own tab, and the MFF page is told so it shows only that line.
+//   2. registerMoorhenWebComponent(); <moorhen-web-component> with url-prefix,
+//      monomer-library, allowScripting false and backupStorage (this module's
+//      server, per user and project), no width/height: it fills the page.
+//   3. Moorhen's own File menu gets "Open from server…" and "Save to
+//      server…" (menuSystem.addToExistingSubmenu), its Help menu a local copy
+//      of the docs. Files are read and written AS the signed-in user.
 // Dates shown here come already formatted (day month year) from the server.
 
 const cfg = JSON.parse(document.getElementById('moorhen-config').textContent);
@@ -15,17 +21,15 @@ const embedded = window.top !== window.self;
 
 let instance = null;
 let browse = { root: null, path: '' };
+let toastTimer = null;
 
-function setStatus(text, isError) {
-  const el = $('status');
-  el.textContent = text || '';
+function toast(text, isError) {
+  const el = $('toast');
+  el.textContent = text;
   el.classList.toggle('error', !!isError);
-}
-
-function showBlocked(html) {
-  const el = $('blocked');
-  el.innerHTML = html;
-  el.hidden = false;
+  el.hidden = !text;
+  clearTimeout(toastTimer);
+  if (text && !isError) toastTimer = setTimeout(() => { el.hidden = true; }, 6000);
 }
 
 function humanSize(n) {
@@ -48,84 +52,25 @@ async function jsonFetch(url, opts) {
   return body;
 }
 
-function fileUrl(id, name) {
-  return `${sessionBase}/files/${encodeURIComponent(id)}/${encodeURIComponent(name)}`;
-}
-
-// ---------- header ----------
-$('build').textContent = `${cfg.channelLabel} ${cfg.version}`;
-if (cfg.unixName) {
-  $('account').textContent = cfg.unixAccountFound
-    ? `Server files as Unix account ${cfg.unixName}`
-    : `Unix account ${cfg.unixName} not found on this server`;
-} else {
-  $('account').textContent = 'Not linked to a Unix account: only the MFF workspace (if any) and files from your computer';
-}
-if (embedded) {
-  const a = $('own-tab');
-  a.href = ownTabUrl;
-  a.rel = 'noopener';
-  a.hidden = false;
-}
-
 // ---------- 1. isolation ----------
 if (!window.crossOriginIsolated || typeof SharedArrayBuffer === 'undefined') {
-  const link = `<a href="${ownTabUrl.replace(/"/g, '&quot;')}" target="_blank" rel="noopener">Open Moorhen in its own tab</a>`;
-  showBlocked(embedded
-    ? `<div><p>This browser cannot run Moorhen inside an MFF page (it needs cross-origin isolation for SharedArrayBuffer).</p><p>${link}</p></div>`
-    : '<div><p>Moorhen cannot start: this page is not cross-origin isolated (SharedArrayBuffer is not available).</p><p>Check that the web server passes the Cross-Origin-Opener-Policy and Cross-Origin-Embedder-Policy headers, and that the address is HTTPS.</p></div>');
+  const el = $('blocked');
+  const a = document.createElement('a');
+  a.href = ownTabUrl;
+  a.target = '_blank';
+  a.rel = 'noopener';
+  a.textContent = embedded ? 'This browser runs Moorhen only in its own tab: open Moorhen' : 'Moorhen cannot start here (the page is not cross-origin isolated).';
+  el.appendChild(a);
+  el.hidden = false;
+  if (embedded && cfg.parentOrigin) {
+    window.parent.postMessage({ type: 'moorhen-needs-own-tab', url: ownTabUrl }, cfg.parentOrigin);
+  }
   throw new Error('not cross-origin isolated');
 }
 
-// ---------- 2. Moorhen ----------
-async function startMoorhen() {
-  setStatus('Loading Moorhen…');
-  const mod = await import(`${cfg.assets}/moorhen.js`);
-  mod.registerMoorhenWebComponent();
-  const el = document.createElement('moorhen-web-component');
-  el.urlPrefix = `${cfg.assets}/MoorhenAssets`;
-  if (cfg.monomers) el.monomerLibraryPath = cfg.monomers;
-  el.allowScripting = false;
-  // Moorhen's own backups would otherwise go to this browser's storage on the
-  // apps origin, which every MFF user of this browser shares. Kept off: save
-  // models to the server instead.
-  if (typeof mod.createCallbackBackupStorage === 'function') {
-    el.backupStorage = mod.createCallbackBackupStorage({
-      save: async () => undefined,
-      load: async () => undefined,
-      remove: async () => undefined,
-      list: async () => []
-    });
-  }
-  const stage = $('stage');
-  const resize = () => {
-    el.width = stage.clientWidth;
-    el.height = stage.clientHeight;
-  };
-  resize();
-  new ResizeObserver(resize).observe(stage);
-  stage.appendChild(el);
-  instance = await el.getMoorhenInstance();
-  await instance.execWhenReady(() => undefined);
-  setStatus('');
-  if (cfg.files.length > 0) {
-    await openFiles(cfg.files);
-  }
-}
+// ---------- server folders (as the user) ----------
+document.querySelectorAll('.acct').forEach(e => { e.textContent = cfg.account || ''; });
 
-async function openFiles(files) {
-  setStatus(`Opening ${files.map(f => f.name).join(', ')}…`);
-  try {
-    const result = await instance.files.loadFiles(files.map(f => ({ url: fileUrl(f.id, f.name), filename: f.name })));
-    const n = Array.isArray(result) ? result.length : 0;
-    setStatus(n > 0 ? `Opened ${files.map(f => f.name).join(', ')}` : `Nothing could be read from ${files.map(f => f.name).join(', ')}`, n === 0);
-  } catch (err) {
-    setStatus(`Could not open: ${err.message || err}`, true);
-  }
-  refreshMolecules();
-}
-
-// ---------- 3. server files ----------
 function fillRoots() {
   const sel = $('root-select');
   sel.innerHTML = '';
@@ -139,6 +84,11 @@ function fillRoots() {
   browse = last ? { root: last.root, path: last.path || '' } : { root: cfg.roots.length ? cfg.roots[0].key : null, path: '' };
   sel.value = browse.root || '';
   sel.addEventListener('change', () => loadFolder(sel.value, ''));
+}
+
+function folderLabel() {
+  const root = cfg.roots.find(r => r.key === browse.root);
+  return root ? `${root.label}${browse.path ? `/${browse.path}` : ''}` : '(none)';
 }
 
 function renderCrumbs() {
@@ -159,11 +109,15 @@ function renderCrumbs() {
     nav.appendChild(document.createTextNode('/'));
     add(part, parts.slice(0, i + 1).join('/'));
   });
-  $('save-folder').textContent = `${root.label}${browse.path ? `/${browse.path}` : ''}`;
+  $('save-folder').textContent = folderLabel();
 }
 
 async function loadFolder(root, p) {
   const listing = $('listing');
+  if (cfg.filesProblem) {
+    listing.textContent = cfg.filesProblem;
+    return;
+  }
   if (!root) {
     listing.textContent = 'No server folder is available to you.';
     return;
@@ -174,7 +128,6 @@ async function loadFolder(root, p) {
     browse = { root: data.root, path: data.path };
     $('root-select').value = data.root;
     renderCrumbs();
-    const table = document.createElement('table');
     const sorted = data.entries.slice().sort((a, b) => {
       if (a.type !== b.type) return a.type === 'folder' ? -1 : 1;
       return a.name.localeCompare(b.name, undefined, { numeric: true, sensitivity: 'base' });
@@ -183,13 +136,14 @@ async function loadFolder(root, p) {
       listing.textContent = 'No folders or Moorhen files here.';
       return;
     }
+    const table = document.createElement('table');
     sorted.forEach(e => {
       const tr = document.createElement('tr');
       tr.className = e.readable ? 'entry' : 'entry locked';
       const name = document.createElement('td');
       name.className = 'name';
       name.textContent = `${e.type === 'folder' ? '📁 ' : ''}${e.name}`;
-      if (!e.readable) name.title = 'Your Unix account may not open this';
+      if (!e.readable) name.title = 'Your account may not open this';
       const size = document.createElement('td');
       size.className = 'size';
       size.textContent = humanSize(e.size);
@@ -201,7 +155,7 @@ async function loadFolder(root, p) {
         tr.addEventListener('click', () => {
           const childPath = data.path ? `${data.path}/${e.name}` : e.name;
           if (e.type === 'folder') loadFolder(data.root, childPath);
-          else addServerFile(data.root, childPath);
+          else openServerFile(data.root, childPath);
         });
       }
       table.appendChild(tr);
@@ -219,17 +173,23 @@ async function loadFolder(root, p) {
   }
 }
 
-async function addServerFile(root, p) {
+// Documented loading call: instance.files.loadFiles([{ url, filename }]).
+// Moorhen picks the reader by file name: models, maps, and MTZ files (read
+// into maps, with the usual FWT/PHWT and DELFWT/PHDELWT columns).
+async function openServerFile(root, p) {
   if (!instance) return;
   try {
     const f = await jsonFetch(`${sessionBase}/files?root=${encodeURIComponent(root)}&path=${encodeURIComponent(p)}`, { method: 'POST' });
-    await openFiles([f]);
+    toast(`Opening ${f.name}…`);
+    const url = `${sessionBase}/files/${encodeURIComponent(f.id)}/${encodeURIComponent(f.name)}`;
+    const result = await instance.files.loadFiles([{ url, filename: f.name }], 'mff-server');
+    toast(Array.isArray(result) && result.length ? `Opened ${f.name}` : `Nothing could be read from ${f.name}`, !(Array.isArray(result) && result.length));
   } catch (err) {
-    setStatus(err.message, true);
+    toast(err.message || String(err), true);
   }
 }
 
-// ---------- save ----------
+// ---------- save (as the user) ----------
 function refreshMolecules() {
   const sel = $('save-molecule');
   const before = sel.value;
@@ -243,6 +203,10 @@ function refreshMolecules() {
   });
   if (mols.some(m => String(m.molNo) === before)) sel.value = before;
   $('save-go').disabled = mols.length === 0 || !cfg.canSave || !browse.root;
+  $('save-folder').textContent = folderLabel();
+  if (!cfg.canSave) {
+    $('save-result').textContent = cfg.readOnlyReason || cfg.filesProblem || 'Saving is not available.';
+  }
   suggestName();
 }
 
@@ -255,11 +219,12 @@ function suggestName() {
   $('save-name').value = `${base}_moorhen.${ext}`;
 }
 
+// The coordinates come from the molecule object: molecule.getAtoms(format)
+// (MoorhenMolecule, in the API reference; not covered by the guides).
 async function saveModel() {
   const result = $('save-result');
   result.classList.remove('error');
-  const mols = instance.getMoleculeList();
-  const mol = mols.find(m => String(m.molNo) === $('save-molecule').value);
+  const mol = instance.getMoleculeList().find(m => String(m.molNo) === $('save-molecule').value);
   if (!mol) return;
   const name = $('save-name').value.trim();
   result.textContent = 'Saving…';
@@ -268,33 +233,76 @@ async function saveModel() {
     const url = `${sessionBase}/save?root=${encodeURIComponent(browse.root)}&path=${encodeURIComponent(browse.path)}&name=${encodeURIComponent(name)}`;
     const saved = await jsonFetch(url, { method: 'POST', headers: { 'Content-Type': 'text/plain' }, body: text });
     result.textContent = `Saved: ${saved.path} (${humanSize(saved.size)})`;
-    loadFolder(browse.root, browse.path);
   } catch (err) {
     result.textContent = err.message;
     result.classList.add('error');
   }
 }
 
-function togglePanel(btnId, panelId) {
-  const btn = $(btnId);
-  const panel = $(panelId);
-  const open = panel.hidden;
-  ['panel-files', 'panel-save'].forEach(id => { $(id).hidden = true; });
-  ['btn-files', 'btn-save'].forEach(id => $(id).setAttribute('aria-expanded', 'false'));
-  panel.hidden = !open;
-  btn.setAttribute('aria-expanded', String(open));
-  if (open && panelId === 'panel-save') refreshMolecules();
+function showDialog(id) {
+  ['dlg-files', 'dlg-save'].forEach(d => { $(d).hidden = d !== id; });
+  if (id === 'dlg-files') loadFolder(browse.root, browse.path);
+  if (id === 'dlg-save') refreshMolecules();
 }
-
-$('btn-files').addEventListener('click', () => togglePanel('btn-files', 'panel-files'));
-$('btn-save').addEventListener('click', () => togglePanel('btn-save', 'panel-save'));
+document.querySelectorAll('.dlg-close').forEach(b => b.addEventListener('click', () => { $(b.dataset.close).hidden = true; }));
 $('save-molecule').addEventListener('change', suggestName);
 $('save-format').addEventListener('change', suggestName);
 $('save-go').addEventListener('click', saveModel);
-if (!cfg.canSave) $('btn-save').disabled = true;
+
+// ---------- Moorhen's own backups, on this module's server (per user and project) ----------
+function backupStorage(mod) {
+  if (typeof mod.createCallbackBackupStorage !== 'function') return undefined;
+  const base = `${sessionBase}/backups`;
+  return mod.createCallbackBackupStorage({
+    save: async (backup) => {
+      await jsonFetch(base, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(backup) });
+      return String(backup.serNo);
+    },
+    load: async (serNo) => {
+      const res = await fetch(`${base}/${encodeURIComponent(serNo)}`, { credentials: 'same-origin' });
+      if (res.status === 404) return undefined;
+      if (!res.ok) throw new Error(`Backup not loaded (${res.status})`);
+      return res.json();
+    },
+    remove: async (serNo) => {
+      await jsonFetch(`${base}/${encodeURIComponent(serNo)}`, { method: 'DELETE' });
+    },
+    list: async () => jsonFetch(base)
+  });
+}
+
+// ---------- 2. Moorhen ----------
+async function startMoorhen() {
+  const mod = await import(`${cfg.assets}/moorhen.js`);
+  mod.registerMoorhenWebComponent();
+  const el = document.createElement('moorhen-web-component');
+  el.id = 'moorhen';
+  el.urlPrefix = `${cfg.assets}/MoorhenAssets`;
+  if (cfg.monomers) el.monomerLibraryPath = cfg.monomers;
+  el.allowScripting = false;
+  const storage = backupStorage(mod);
+  if (storage) el.backupStorage = storage;
+  $('stage').appendChild(el);
+  instance = await el.getMoorhenInstance();
+  await instance.execWhenReady(() => undefined);
+
+  // ---------- 3. our entries in Moorhen's own menus ----------
+  const menu = instance.menuSystem;
+  if (menu) {
+    menu.addToExistingSubmenu([
+      { id: 'mff-open-server', type: 'item', label: 'Open from server…', description: `Files your account ${cfg.account || ''} may read`, keywords: ['server', 'open', 'mff'], onClick: () => showDialog('dlg-files') },
+      { id: 'mff-save-server', type: 'item', label: 'Save to server…', description: 'Save a model as a new file on the server', keywords: ['server', 'save', 'mff'], onClick: () => showDialog('dlg-save') },
+      { type: 'separator' }
+    ], 'file', true);
+    if (cfg.helpUrl) {
+      menu.addToExistingSubmenu([
+        { id: 'mff-help-local', type: 'item', label: 'Moorhen documentation (copy on this server)', onClick: () => window.open(cfg.helpUrl, '_blank', 'noopener') }
+      ], 'help', true);
+    }
+  }
+}
 
 fillRoots();
-loadFolder(browse.root, browse.path);
 startMoorhen().catch(err => {
-  setStatus(`Moorhen did not start: ${err.message || err}`, true);
+  toast(`Moorhen did not start: ${err.message || err}`, true);
 });
