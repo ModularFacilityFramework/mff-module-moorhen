@@ -20,7 +20,11 @@ Moorhen (https://moorhen.org), the Coot-based molecular graphics program for the
 
   It takes no arguments and gets one JSON request on standard input. The kernel decides every access, and saved files belong to the user (mode 0644, never replacing a file).
 - **Folders:** set in Settings. The default is `~` (the user's home), `<data-folder>` and `<local-folder>`. Users go into them as far as their account may. The helper refuses hidden names, `.`/`..`, and paths or links leading out of a folder.
-- **Projects:** a Moorhen window opens in the project chosen in the tabs (read access needed). Saving needs write access to that project. Sessions and saves are recorded with their project (`moorhen_sessions`, `moorhen_saves`). How they also appear in the project's own lists (core events, Science items) is being agreed with mff-core and mff-science.
+- **Projects:** a Moorhen window opens in the project chosen in the tabs (read access needed); saving needs write access to that project. What the project holds from Moorhen is recorded as **Science project items** (`callModuleAsUser('science', 'POST', '/external/projects/:id/items')`, as the user; manifest `requires: ["science"]`, `actsAsUsers: true`). They show on the project page and in the project tabs' counts, visible by the project's sharing:
+  - `session`: a Moorhen window, recorded once it does real work (first server file opened or model saved), not on every visit;
+  - `model`: each saved model, titled with its path.
+
+  Core events (`coreApi.events`) are not in core yet. They will be used, feature-tested, once they are.
 
 ### Install the helper (root, once per new helper version)
 
@@ -103,7 +107,14 @@ Moorhen's WebAssembly uses threads, so it needs `SharedArrayBuffer`, so its page
   - backups per user and project (2.5 MB chunked; list without data);
   - "no sudo rule" is reported plainly;
   - another user cannot use a viewer session.
-- **Not tested yet**: the real sudo rule and a second real account (needs the root install), a real mff-core, production's Apache, Safari.
+- **v0.1.5, with the helper installed on <server> (checksum matches) and real sudo**, two real accounts:
+  - the status works for both;
+  - each account's home root is its own;
+  - the kernel denies the second account on a 700 folder of the first and lets the owner in;
+  - it may read a world-readable file but cannot write in the other's folder;
+  - MTZ read identical; the save is owned by the user, 0644;
+  - project items: one session item after real work, one model item per save, none in a read-only project.
+- **Not tested yet**: a real mff-core, production's Apache, Safari, a browser walk of v0.1.4/0.1.5.
 
 ---
 

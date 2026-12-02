@@ -275,6 +275,8 @@ module.exports = function buildViewerRouter(api, { viewerBase, moduleVersion }) 
     if (!root || !name) return res.status(400).json({ error: 'invalid', message: 'Invalid file.' });
     const id = sessions.addFile(s, { root, rel, name });
     if (!id) return res.status(429).json({ error: 'too_many_files', message: 'Too many files in this Moorhen window.' });
+    const build = builds.get(s.channel);
+    projects.sessionUsed(api, s, build ? `${build.label} ${build.version}` : s.channel).catch(() => undefined);
     return res.json({ id, name });
   });
 
@@ -318,7 +320,9 @@ module.exports = function buildViewerRouter(api, { viewerBase, moduleVersion }) 
         filePath: saved.path,
         size: saved.size
       });
-      await projects.saveRecorded(api, req.user, { projectId: s.projectId, saveId, path: saved.path, size: saved.size });
+      const build = builds.get(s.channel);
+      await projects.sessionUsed(api, s, build ? `${build.label} ${build.version}` : s.channel);
+      await projects.modelSaved(api, s, { saveId, path: saved.path });
       res.json({ path: saved.path, rel: saved.rel, size: saved.size });
     } catch (err) {
       if (err && err.tooLarge) return res.status(413).json({ error: 'too_large', message: 'The model is larger than 200 MB.' });

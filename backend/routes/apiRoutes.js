@@ -117,7 +117,6 @@ module.exports = function buildApiRouter(api, { viewerBase }) {
       const origin = typeof req.headers.origin === 'string' && ORIGIN_RE.test(req.headers.origin) ? req.headers.origin : null;
       const helpUrl = origin && docsSnapshot() ? `${origin}${helpBase}/index.html` : null;
       const dbSessionId = await store.recordSession(api.pool, { userId: req.user.id, projectId, channel });
-      await projects.sessionOpened(api, req.user, { projectId, sessionId: dbSessionId, channel });
       const ticket = sessions.createTicket({
         userId: req.user.id, channel, projectId, dbSessionId, helpUrl, parentOrigin: origin
       });
