@@ -7,11 +7,14 @@
     "node": ">=20.0.0"
   },
   "scripts": {
-    "lint": "eslint backend frontend --ext .js"
+    "lint": "eslint backend frontend --ext .js",
+    "moorhen:check": "node scripts/moorhen-check.js"
   },
   "dependencies": {
     "express": "^5.1.0",
-    "mariadb": "^3.4.2"
+    "mariadb": "^3.4.2",
+    "moorhen": "1.1.6",
+    "moorhen-dev": "npm:moorhen@1.2.0-beta.0"
   },
   "devDependencies": {
     "react-scripts": "5.0.1",
@@ -27,8 +30,14 @@
     "react-router-dom": "^7.18.2"
   },
   "peerDependenciesMeta": {
-    "react": { "optional": true },
-    "react-dom": { "optional": true },
-    "react-router-dom": { "optional": true }
+    "react": {
+      "optional": true
+    },
+    "react-dom": {
+      "optional": true
+    },
+    "react-router-dom": {
+      "optional": true
+    }
   }
 }

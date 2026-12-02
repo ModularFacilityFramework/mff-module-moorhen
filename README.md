@@ -1,40 +1,120 @@
-# MFF-Module-template
+# MFF-Module-Moorhen (module `moorhen`)
 
-Reusable starting point for an [MFF-core](../mff-core) feature module (chemicals inventory, SLURM monitoring, imaging, booking systems, etc.). Clone or copy this repo per new module, then rename it — see `docs/MFF-Module-template_module-manifest.md`.
+Moorhen (https://moorhen.org), the Coot-based molecular graphics program for the web, inside MFF. Users open models, maps and MTZ files from the server **as their own Unix account**, and save models back to the server as new files.
 
-## Why this exists
+## What users get
 
-MFF-core's own architecture reserves `src/core/<moduleName>/` for modules, but gives no reusable starting point. This template provides one:
+- A **Moorhen** entry in the left menu, with three tabs:
+  - **Moorhen**: choose the build (Stable or Dev), optionally tick server files to open, then open Moorhen **in this page** or **in its own browser tab**.
+  - **Saved files**: every model the user saved from Moorhen.
+  - **Settings**: for the page `admin` only.
+- Inside Moorhen, a bar with:
+  - **Server files**: browse server folders and open models (`.pdb .ent .cif .mmcif`), maps (`.map .mrc .ccp4`, also `.gz`) and `.mtz` files.
+  - **Save to server**: write the current coordinates as mmCIF or PDB, as a **new file** in the folder open in "Server files". An existing file is never replaced.
+  - Moorhen's own menus. Files from the user's computer open there too and stay in the browser.
+- Choices on the MFF page are kept per user through core's page state: build, display, folder, selected files, sort. The last folder used inside Moorhen is kept in this module's database.
 
-- A documented, versioned contract (`coreApi`, see `docs/MFF-Core_module-core-api.md`) — the *only* way a module talks to core, so this repo never imports from an mff-core checkout.
-- Installing means `git clone`-ing this repo directly to `App_frontend/src/core/<id>/` inside a real mff-core checkout (see `docs/MFF-Core_module-database-provisioning.md`) — a real checkout, `git pull`ed in place to update, never a copy or symlink of one. That's mff-core's own decision (its Modules admin page, or a plain `git clone`), not something this repo needs any tooling for.
+## Which server folders a user can browse, and how permissions are checked
 
-## Quick start
+1. **Unix account link (Settings tab).** An administrator links each MFF user to a Unix account. The user cannot set it, because an MFF username proves nothing about a Unix account. Root and system accounts (uid < 1000) are refused. A user with no link browses no server folders.
+2. **Folders (confinement).** A user can browse only:
+   - the linked account's **home folder** (from the system's account database);
+   - the **extra folders** an administrator lists in Settings;
+   - the user's **MFF workspace**, if core has one.
 
-```bash
-nvm use
-npm install
-npm run lint
-```
+   Nothing outside these: no hidden (dot) names, no `.`/`..`, and no symbolic link leading out of the folder. Real paths are compared, and such links are not even listed.
+3. **Unix permissions.** Inside the home and listed folders, every listing, read and save is first checked for the linked account, as the kernel would. The check covers:
+   - its uid and all its groups;
+   - search (x) on every folder from `/` down;
+   - r to read, r+x to list, w+x on the folder to save;
+   - POSIX ACLs (read with `getfacl`): named users and groups, and the mask.
 
-There is no local dev harness and no `npm run dev`: to run and test the module, `git clone` it into a real mff-core checkout's `App_frontend/src/core/<id>/` (see `docs/MFF-Core_module-database-provisioning.md`).
+   It is checked again on every file read, so a permission change applies at once.
+4. **What actually reads and writes is the MFF backend's own account**, after the check. A user therefore never gets more than their Unix account would allow, nor more than the backend's account can reach. **Saved files belong to the backend's account** (mode 644), not to the user. Note: on <server>, home folders are `drwxr-xr-x`, so a Unix account may read other people's homes; but browsing is confined to the folders in point 2.
 
-## Structure
+## The two Moorhen builds (Stable and Dev)
 
-```
-module.manifest.json    # id, label, version, tablePrefix, mountPath - single source of truth
-backend/                 # this module's real Express router + own DB tables
-frontend/                 # this module's real React components
-docs/                       # symlink to mff-core's own docs/ (a shared space core and every
-                            # module link to) - this repo's own docs live there too, prefixed
-                            # MFF-Module-template_*.md: module-manifest.md, install.md,
-                            # dev-setup.md. coreApi/manifest-schema/UI-guide are core's own
-                            # MFF-Core_*.md files in that same shared folder, not duplicated here.
-```
+Both are installed from npm with this module and served by MFF itself. **Nothing is loaded from moorhen.org or a CDN at run time.**
 
-## Database and configuration
+| Build | npm | Version | Note |
+|---|---|---|---|
+| Stable | `moorhen` | 1.1.6 | The release moorhen.org serves (same wasm, byte for byte in size) |
+| Dev | `moorhen-dev` = `npm:moorhen@1.2.0-beta.0` | 1.2.0-beta.0 | Moorhen's newest pre-release on npm (25/11/2026) |
 
-A module has no `.env` of its own and never reads one. Core holds its settings and database credentials; the module gets them from `coreApi.getModuleConfig()` (`DB_HOST`, `DB_USER`, `DB_PASSWORD`, `DB_NAME`, prefix already stripped). `backend/index.js` builds the pool inside `register(coreApi)` with `createPool()` from `backend/config/database.js`. If a key is missing, one log line names it and database routes answer with that reason. A changed value needs a backend restart.
+- Exact versions and integrity hashes are in `package-lock.json`. Core's Install/Update runs `npm ci`, which fetches them into `node_modules` (about 105 MB + 119 MB).
+- moorhen.org/dev itself (built 30/11/2026) matches no published release, so it cannot be pinned reproducibly. The newest npm pre-release is the closest reproducible build.
+- `npm run moorhen:check` lists what npm offers against what is pinned.
+- To move a build:
+  1. `npm install moorhen@<version>` or `npm install moorhen-dev@npm:moorhen@<version>`;
+  2. commit `package.json` and `package-lock.json`;
+  3. Update the module in MFF.
+- Asset URLs carry the version, so browsers fetch the new files once and never mix versions.
+- Administrators set the default build on the Settings tab. Each user may pick the other build on the Moorhen tab.
+
+## Hosting: apps origin, headers, browsers
+
+Moorhen's WebAssembly uses threads, so it needs `SharedArrayBuffer`, so its page must be **cross-origin isolated**.
+
+- The viewer is served only on **core's apps origin** (`coreApi.appsOrigin`; manifest `identifiedRoutes` `/viewer`, `"origin": "apps"`), never on MFF's own address. If the apps origin is not set up, the Open button says so.
+- Every viewer response carries:
+  - `Cross-Origin-Opener-Policy: same-origin`;
+  - `Cross-Origin-Embedder-Policy: require-corp`;
+  - `Document-Isolation-Policy: isolate-and-require-corp`;
+  - `Cross-Origin-Resource-Policy: same-origin`.
+- The page's `Content-Security-Policy` allows scripts only from its own origin. `'unsafe-eval'` is needed because Moorhen's bundled gemmi builds functions with `new Function`. All files come from the same origin, so no CORS is needed. The web server in front must pass these headers through unchanged.
+- Sign-in on the apps origin:
+  1. The MFF page asks the backend for a one-use link (valid 60 s).
+  2. The link sets an HttpOnly, `SameSite=Strict` cookie for `/mff-api/moorhen/viewer` (8 h at most). It ends when the user's MFF sign-in ends, and a backend restart also ends it.
+  3. The cookie page moves on by itself to the viewer. It is not an HTTP redirect: Firefox labels a redirected frame load as cross-site.
+  4. Each opened viewer is bound to its user.
+- **Browsers, tested 02/12/2026 in headless browsers on <server>:**
+  - **Inside the MFF page** needs `Document-Isolation-Policy`, which today only Chromium-based browsers have (Google Chrome 158 tested: works; Edge should behave the same, not tested).
+  - **Firefox** (153 ESR tested) shows "This browser cannot run Moorhen inside an MFF page" with a link to its own tab, where it works fully.
+  - **Safari**: not tested; expected to behave like Firefox.
+  - Choosing "in its own browser tab" works in all of them.
+  - The Claude desktop app's built-in browser has no WebGL, so Moorhen (moorhen.org too) cannot draw there.
+- Moorhen's own backups (its "time capsule") are switched off: they would go to the browser's storage on the apps origin, shared by every MFF user of that browser. Users save models to the server instead.
+- Moorhen's scripting console is off (`allowScripting = false`).
+- Moorhen's own menus show some dates in Moorhen's own format: third-party UI, accepted.
+- Ligand restraints: the **CCP4 monomer library folder** is a setting on the Settings tab. The default is `CLIBD_MON` if the backend has it, otherwise `<ccp4-folder>/lib/data/monomers`. It is served read-only on the same origin.
+
+## Licences
+
+- Moorhen: BSD-3-Clause (https://github.com/moorhen-coot/Moorhen).
+- The WebAssembly inside it includes Coot, the CCP4 libraries, gemmi and others under their own licences. Their sources are linked from Moorhen's repository.
+- This module only installs and serves Moorhen's published npm packages unchanged.
+
+## Tests done (02/12/2026, before the first push)
+
+- **Stand-in core** written from `docs/MFF-Core_module-core-api.md`:
+  - MFF's port and the apps port;
+  - the flagged-path, cross-site, identify and page checks;
+  - bodies not parsed on the apps port;
+  - with this module's real backend, a throwaway MariaDB, and real <server> accounts and files.
+- **API**: 51 checks pass. They cover:
+  - roots per user, the `..`/hidden/symlink refusals;
+  - another account refused on a 700 folder;
+  - ACL grant and deny for named users;
+  - ticket use once, cookie flags, isolation headers;
+  - the real PDB streamed byte-identical;
+  - monomer files (`AUX.cif` → `AUX_AUX.cif`);
+  - save never overwrites;
+  - cross-site save refused;
+  - sign-out ends the viewer;
+  - root refused as a Unix account.
+
+  The two remaining "failures" were outdated expectations in the test itself.
+- **Headless Google Chrome 158 (software WebGL), both builds**:
+  - the MFF page opens Moorhen inside the page with Coot's `tutorial-modern.pdb` and `rnasa-1.8-all_refmac1.mtz` from <server>;
+  - the model, 2Fo-Fc and difference maps draw;
+  - the model saves back as a new mmCIF (1465 atoms) and reopens from the server;
+  - the own-tab mode is isolated.
+- **Headless Firefox 153 ESR**: the in-page message is shown, and the own tab loads the files.
+- **Not tested**: a real mff-core, production's Apache in front of the apps port, Safari, Edge, a real GPU, large cryo-EM maps.
+
+---
+
+# Module conventions (from the template)
 
 ## Page state persistence
 
@@ -71,10 +151,6 @@ From core v0.1.266, open MFF pages reload themselves after a core or module upda
 Core already waits for changes and blob downloads sent through its API client, and for 30 seconds after typing. The template needs no hold: it saves through `coreApi.api` and keeps its unsaved draft in `usePageState`.
 
 Older cores lack the helpers, so test first (`typeof coreApi.holdReload === 'function'`). `coreApi.useHoldReload(active, reason)` is the hook and `coreApi.holdReload(reason)` returns `release()`; `reason` is shown to the person. `coreApi.onBeforeReload(async () => {})` runs before a reload and returns `unsubscribe`. See "Automatic reload after an update" in `docs/MFF-Core_module-core-api.md`.
-
-## Renaming this into a real module
-
-See `docs/MFF-Module-template_module-manifest.md`.
 
 ## Installing into a real mff-core checkout
 

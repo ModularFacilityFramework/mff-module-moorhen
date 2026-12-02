@@ -1,9 +1,26 @@
 {
   "id": "moorhen",
   "label": "Moorhen",
-  "version": "0.1.2",
+  "version": "0.1.3",
   "tablePrefix": "moorhen_",
   "mountPath": "/moorhen",
   "backendEntry": "backend/index.js",
-  "frontendEntry": "frontend/index.js"
+  "frontendEntry": "frontend/index.js",
+  "identifiedRoutes": [
+    {
+      "path": "/viewer",
+      "origin": "apps"
+    }
+  ],
+  "pages": [
+    {
+      "key": "view",
+      "label": "Moorhen",
+      "openByDefault": true
+    },
+    {
+      "key": "admin",
+      "label": "Moorhen settings"
+    }
+  ]
 }

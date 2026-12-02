@@ -1,30 +1,51 @@
 -- This module's own tables. No migrations, ever - this file is the single
 -- source of truth for this module's schema, edited directly (same rule as
 -- mff-core's own App_backend/install/schema.sql). Every table MUST be
--- prefixed with module.manifest.json's tablePrefix ("moorhen_" -
--- rename both together if you rename the module).
+-- prefixed with module.manifest.json's tablePrefix ("moorhen_").
 --
 -- Imported by mff-core's own moduleDatabaseProvisioner.js, against this
 -- module's own dedicated database (mff_module_<id>) created for it at
--- Install/Update time - see docs/coreApi.md's database section.
+-- Install/Update time. No FK to setup_users(id): that table lives in core's
+-- own database, not this one.
 
-CREATE TABLE IF NOT EXISTS moorhen_things (
-  id BIGINT AUTO_INCREMENT PRIMARY KEY,
-  name VARCHAR(255) NOT NULL,
-  owner_id BIGINT NOT NULL,
-  created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-  KEY idx_owner_id (owner_id)
-  -- No FK to setup_users(id) here on purpose: this file is imported into this
-  -- module's own dedicated database (see above), which has no setup_users
-  -- table at all - that table lives in core's own database.
+-- Module settings set by administrators (Settings tab): default_channel
+-- ('stable' | 'dev'), extra_roots (JSON array of absolute folder paths).
+CREATE TABLE IF NOT EXISTS moorhen_settings (
+  setting_key VARCHAR(64) NOT NULL PRIMARY KEY,
+  setting_value TEXT NOT NULL,
+  updated_by BIGINT NULL,
+  updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
--- Backs PageAccessTab.js / pageAccessRoutes.js: which roles can see which of
--- this module's own tabs. A row's presence means that role has access to
--- that page_key - no row for a page means nobody but staff (who bypass this
--- check entirely via checkRole in pageAccessRoutes.js) can see it.
-CREATE TABLE IF NOT EXISTS moorhen_page_access (
-  page_key VARCHAR(100) NOT NULL,
-  role VARCHAR(50) NOT NULL,
-  PRIMARY KEY (page_key, role)
+-- Which Unix account an MFF user's server-file access is checked as. Set
+-- only by administrators, never by the user (an MFF username proves nothing
+-- about a Unix account).
+CREATE TABLE IF NOT EXISTS moorhen_unix_accounts (
+  user_id BIGINT NOT NULL PRIMARY KEY,
+  unix_name VARCHAR(32) NOT NULL,
+  linked_by BIGINT NULL,
+  linked_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+-- Every model saved from Moorhen to the server.
+CREATE TABLE IF NOT EXISTS moorhen_saves (
+  id BIGINT AUTO_INCREMENT PRIMARY KEY,
+  user_id BIGINT NOT NULL,
+  unix_name VARCHAR(32) NULL,
+  root_key VARCHAR(32) NOT NULL,
+  file_path VARCHAR(4096) NOT NULL,
+  size_bytes BIGINT NOT NULL,
+  channel VARCHAR(16) NOT NULL,
+  created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+  KEY idx_user (user_id, created_at)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+-- State of the viewer page (on the apps origin, so not core's page state):
+-- the last server folder opened, per user.
+CREATE TABLE IF NOT EXISTS moorhen_user_state (
+  user_id BIGINT NOT NULL,
+  state_key VARCHAR(64) NOT NULL,
+  state_value TEXT NOT NULL,
+  updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  PRIMARY KEY (user_id, state_key)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
