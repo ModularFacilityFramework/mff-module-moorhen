@@ -19,6 +19,20 @@ const sessionBase = `${cfg.base}/s/${cfg.sid}`;
 const ownTabUrl = window.location.href;
 const embedded = window.top !== window.self;
 
+// Core's colours (core v0.1.275), sent by the MFF page around this frame
+// (this page is isolated, so it cannot read them itself). Before that, and
+// in its own tab, viewer.css falls back to the browser's system colours.
+window.addEventListener('message', e => {
+  if (e.origin !== window.location.origin || e.source !== window.parent) return;
+  const d = e.data;
+  if (!d || d.type !== 'moorhen-theme' || typeof d.vars !== 'object') return;
+  const root = document.documentElement;
+  Object.entries(d.vars).forEach(([k, v]) => {
+    if (/^--[a-z-]{1,40}$/.test(k) && typeof v === 'string' && v.length < 120) root.style.setProperty(k, v);
+  });
+  root.style.colorScheme = d.mode === 'dark' ? 'dark' : 'light';
+});
+
 let instance = null;
 let browse = { root: null, path: '' };
 let toastTimer = null;

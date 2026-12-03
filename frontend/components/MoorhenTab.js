@@ -8,12 +8,59 @@
 // the frame tells this page, which then shows one line: a link to its own tab.
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import manifest from '../../module.manifest.json';
-import { errorStyle, errorText } from './styles';
+import { C, errorStyle, errorText, linkStyle } from './styles';
 
 const ID = manifest.id;
 export const BUILD_KEY = `${ID}.settings.build`;
 
+// Core's theme variables (core v0.1.275) the Moorhen page uses. The page is
+// isolated in its own document, so it gets their values by message.
+const THEME_VARS = ['--brand', '--on-chrome', '--danger', '--ink', '--ink-muted', '--surface', '--surface-alt', '--surface-hover', '--line'];
+
+function themeMessage() {
+  const cs = getComputedStyle(document.documentElement);
+  const vars = {};
+  THEME_VARS.forEach(v => {
+    const value = cs.getPropertyValue(v).trim();
+    if (value) vars[v] = value;
+  });
+  return { type: 'moorhen-theme', vars, mode: document.documentElement.getAttribute('data-theme') === 'dark' ? 'dark' : 'light' };
+}
+
 const PAGE_TIMEOUT_MS = 20000;
+const MIN_HEIGHT = 360;
+
+// The frame fills the window from where it starts down to the bottom, so it
+// fits whatever core shows above it (bars, or Focus mode with none). Measured
+// again on resize and whenever the page above it changes size.
+function useFillHeight() {
+  const ref = useRef(null);
+  const [height, setHeight] = useState(0);
+  useEffect(() => {
+    let frame = 0;
+    const measure = () => {
+      cancelAnimationFrame(frame);
+      frame = requestAnimationFrame(() => {
+        if (!ref.current) return;
+        const top = ref.current.getBoundingClientRect().top + window.scrollY;
+        setHeight(Math.max(MIN_HEIGHT, Math.floor(window.innerHeight - top)));
+      });
+    };
+    measure();
+    window.addEventListener('resize', measure);
+    const ro = typeof ResizeObserver === 'function' ? new ResizeObserver(measure) : null;
+    if (ro) ro.observe(document.body);
+    const mo = new MutationObserver(measure);
+    mo.observe(document.documentElement, { attributes: true, childList: true, subtree: true });
+    return () => {
+      cancelAnimationFrame(frame);
+      window.removeEventListener('resize', measure);
+      if (ro) ro.disconnect();
+      mo.disconnect();
+    };
+  }, []);
+  return [ref, height];
+}
 const START_TIMEOUT_MS = 180000;
 
 // One line under the project tabs while Moorhen starts: each step, or the
@@ -28,8 +75,10 @@ function MoorhenFrame({ coreApi, status, projectId }) {
   const [ready, setReady] = useState(false);
   const requested = useRef('');
   const heard = useRef(false);
+  const frameRef = useRef(null);
   const channel = build || status.defaultChannel;
   const origin = window.location.origin;
+  const [fillRef, fillHeight] = useFillHeight();
 
   useHoldReload(!!url && !ownTab, 'Moorhen is open: reloading would lose unsaved work in it.');
 
@@ -62,6 +111,19 @@ function MoorhenFrame({ coreApi, status, projectId }) {
     return () => { clearTimeout(t1); clearTimeout(t2); };
   }, [url, ready, origin]);
 
+  const sendTheme = useCallback(() => {
+    const win = frameRef.current && frameRef.current.contentWindow;
+    if (win) win.postMessage(themeMessage(), origin);
+  }, [origin]);
+
+  // Light/dark switched in core while Moorhen is open.
+  useEffect(() => {
+    if (!url) return undefined;
+    const mo = new MutationObserver(sendTheme);
+    mo.observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme', 'class', 'style'] });
+    return () => mo.disconnect();
+  }, [url, sendTheme]);
+
   const onMessage = useCallback(event => {
     if (event.origin !== origin) return;
     const d = event.data;
@@ -71,6 +133,7 @@ function MoorhenFrame({ coreApi, status, projectId }) {
       return;
     }
     if (d.type === 'moorhen-progress' && typeof d.text === 'string') {
+      if (!heard.current) sendTheme();
       heard.current = true;
       if (d.step === 'ready') {
         setReady(true);
@@ -79,7 +142,7 @@ function MoorhenFrame({ coreApi, status, projectId }) {
         setStep({ text: d.text.slice(0, 500), error: !!d.error });
       }
     }
-  }, [origin]);
+  }, [origin, sendTheme]);
   useEffect(() => {
     window.addEventListener('message', onMessage);
     return () => window.removeEventListener('message', onMessage);
@@ -87,28 +150,31 @@ function MoorhenFrame({ coreApi, status, projectId }) {
 
   if (ownTab) {
     return (
-      <div style={{ fontSize: '14px', padding: '8px 0' }}>
-        <a href={ownTab} target="_blank" rel="noopener noreferrer" style={{ color: '#007bff' }}>Open Moorhen in its own tab</a>
+      <div style={{ fontSize: '14px', padding: '8px' }}>
+        <a href={ownTab} target="_blank" rel="noopener noreferrer" style={linkStyle}>Open Moorhen in its own tab</a>
       </div>
     );
   }
   return (
     <div>
       {step.text && (
-        <div role="status" aria-live="polite" style={{ fontSize: '13px', margin: '0 0 6px', color: step.error ? '#dc3545' : '#666' }}>
+        <div role="status" aria-live="polite" style={{ fontSize: '13px', padding: '4px 8px', color: step.error ? C.danger : C.inkMuted }}>
           {step.text}
         </div>
       )}
-      {url && (
-        <iframe
-          key={url}
-          title="Moorhen"
-          src={url}
-          onLoad={() => setStep(prev => (heard.current || prev.error ? prev : { text: 'Moorhen page received, starting…', error: false }))}
-          allow="cross-origin-isolated; fullscreen; clipboard-read; clipboard-write"
-          style={{ display: 'block', width: '100%', height: 'calc(100vh - 200px)', minHeight: '520px', border: '1px solid #dee2e6', borderRadius: '4px' }}
-        />
-      )}
+      <div ref={fillRef} style={{ height: url ? `${fillHeight}px` : 0 }}>
+        {url && (
+          <iframe
+            key={url}
+            ref={frameRef}
+            title="Moorhen"
+            src={url}
+            onLoad={() => setStep(prev => (heard.current || prev.error ? prev : { text: 'Moorhen page received, starting…', error: false }))}
+            allow="cross-origin-isolated; fullscreen; clipboard-read; clipboard-write"
+            style={{ display: 'block', width: '100%', height: '100%', border: 'none' }}
+          />
+        )}
+      </div>
     </div>
   );
 }
@@ -123,14 +189,14 @@ function MoorhenTab({ coreApi }) {
     api.get(`/${ID}/status`).then(res => setStatus(res.data)).catch(err => setError(errorText(err)));
   }, [api]);
 
-  if (error) return <div style={errorStyle}>{error}</div>;
-  if (!status) return <div>Loading…</div>;
+  if (error) return <div style={{ ...errorStyle, padding: '8px' }}>{error}</div>;
+  if (!status) return <div style={{ padding: '8px' }}>Loading…</div>;
 
   return (
     <ProjectTabs rememberAs={`${ID}.viewer`} moduleId={ID}>
       {selection => {
         if (!selection.ready) return null;
-        if (!selection.projectId) return <div style={{ fontSize: '13px', color: '#666' }}>Choose a project above to open Moorhen in it.</div>;
+        if (!selection.projectId) return <div style={{ fontSize: '13px', color: C.inkMuted, padding: '8px' }}>Choose a project above to open Moorhen in it.</div>;
         return <MoorhenFrame coreApi={coreApi} status={status} projectId={selection.projectId} />;
       }}
     </ProjectTabs>
