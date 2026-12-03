@@ -141,6 +141,35 @@ module.exports = function buildApiRouter(api, { viewerBase }) {
     }
   });
 
+  // The user's own Moorhen work in projects they can no longer open (deleted,
+  // or no longer shared with them). Listed, never removed; files untouched.
+  router.get('/my/gone-projects', auth, view, async (req, res) => {
+    try {
+      const work = await store.myWorkByProject(api.pool, req.user.id);
+      const ids = new Set([...work.saves, ...work.sessions, ...work.backups].map(r => Number(r.project_id)).filter(n => n > 0));
+      const gone = new Set();
+      if (projects.available(api)) {
+        for (const id of ids) {
+          const a = await projects.access(api, req.user, id);
+          if (!a.canRead) gone.add(id);
+        }
+      }
+      const rows = [];
+      work.saves.filter(r => gone.has(Number(r.project_id))).forEach(r => rows.push({
+        key: `model-${r.id}`, projectId: Number(r.project_id), kind: 'saved model', detail: r.file_path, size: Number(r.size_bytes), date: r.created_at
+      }));
+      work.sessions.filter(r => gone.has(Number(r.project_id))).forEach(r => rows.push({
+        key: `sessions-${r.project_id}`, projectId: Number(r.project_id), kind: 'sessions', detail: `${Number(r.n)} Moorhen session(s)`, size: null, date: r.last
+      }));
+      work.backups.filter(r => gone.has(Number(r.project_id))).forEach(r => rows.push({
+        key: `backups-${r.project_id}`, projectId: Number(r.project_id), kind: 'Moorhen backups', detail: `${Number(r.n)} backup(s) kept on the server`, size: Number(r.bytes || 0), date: r.last
+      }));
+      res.json({ projectsAvailable: projects.available(api), rows });
+    } catch (err) {
+      sendError(res, err);
+    }
+  });
+
   // ---- administrators ----
 
   router.get('/admin/settings', auth, admin, async (req, res) => {

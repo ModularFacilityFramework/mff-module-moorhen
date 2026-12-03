@@ -142,7 +142,27 @@ async function removeBackup(pool, userId, projectId, serNo) {
   });
 }
 
+// The user's own Moorhen records, per project (for projects that are gone).
+async function myWorkByProject(pool, userId) {
+  return withConn(pool, async c => {
+    const saves = await c.query(
+      'SELECT id, project_id, file_path, size_bytes, created_at FROM moorhen_saved_models WHERE user_id = ? ORDER BY created_at DESC LIMIT 2000',
+      [userId]
+    );
+    const sessions = await c.query(
+      'SELECT project_id, COUNT(*) AS n, MAX(opened_at) AS last FROM moorhen_sessions WHERE user_id = ? GROUP BY project_id',
+      [userId]
+    );
+    const backups = await c.query(
+      'SELECT project_id, COUNT(*) AS n, SUM(size_bytes) AS bytes, MAX(updated_at) AS last FROM moorhen_backups WHERE user_id = ? GROUP BY project_id',
+      [userId]
+    );
+    return { saves, sessions, backups };
+  });
+}
+
 module.exports = {
+  myWorkByProject,
   getSettings, saveSettings, recordSession, recordSave, getState, setState,
   listBackups, loadBackup, saveBackup, removeBackup
 };

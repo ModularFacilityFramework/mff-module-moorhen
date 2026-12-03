@@ -21,6 +21,10 @@ Moorhen (https://moorhen.org), the Coot-based molecular graphics program for the
   - `model`: each saved model, titled with its path.
 
   Core events (`coreApi.events`) are not in core yet. They will be used, feature-tested, once they are.
+- **Deleted projects:** after a project is deleted (or no longer shared with the user), Moorhen fails nothing:
+  - a Moorhen window still open in it says so and starts nothing; saving there is refused with that reason;
+  - the user's own sessions, saved models and Moorhen backups from it are listed on their Settings tab, marked "project deleted". Their backups still load; files on the server are never touched.
+  - Core answers the same for "deleted" and "no longer shared", so the text covers both.
 
 ### Install the helper
 

@@ -69,6 +69,56 @@ function PersonalSettings({ coreApi, status, onSaved }) {
   );
 }
 
+// The user's own Moorhen work in projects they can no longer open: shown
+// as "project deleted" (or no longer shared), never removed; files untouched.
+function GoneProjects({ coreApi }) {
+  const { api, useSortedRows, dates } = coreApi;
+  const { SortHeader } = coreApi.ui;
+  const [data, setData] = useState(null);
+  const [error, setError] = useState('');
+  useEffect(() => {
+    api.get(`/${ID}/my/gone-projects`).then(res => setData(res.data)).catch(err => setError(errorText(err)));
+  }, [api]);
+  const rows = data ? data.rows : [];
+  const table = useSortedRows(rows, {
+    project: { value: r => r.projectId, type: 'number' },
+    kind: { value: r => r.kind, type: 'text' },
+    detail: { value: r => r.detail, type: 'text' },
+    date: { value: r => r.date, type: 'date' }
+  }, { rememberAs: `${ID}.settings.goneProjects`, defaultSort: { column: 'date', direction: 'desc' } });
+
+  if (error) return <div style={errorStyle}>{error}</div>;
+  if (!data || rows.length === 0) return null;
+  return (
+    <div style={{ marginBottom: '28px' }}>
+      <h4 style={{ marginTop: 0 }}>Your Moorhen work in projects that are gone</h4>
+      <p style={textStyle}>
+        These projects were deleted, or are no longer shared with you. Your files on the server are untouched; Moorhen keeps these records for you.
+      </p>
+      <table style={{ ...tableStyle, maxWidth: '980px' }}>
+        <thead>
+          <tr>
+            <SortHeader table={table} column="project" style={thStyle}>Project</SortHeader>
+            <SortHeader table={table} column="kind" style={thStyle}>What</SortHeader>
+            <SortHeader table={table} column="detail" style={thStyle}>Details</SortHeader>
+            <SortHeader table={table} column="date" style={thStyle}>Date</SortHeader>
+          </tr>
+        </thead>
+        <tbody>
+          {table.rows.map(r => (
+            <tr key={r.key}>
+              <td style={tdStyle}>#{r.projectId} <span style={{ color: '#dc3545' }}>(project deleted)</span></td>
+              <td style={tdStyle}>{r.kind}</td>
+              <td style={{ ...tdStyle, wordBreak: 'break-all' }}>{r.detail}</td>
+              <td style={tdStyle}>{dates ? dates.formatDateTime(r.date) : ''}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  );
+}
+
 function FacilitySettings({ coreApi }) {
   const { api, usePageState } = coreApi;
   const [settings, setSettings] = useState(null);
@@ -148,6 +198,7 @@ function SettingsTab({ coreApi }) {
   return (
     <div>
       <PersonalSettings coreApi={coreApi} status={status} onSaved={load} />
+      <GoneProjects coreApi={coreApi} />
       {isAdmin && <FacilitySettings coreApi={coreApi} />}
     </div>
   );

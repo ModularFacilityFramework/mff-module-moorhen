@@ -162,7 +162,6 @@ module.exports = function buildViewerRouter(api, { viewerBase, moduleVersion }) 
       if (!build) return res.status(503).send('This Moorhen build is not installed.');
       const ctx = await userContext(api, req.user);
       const access = await projects.access(api, req.user, s.projectId);
-      if (!access.canRead) return res.status(403).send('You can no longer open this project.');
       let roots = [];
       let filesProblem = ctx.account.ok ? null : ctx.account.reason;
       if (ctx.account.ok) {
@@ -184,6 +183,7 @@ module.exports = function buildViewerRouter(api, { viewerBase, moduleVersion }) 
         filesProblem,
         roots: rootsForClient(roots),
         lastFolder,
+        projectGone: !access.canRead,
         canSave: !req.user.viewAs && access.canWrite && !filesProblem,
         readOnlyReason: access.canWrite ? null : 'This project is read-only for you, so models cannot be saved from it.',
         helpUrl: s.helpUrl || null
@@ -312,6 +312,7 @@ module.exports = function buildViewerRouter(api, { viewerBase, moduleVersion }) 
     if (req.user.viewAs) return res.status(403).json({ error: 'view_as', message: 'Saving is off while viewing as someone else.' });
     try {
       const access = await projects.access(api, req.user, s.projectId);
+      if (!access.canRead) return res.status(403).json({ error: 'project_gone', message: 'This project is no longer available (deleted, or no longer shared with you), so nothing can be saved to it. Your files are untouched.' });
       if (!access.canWrite) return res.status(403).json({ error: 'read_only', message: 'This project is read-only for you, so models cannot be saved from it.' });
       const data = await readBody(req, MAX_SAVE_BYTES);
       if (data.length === 0) return res.status(400).json({ error: 'empty', message: 'Nothing to save.' });

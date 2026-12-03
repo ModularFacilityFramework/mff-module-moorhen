@@ -335,6 +335,15 @@ async function startMoorhen() {
 }
 
 fillRoots();
+if (cfg.projectGone) {
+  // Deleted, or no longer shared with this user: say so, start nothing.
+  const msg = 'This project is no longer available (deleted, or no longer shared with you). Your files on the server are untouched; your earlier Moorhen work is listed on the Settings tab.';
+  const el = $('blocked');
+  el.textContent = msg;
+  el.hidden = false;
+  report('error', msg, true);
+  throw new Error('project gone');
+}
 startMoorhen().catch(err => {
   toast(`Moorhen did not start: ${err.message || err}`, true);
   report('error', `Moorhen did not start: ${err.message || err}`, true);
