@@ -6,7 +6,7 @@
 import React, { useCallback, useEffect, useState } from 'react';
 import manifest from '../../module.manifest.json';
 import { BUILD_KEY } from './MoorhenTab';
-import { textStyle, buttonStyle, secondaryButtonStyle, errorStyle, labelStyle, tableStyle, thStyle, tdStyle, errorText } from './styles';
+import { C, textStyle, sectionTitleStyle, linkStyle, buttonStyle, secondaryButtonStyle, errorStyle, labelStyle, tableStyle, thStyle, tdStyle, errorText } from './styles';
 
 const ID = manifest.id;
 
@@ -61,7 +61,7 @@ function PersonalSettings({ coreApi, status, onSaved }) {
       </div>
       {status.help && (
         <p style={textStyle}>
-          <a href={status.help.path} target="_blank" rel="noopener noreferrer" style={{ color: '#007bff' }}>Moorhen documentation</a>
+          <a href={status.help.path} target="_blank" rel="noopener noreferrer" style={linkStyle}>Moorhen documentation</a>
           {' '}(copy of {status.help.source} taken {coreApi.dates ? coreApi.dates.formatDate(status.help.fetchedAt) : ''})
         </p>
       )}
@@ -91,7 +91,7 @@ function GoneProjects({ coreApi }) {
   if (!data || rows.length === 0) return null;
   return (
     <div style={{ marginBottom: '28px' }}>
-      <h4 style={{ marginTop: 0 }}>Your Moorhen work in projects that are gone</h4>
+      <div style={sectionTitleStyle}>Your Moorhen work in projects that are gone</div>
       <p style={textStyle}>
         These projects were deleted, or are no longer shared with you. Your files on the server are untouched; Moorhen keeps these records for you.
       </p>
@@ -107,7 +107,7 @@ function GoneProjects({ coreApi }) {
         <tbody>
           {table.rows.map(r => (
             <tr key={r.key}>
-              <td style={tdStyle}>#{r.projectId} <span style={{ color: '#dc3545' }}>(project deleted)</span></td>
+              <td style={tdStyle}>#{r.projectId} <span style={{ color: C.danger }}>(project deleted)</span></td>
               <td style={tdStyle}>{r.kind}</td>
               <td style={{ ...tdStyle, wordBreak: 'break-all' }}>{r.detail}</td>
               <td style={tdStyle}>{dates ? dates.formatDateTime(r.date) : ''}</td>
@@ -150,7 +150,7 @@ function FacilitySettings({ coreApi }) {
   const keys = Object.entries(settings.site);
   return (
     <div>
-      <h4 style={{ marginTop: 0 }}>Facility settings</h4>
+      <div style={sectionTitleStyle}>Facility settings</div>
       <div style={{ margin: '0 0 14px' }}>
         <label htmlFor="moorhen-default-channel" style={labelStyle}>Default build</label>
         <select id="moorhen-default-channel" value={value} onChange={e => setDraft(e.target.value)} style={{ fontSize: '13px' }}>
@@ -171,7 +171,7 @@ function FacilitySettings({ coreApi }) {
             <tr key={k}>
               <td style={tdStyle}><code>MODULE_MOORHEN_{k}</code></td>
               <td style={tdStyle}>{v.set ? 'yes' : 'no'}</td>
-              <td style={{ ...tdStyle, color: v.ok ? '#333' : '#dc3545' }}>{v.note}</td>
+              <td style={{ ...tdStyle, color: v.ok ? C.ink : C.danger }}>{v.note}</td>
             </tr>
           ))}
         </tbody>

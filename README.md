@@ -5,6 +5,7 @@ Moorhen (https://moorhen.org), the Coot-based molecular graphics program for the
 ## What users get
 
 - **Moorhen** on the MFF Dashboard (a tab) and in the left sidebar (its own page). Both entries are always registered; do not remove either without the user's OK.
+- Core's layout (core v0.1.275): both entries are registered as a viewer (`viewer: true`, `focus: true`, icon `Mh`), so the Moorhen tab has no padding, fills the window below core's bars and can go into Focus mode (F, Esc). Colours are core's theme variables only, so dark mode follows core; the Moorhen page gets them from the MFF page by message (it is isolated) and uses the browser's system colours in its own tab.
 - Two tabs:
   - **Moorhen**: core's project tabs, and under them the full Moorhen app (Moorhen's own web component, all its menus and tools) opened at once in the chosen project. No buttons.
   - **Settings**: each user's build (facility default, Stable or Dev) and own extra folders. For page `admin`: the default build, and the site configuration (read-only).
