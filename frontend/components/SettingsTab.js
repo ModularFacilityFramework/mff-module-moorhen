@@ -9,14 +9,26 @@ import { BUILD_KEY } from './MoorhenTab';
 import { C, textStyle, sectionTitleStyle, linkStyle, buttonStyle, secondaryButtonStyle, errorStyle, labelStyle, tableStyle, thStyle, tdStyle, errorText } from './styles';
 
 const ID = manifest.id;
+const READ_ONLY = 'Read-only while viewing as someone else.';
+
+// User help (core v0.1.303): "?" icons and field tips from docs/help/moorhen/.
+// On an older core they draw nothing and leave the text as it is.
+function helpParts(coreApi) {
+  const ui = coreApi.ui || {};
+  return {
+    HelpIcon: ui.HelpIcon || (() => null),
+    HelpTip: ui.HelpTip || (({ children }) => children || null)
+  };
+}
 
 function PersonalSettings({ coreApi, status, onSaved }) {
   const { api, usePageState } = coreApi;
+  const { HelpTip } = helpParts(coreApi);
   const [build, setBuild] = usePageState(BUILD_KEY, '', ['', 'stable', 'dev']);
   const [draft, setDraft, resetDraft] = usePageState(`${ID}.settings.myFolders`, null, v => v === null || typeof v === 'string');
   const [message, setMessage] = useState('');
   const def = status.channels.find(c => c.key === status.defaultChannel) || {};
-  const folders = draft !== null ? draft : status.myFolders.join('\n');
+  const folders = draft !== null && !status.readOnly ? draft : status.myFolders.join('\n');
 
   const save = async () => {
     setMessage('');
@@ -33,7 +45,9 @@ function PersonalSettings({ coreApi, status, onSaved }) {
   return (
     <div style={{ marginBottom: '28px' }}>
       <div style={{ marginBottom: '14px' }}>
-        <label htmlFor="moorhen-build" style={labelStyle}>Moorhen build you use</label>
+        <label htmlFor="moorhen-build" style={labelStyle}>
+          <HelpTip module={ID} tab={ID} tipKey="build" anchor="build">Moorhen build you use</HelpTip>
+        </label>
         <select id="moorhen-build" value={build} onChange={e => setBuild(e.target.value)} style={{ fontSize: '13px' }}>
           <option value="">Facility default ({def.label} {def.version})</option>
           {status.channels.filter(c => c.installed).map(c => <option key={c.key} value={c.key}>{c.label} ({c.version})</option>)}
@@ -45,20 +59,25 @@ function PersonalSettings({ coreApi, status, onSaved }) {
       </p>
       <p style={textStyle}>Folders for everyone: {status.siteFolders.length ? status.siteFolders.join(', ') : 'none configured'}.</p>
       <label htmlFor="moorhen-my-folders" style={{ ...labelStyle, display: 'block', marginBottom: '4px' }}>
-        Your own extra folders (one absolute path per line)
+        <HelpTip module={ID} tab={ID} tipKey="my-folders" anchor="my-folders">Your own extra folders</HelpTip> (one absolute path per line)
       </label>
       <textarea
         id="moorhen-my-folders"
         rows={3}
         value={folders}
         onChange={e => setDraft(e.target.value)}
+        readOnly={status.readOnly}
         style={{ width: '100%', maxWidth: '560px', fontFamily: 'monospace', fontSize: '13px' }}
       />
-      <div style={{ marginTop: '6px' }}>
-        <button type="button" style={buttonStyle} onClick={save}>Save my folders</button>
-        {draft !== null && <button type="button" style={{ ...secondaryButtonStyle, marginLeft: '6px' }} onClick={resetDraft}>Discard changes</button>}
-        {message && <span style={{ marginLeft: '10px', fontSize: '13px' }}>{message}</span>}
-      </div>
+      {status.readOnly ? (
+        <p style={textStyle}>{READ_ONLY}</p>
+      ) : (
+        <div style={{ marginTop: '6px' }}>
+          <button type="button" style={buttonStyle} onClick={save}>Save my folders</button>
+          {draft !== null && <button type="button" style={{ ...secondaryButtonStyle, marginLeft: '6px' }} onClick={resetDraft}>Discard changes</button>}
+          {message && <span style={{ marginLeft: '10px', fontSize: '13px' }}>{message}</span>}
+        </div>
+      )}
       {status.help && (
         <p style={textStyle}>
           <a href={status.help.path} target="_blank" rel="noopener noreferrer" style={linkStyle}>Moorhen documentation</a>
@@ -74,6 +93,7 @@ function PersonalSettings({ coreApi, status, onSaved }) {
 function GoneProjects({ coreApi }) {
   const { api, useSortedRows, dates } = coreApi;
   const { SortHeader } = coreApi.ui;
+  const { HelpIcon, HelpTip } = helpParts(coreApi);
   const [data, setData] = useState(null);
   const [error, setError] = useState('');
   useEffect(() => {
@@ -91,17 +111,19 @@ function GoneProjects({ coreApi }) {
   if (!data || rows.length === 0) return null;
   return (
     <div style={{ marginBottom: '28px' }}>
-      <div style={sectionTitleStyle}>Your Moorhen work in projects that are gone</div>
+      <div style={sectionTitleStyle}>
+        Your Moorhen work in projects that are gone <HelpIcon module={ID} page={ID} anchor="gone-projects" label="Projects that are gone" />
+      </div>
       <p style={textStyle}>
         These projects were deleted, or are no longer shared with you. Your files on the server are untouched; Moorhen keeps these records for you.
       </p>
       <table style={{ ...tableStyle, maxWidth: '980px' }}>
         <thead>
           <tr>
-            <SortHeader table={table} column="project" style={thStyle}>Project</SortHeader>
-            <SortHeader table={table} column="kind" style={thStyle}>What</SortHeader>
-            <SortHeader table={table} column="detail" style={thStyle}>Details</SortHeader>
-            <SortHeader table={table} column="date" style={thStyle}>Date</SortHeader>
+            <SortHeader table={table} column="project" label="Project" style={thStyle}><HelpTip module={ID} tab={ID} tipKey="gone.project" anchor="gone-projects">Project</HelpTip></SortHeader>
+            <SortHeader table={table} column="kind" label="What" style={thStyle}><HelpTip module={ID} tab={ID} tipKey="gone.what" anchor="gone-projects">What</HelpTip></SortHeader>
+            <SortHeader table={table} column="detail" label="Details" style={thStyle}><HelpTip module={ID} tab={ID} tipKey="gone.details" anchor="gone-projects">Details</HelpTip></SortHeader>
+            <SortHeader table={table} column="date" label="Date" style={thStyle}><HelpTip module={ID} tab={ID} tipKey="gone.date" anchor="gone-projects">Date</HelpTip></SortHeader>
           </tr>
         </thead>
         <tbody>
@@ -119,8 +141,10 @@ function GoneProjects({ coreApi }) {
   );
 }
 
-function FacilitySettings({ coreApi }) {
-  const { api, usePageState } = coreApi;
+function FacilitySettings({ coreApi, readOnly }) {
+  const { api, usePageState, useSortedRows } = coreApi;
+  const { SortHeader } = coreApi.ui;
+  const { HelpIcon, HelpTip } = helpParts(coreApi);
   const [settings, setSettings] = useState(null);
   const [error, setError] = useState('');
   const [message, setMessage] = useState('');
@@ -130,6 +154,13 @@ function FacilitySettings({ coreApi }) {
     api.get(`/${ID}/admin/settings`).then(res => setSettings(res.data)).catch(err => setError(errorText(err)));
   }, [api]);
   useEffect(load, [load]);
+
+  const keyRows = settings ? Object.entries(settings.site).map(([k, v]) => ({ key: k, name: `MODULE_MOORHEN_${k}`, ...v })) : [];
+  const keyTable = useSortedRows(keyRows, {
+    name: { value: r => r.name, type: 'text' },
+    set: { value: r => (r.set ? 'yes' : 'no'), type: 'text' },
+    note: { value: r => r.note, type: 'text' }
+  }, { rememberAs: `${ID}.settings.siteKeys` });
 
   if (error) return <div style={errorStyle}>{error}</div>;
   if (!settings) return <div>Loading...</div>;
@@ -147,31 +178,40 @@ function FacilitySettings({ coreApi }) {
     }
   };
 
-  const keys = Object.entries(settings.site);
   return (
     <div>
-      <div style={sectionTitleStyle}>Facility settings</div>
+      <div style={sectionTitleStyle}>
+        Facility settings <HelpIcon module={ID} page="admin" label="Facility settings" />
+      </div>
       <div style={{ margin: '0 0 14px' }}>
-        <label htmlFor="moorhen-default-channel" style={labelStyle}>Default build</label>
-        <select id="moorhen-default-channel" value={value} onChange={e => setDraft(e.target.value)} style={{ fontSize: '13px' }}>
+        <label htmlFor="moorhen-default-channel" style={labelStyle}>
+          <HelpTip module={ID} tab="admin" tipKey="default-build" anchor="default-build">Default build</HelpTip>
+        </label>
+        <select id="moorhen-default-channel" value={value} onChange={e => setDraft(e.target.value)} disabled={readOnly} style={{ fontSize: '13px' }}>
           {settings.channels.map(c => <option key={c.key} value={c.key}>{c.label}{c.version ? ` (${c.version})` : ' (not installed)'}</option>)}
         </select>
-        <button type="button" style={{ ...buttonStyle, marginLeft: '8px' }} onClick={save}>Save</button>
+        {readOnly
+          ? <span style={{ ...textStyle, marginLeft: '8px', fontSize: '13px' }}>{READ_ONLY}</span>
+          : <button type="button" style={{ ...buttonStyle, marginLeft: '8px' }} onClick={save}>Save</button>}
         {message && <span style={{ marginLeft: '10px', fontSize: '13px' }}>{message}</span>}
       </div>
       <p style={textStyle}>
-        Site configuration, set by the server administrator in core's .env (keys MODULE_MOORHEN_*), read-only here.
+        <HelpTip module={ID} tab="admin" tipKey="site-settings" anchor="site-settings">Site configuration</HelpTip>, set by the server administrator in core's .env (keys MODULE_MOORHEN_*), read-only here.
       </p>
       <table style={{ ...tableStyle, maxWidth: '760px' }}>
         <thead>
-          <tr><th style={thStyle}>Key</th><th style={thStyle}>Set</th><th style={thStyle}>State</th></tr>
+          <tr>
+            <SortHeader table={keyTable} column="name" style={thStyle}>Key</SortHeader>
+            <SortHeader table={keyTable} column="set" style={thStyle}>Set</SortHeader>
+            <SortHeader table={keyTable} column="note" style={thStyle}>State</SortHeader>
+          </tr>
         </thead>
         <tbody>
-          {keys.map(([k, v]) => (
-            <tr key={k}>
-              <td style={tdStyle}><code>MODULE_MOORHEN_{k}</code></td>
-              <td style={tdStyle}>{v.set ? 'yes' : 'no'}</td>
-              <td style={{ ...tdStyle, color: v.ok ? C.ink : C.danger }}>{v.note}</td>
+          {keyTable.rows.map(r => (
+            <tr key={r.key}>
+              <td style={tdStyle}><code>{r.name}</code></td>
+              <td style={tdStyle}>{r.set ? 'yes' : 'no'}</td>
+              <td style={{ ...tdStyle, color: r.ok ? C.ink : C.danger }}>{r.note}</td>
             </tr>
           ))}
         </tbody>
@@ -199,7 +239,7 @@ function SettingsTab({ coreApi }) {
     <div>
       <PersonalSettings coreApi={coreApi} status={status} onSaved={load} />
       <GoneProjects coreApi={coreApi} />
-      {isAdmin && <FacilitySettings coreApi={coreApi} />}
+      {isAdmin && <FacilitySettings coreApi={coreApi} readOnly={!!status.readOnly} />}
     </div>
   );
 }

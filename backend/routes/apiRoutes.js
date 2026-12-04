@@ -91,6 +91,8 @@ module.exports = function buildApiRouter(api, { viewerBase }) {
         serverFiles: serverFilesState,
         siteFolders: ctx.site.roots.map(r => (r === '~' ? 'your home' : r)),
         myFolders: ctx.extraRoots,
+        // "view as": the saves below refuse it, so the page shows read-only
+        readOnly: !!req.user.viewAs,
         projectsAvailable: projects.available(api),
         help: docsSnapshot() ? { path: `${helpBase}/index.html`, ...docsSnapshot() } : null
       });
@@ -192,6 +194,7 @@ module.exports = function buildApiRouter(api, { viewerBase }) {
   });
 
   router.put('/admin/settings', auth, admin, async (req, res) => {
+    if (req.user.viewAs) return res.status(403).json({ error: 'view_as', message: 'Read-only while viewing as someone else.' });
     try {
       const body = req.body || {};
       const defaultChannel = body.defaultChannel === 'dev' ? 'dev' : body.defaultChannel === 'stable' ? 'stable' : null;
