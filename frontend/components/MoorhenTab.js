@@ -30,9 +30,20 @@ function themeMessage() {
 const PAGE_TIMEOUT_MS = 20000;
 const MIN_HEIGHT = 360;
 
-// The frame fills the window from where it starts down to the bottom, so it
-// fits whatever core shows above it (bars, or Focus mode with none). Measured
-// again on resize and whenever the page above it changes size.
+// The frame fills the area it scrolls in (core's #root since core v0.1.321,
+// else the window) from where it starts down to the bottom, so it fits
+// whatever core shows above it (bars, or Focus mode with none) and beside it
+// (the docked help panel). Scrolling is taken out, so a scrolled page does not
+// change the size. Measured again on resize, on scroll (capture) and whenever
+// the page around it changes.
+function scrollArea(el) {
+  for (let p = el.parentElement; p && p !== document.body && p !== document.documentElement; p = p.parentElement) {
+    const oy = getComputedStyle(p).overflowY;
+    if (oy === 'auto' || oy === 'scroll') return p;
+  }
+  return null;
+}
+
 function useFillHeight() {
   const ref = useRef(null);
   const [height, setHeight] = useState(0);
@@ -41,13 +52,20 @@ function useFillHeight() {
     const measure = () => {
       cancelAnimationFrame(frame);
       frame = requestAnimationFrame(() => {
-        if (!ref.current) return;
-        const top = ref.current.getBoundingClientRect().top + window.scrollY;
-        setHeight(Math.max(MIN_HEIGHT, Math.floor(window.innerHeight - top)));
+        const el = ref.current;
+        if (!el) return;
+        const area = scrollArea(el);
+        // the area's visible box, and the frame's top inside its content
+        const areaTop = area ? area.getBoundingClientRect().top + area.clientTop : 0;
+        const areaHeight = area ? area.clientHeight : window.innerHeight;
+        const scrolled = area ? area.scrollTop : window.scrollY;
+        const top = el.getBoundingClientRect().top - areaTop + scrolled;
+        setHeight(Math.max(MIN_HEIGHT, Math.floor(areaHeight - top)));
       });
     };
     measure();
     window.addEventListener('resize', measure);
+    window.addEventListener('scroll', measure, true);
     const ro = typeof ResizeObserver === 'function' ? new ResizeObserver(measure) : null;
     if (ro) ro.observe(document.body);
     const mo = new MutationObserver(measure);
@@ -55,6 +73,7 @@ function useFillHeight() {
     return () => {
       cancelAnimationFrame(frame);
       window.removeEventListener('resize', measure);
+      window.removeEventListener('scroll', measure, true);
       if (ro) ro.disconnect();
       mo.disconnect();
     };
