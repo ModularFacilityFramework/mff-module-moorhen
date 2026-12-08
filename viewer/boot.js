@@ -162,6 +162,10 @@ async function loadFolder(root, p) {
   try {
     const data = await jsonFetch(`${sessionBase}/browse?root=${encodeURIComponent(root)}&path=${encodeURIComponent(p)}`);
     browse = { root: data.root, path: data.path };
+    // Remembered for the next window, only with write access (cfg.readOnly).
+    if (!cfg.readOnly) {
+      fetch(`${sessionBase}/last-folder?root=${encodeURIComponent(data.root)}&path=${encodeURIComponent(data.path)}`, { method: 'PUT', credentials: 'same-origin' }).catch(() => undefined);
+    }
     $('root-select').value = data.root;
     renderCrumbs();
     const sorted = data.entries.slice().sort((a, b) => {
@@ -212,6 +216,7 @@ async function loadFolder(root, p) {
 // Documented loading call: instance.files.loadFiles([{ url, filename }]).
 // Moorhen picks the reader by file name: models, maps, and MTZ files (read
 // into maps, with the usual FWT/PHWT and DELFWT/PHDELWT columns).
+let usedSent = false;
 async function openServerFile(root, p) {
   if (!instance) return;
   try {
@@ -219,6 +224,10 @@ async function openServerFile(root, p) {
     toast(`Opening ${f.name}…`);
     const url = `${sessionBase}/files/${encodeURIComponent(f.id)}/${encodeURIComponent(f.name)}`;
     const result = await instance.files.loadFiles([{ url, filename: f.name }], 'mff-server');
+    if (!cfg.readOnly && !usedSent) {
+      usedSent = true;
+      fetch(`${sessionBase}/used`, { method: 'POST', credentials: 'same-origin' }).catch(() => undefined);
+    }
     toast(Array.isArray(result) && result.length ? `Opened ${f.name}` : `Nothing could be read from ${f.name}`, !(Array.isArray(result) && result.length));
   } catch (err) {
     toast(err.message || String(err), true);
@@ -291,6 +300,8 @@ function backupStorage(mod) {
   const base = `${sessionBase}/backups`;
   return mod.createCallbackBackupStorage({
     save: async (backup) => {
+      // Read-only access: backups can be restored but not kept or removed.
+      if (cfg.readOnly) return String(backup.serNo);
       // octet-stream: core's JSON parser (1 MB limit) leaves it to the module
       await jsonFetch(base, { method: 'POST', headers: { 'Content-Type': 'application/octet-stream' }, body: JSON.stringify(backup) });
       return String(backup.serNo);
@@ -302,6 +313,7 @@ function backupStorage(mod) {
       return res.json();
     },
     remove: async (serNo) => {
+      if (cfg.readOnly) return;
       await jsonFetch(`${base}/${encodeURIComponent(serNo)}`, { method: 'DELETE' });
     },
     list: async () => jsonFetch(base)

@@ -1,7 +1,7 @@
 {
   "id": "moorhen",
   "label": "Moorhen",
-  "version": "0.1.16",
+  "version": "0.1.17",
   "tablePrefix": "moorhen_",
   "mountPath": "/moorhen",
   "backendEntry": "backend/index.js",
@@ -15,6 +15,7 @@
       "path": "/viewer"
     }
   ],
+  "accessLevels": true,
   "pages": [
     {
       "key": "view",
@@ -23,7 +24,18 @@
     },
     {
       "key": "admin",
-      "label": "Moorhen settings"
+      "label": "Moorhen settings",
+      "admin": true
+    }
+  ],
+  "readRoutes": [
+    {
+      "method": "POST",
+      "path": "/open"
+    },
+    {
+      "method": "POST",
+      "path": "/viewer/s/:sid/files"
     }
   ],
   "publicRoutes": [

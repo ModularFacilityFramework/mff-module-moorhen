@@ -6,6 +6,7 @@
 import React, { useCallback, useEffect, useState } from 'react';
 import manifest from '../../module.manifest.json';
 import { BUILD_KEY } from './MoorhenTab';
+import { canWrite, NO_WRITE } from './access';
 import { C, textStyle, sectionTitleStyle, linkStyle, buttonStyle, secondaryButtonStyle, errorStyle, labelStyle, tableStyle, thStyle, tdStyle, errorText } from './styles';
 
 const ID = manifest.id;
@@ -21,14 +22,14 @@ function helpParts(coreApi) {
   };
 }
 
-function PersonalSettings({ coreApi, status, onSaved }) {
+function PersonalSettings({ coreApi, status, onSaved, readOnlyNote }) {
   const { api, usePageState } = coreApi;
   const { HelpTip } = helpParts(coreApi);
   const [build, setBuild] = usePageState(BUILD_KEY, '', ['', 'stable', 'dev']);
   const [draft, setDraft, resetDraft] = usePageState(`${ID}.settings.myFolders`, null, v => v === null || typeof v === 'string');
   const [message, setMessage] = useState('');
   const def = status.channels.find(c => c.key === status.defaultChannel) || {};
-  const folders = draft !== null && !status.readOnly ? draft : status.myFolders.join('\n');
+  const folders = draft !== null && !readOnlyNote ? draft : status.myFolders.join('\n');
 
   const save = async () => {
     setMessage('');
@@ -66,11 +67,11 @@ function PersonalSettings({ coreApi, status, onSaved }) {
         rows={3}
         value={folders}
         onChange={e => setDraft(e.target.value)}
-        readOnly={status.readOnly}
+        readOnly={!!readOnlyNote}
         style={{ width: '100%', maxWidth: '560px', fontFamily: 'monospace', fontSize: '13px' }}
       />
-      {status.readOnly ? (
-        <p style={textStyle}>{READ_ONLY}</p>
+      {readOnlyNote ? (
+        <p style={textStyle}>{readOnlyNote}</p>
       ) : (
         <div style={{ marginTop: '6px' }}>
           <button type="button" style={buttonStyle} onClick={save}>Save my folders</button>
@@ -187,11 +188,11 @@ function FacilitySettings({ coreApi, readOnly }) {
         <label htmlFor="moorhen-default-channel" style={labelStyle}>
           <HelpTip module={ID} tab="admin" tipKey="default-build" anchor="default-build">Default build</HelpTip>
         </label>
-        <select id="moorhen-default-channel" value={value} onChange={e => setDraft(e.target.value)} disabled={readOnly} style={{ fontSize: '13px' }}>
+        <select id="moorhen-default-channel" value={value} onChange={e => setDraft(e.target.value)} disabled={!!readOnly} style={{ fontSize: '13px' }}>
           {settings.channels.map(c => <option key={c.key} value={c.key}>{c.label}{c.version ? ` (${c.version})` : ' (not installed)'}</option>)}
         </select>
         {readOnly
-          ? <span style={{ ...textStyle, marginLeft: '8px', fontSize: '13px' }}>{READ_ONLY}</span>
+          ? <span style={{ ...textStyle, marginLeft: '8px', fontSize: '13px' }}>{readOnly}</span>
           : <button type="button" style={{ ...buttonStyle, marginLeft: '8px' }} onClick={save}>Save</button>}
         {message && <span style={{ marginLeft: '10px', fontSize: '13px' }}>{message}</span>}
       </div>
@@ -234,12 +235,15 @@ function SettingsTab({ coreApi }) {
   if (error) return <div style={errorStyle}>{error}</div>;
   if (!status || access.loading) return <div>Loading...</div>;
   const isAdmin = access.pages === null || access.pages.includes('admin');
+  // Why the page cannot change anything ('' when it can): "view as", or
+  // read-only access to that page on core's Access page.
+  const noteFor = key => (status.readOnly ? READ_ONLY : canWrite(access, key) ? '' : NO_WRITE);
 
   return (
     <div>
-      <PersonalSettings coreApi={coreApi} status={status} onSaved={load} />
+      <PersonalSettings coreApi={coreApi} status={status} onSaved={load} readOnlyNote={noteFor('view')} />
       <GoneProjects coreApi={coreApi} />
-      {isAdmin && <FacilitySettings coreApi={coreApi} readOnly={!!status.readOnly} />}
+      {isAdmin && <FacilitySettings coreApi={coreApi} readOnly={noteFor('admin')} />}
     </div>
   );
 }

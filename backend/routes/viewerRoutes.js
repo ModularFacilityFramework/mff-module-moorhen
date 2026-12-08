@@ -105,6 +105,10 @@ function readBody(req, limit) {
 module.exports = function buildViewerRouter(api, { viewerBase, moduleVersion }) {
   const router = express.Router();
   router.use('/viewer', isolation);
+  // Core v0.1.329 levels: the identified route needs page `view`; every
+  // change below also needs write on it (POST .../files only looks and is a
+  // manifest readRoute). An older core ignores the option.
+  const viewWrite = api.requirePage('view', { level: 'write' });
 
   // ---- sign-in (called by core on every request under /viewer) ----
   if (typeof api.registerIdentifiedRoute === 'function') {
@@ -184,8 +188,10 @@ module.exports = function buildViewerRouter(api, { viewerBase, moduleVersion }) 
         roots: rootsForClient(roots),
         lastFolder,
         projectGone: !access.canRead,
-        canSave: !req.user.viewAs && access.canWrite && !filesProblem,
-        readOnlyReason: access.canWrite ? null : 'This project is read-only for you, so models cannot be saved from it.',
+        readOnly: !!(req.user.viewAs || s.readOnly),
+        canSave: !req.user.viewAs && !s.readOnly && access.canWrite && !filesProblem,
+        readOnlyReason: s.readOnly ? 'You have read-only access to Moorhen, so models cannot be saved to the server.'
+          : access.canWrite ? null : 'This project is read-only for you, so models cannot be saved from it.',
         helpUrl: s.helpUrl || null
       };
       const html = fs.readFileSync(path.join(VIEWER_DIR, 'index.html'), 'utf8')
@@ -261,13 +267,35 @@ module.exports = function buildViewerRouter(api, { viewerBase, moduleVersion }) 
       listing.entries.forEach(e => {
         e.modifiedText = api.dates ? api.dates.formatDateTime(e.modified) : '';
       });
-      if (!req.user.viewAs) {
-        await store.setState(api.pool, req.user.id, 'lastFolder', { root: listing.root, path: listing.path });
-      }
       res.json(listing);
     } catch (err) {
       sendError(res, err);
     }
+  });
+
+  // The folder last opened, remembered for the next window (needs write).
+  router.put('/viewer/s/:sid/last-folder', viewWrite, async (req, res) => {
+    const s = currentSession(req, res);
+    if (!s) return;
+    if (req.user.viewAs) return res.status(403).json({ error: 'view_as', message: 'Read-only while viewing as someone else.' });
+    try {
+      const root = String(req.query.root || '');
+      if (!root) return res.status(400).json({ error: 'invalid', message: 'Invalid folder.' });
+      await store.setState(api.pool, req.user.id, 'lastFolder', { root, path: String(req.query.path || '') });
+      return res.json({ ok: true });
+    } catch (err) {
+      return sendError(res, err);
+    }
+  });
+
+  // The first file opened makes the window a project item (needs write).
+  router.post('/viewer/s/:sid/used', viewWrite, async (req, res) => {
+    const s = currentSession(req, res);
+    if (!s) return;
+    if (req.user.viewAs) return res.status(403).json({ error: 'view_as', message: 'Read-only while viewing as someone else.' });
+    const build = builds.get(s.channel);
+    projects.sessionUsed(api, s, build ? `${build.label} ${build.version}` : s.channel).catch(() => undefined);
+    return res.json({ ok: true });
   });
 
   // Adds a server file to this viewer; the page then fetches it by id.
@@ -280,8 +308,6 @@ module.exports = function buildViewerRouter(api, { viewerBase, moduleVersion }) 
     if (!root || !name) return res.status(400).json({ error: 'invalid', message: 'Invalid file.' });
     const id = sessions.addFile(s, { root, rel, name });
     if (!id) return res.status(429).json({ error: 'too_many_files', message: 'Too many files in this Moorhen window.' });
-    const build = builds.get(s.channel);
-    projects.sessionUsed(api, s, build ? `${build.label} ${build.version}` : s.channel).catch(() => undefined);
     return res.json({ id, name });
   });
 
@@ -306,7 +332,7 @@ module.exports = function buildViewerRouter(api, { viewerBase, moduleVersion }) 
   });
 
   // Saves a model as a NEW file, written AS the user. Body: the file text.
-  router.post('/viewer/s/:sid/save', async (req, res) => {
+  router.post('/viewer/s/:sid/save', viewWrite, async (req, res) => {
     const s = currentSession(req, res);
     if (!s) return;
     if (req.user.viewAs) return res.status(403).json({ error: 'view_as', message: 'Saving is off while viewing as someone else.' });
@@ -358,7 +384,7 @@ module.exports = function buildViewerRouter(api, { viewerBase, moduleVersion }) 
       return sendError(res, err);
     }
   });
-  router.post('/viewer/s/:sid/backups', async (req, res) => {
+  router.post('/viewer/s/:sid/backups', viewWrite, async (req, res) => {
     const s = currentSession(req, res);
     if (!s) return;
     if (req.user.viewAs) return res.status(403).json({ error: 'view_as', message: 'Read-only while viewing as someone else.' });
@@ -377,7 +403,7 @@ module.exports = function buildViewerRouter(api, { viewerBase, moduleVersion }) 
       return sendError(res, err);
     }
   });
-  router.delete('/viewer/s/:sid/backups/:serNo', async (req, res) => {
+  router.delete('/viewer/s/:sid/backups/:serNo', viewWrite, async (req, res) => {
     const s = currentSession(req, res);
     if (!s) return;
     if (req.user.viewAs) return res.status(403).json({ error: 'view_as', message: 'Read-only while viewing as someone else.' });

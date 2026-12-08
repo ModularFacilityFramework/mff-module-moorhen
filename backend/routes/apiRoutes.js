@@ -1,6 +1,9 @@
 // Routes on MFF's own address, signed in with core's access token.
 // Pages (module.manifest.json): `view` = the Moorhen tab and the personal
-// part of Settings; `admin` = the facility settings.
+// part of Settings; `admin` = the facility settings. Who has which page, and
+// read or write, is set on core's Access page only (core v0.1.329 levels):
+// changes use requirePage(key, { level: 'write' }); POST /open only looks, so
+// it is a manifest readRoute.
 const express = require('express');
 const path = require('path');
 const fs = require('fs');
@@ -48,12 +51,22 @@ function docsSnapshot() {
   }
 }
 
+// Core v0.1.329: hasPage(user, key, { level: 'write' }). An older core has
+// no levels (the option is ignored), so having the page means write.
+async function canWrite(api, user, pageKey) {
+  if (typeof api.hasPage !== 'function') return true;
+  return !!(await api.hasPage(user, pageKey, { level: 'write' }));
+}
+
 module.exports = function buildApiRouter(api, { viewerBase }) {
   const router = express.Router();
   const helpBase = viewerBase.replace(/\/viewer$/, '/help');
   const auth = api.authenticateToken;
   const view = api.requirePage('view');
   const admin = api.requirePage('admin');
+  // Explicit write level on every change (an older core ignores the option).
+  const viewWrite = api.requirePage('view', { level: 'write' });
+  const adminWrite = api.requirePage('admin', { level: 'write' });
 
   router.use('/help', express.static(path.join(DOCS_DIR, 'site'), {
     dotfiles: 'deny',
@@ -114,8 +127,11 @@ module.exports = function buildApiRouter(api, { viewerBase }) {
       if (!access.canRead) return res.status(403).json({ error: 'no_project', message: 'You cannot open this project.' });
       const helpUrl = docsSnapshot() ? `${helpBase}/index.html` : null;
       const dbSessionId = await store.recordSession(api.pool, { userId: req.user.id, projectId, channel });
+      // Look-only users (core's Access page) get a window that saves nothing;
+      // the write routes are guarded by requirePage as well.
+      const readOnly = !(await canWrite(api, req.user, 'view'));
       const ticket = sessions.createTicket({
-        userId: req.user.id, channel, projectId, dbSessionId, helpUrl
+        userId: req.user.id, channel, projectId, dbSessionId, helpUrl, readOnly
       });
       res.json({ url: `${viewerBase}/open?ticket=${encodeURIComponent(ticket)}` });
     } catch (err) {
@@ -124,7 +140,7 @@ module.exports = function buildApiRouter(api, { viewerBase }) {
   });
 
   // The user's own extra folders (on top of the site's), opened as the user.
-  router.put('/my/folders', auth, view, async (req, res) => {
+  router.put('/my/folders', auth, viewWrite, async (req, res) => {
     try {
       if (req.user.viewAs) return res.status(403).json({ error: 'view_as', message: 'Read-only while viewing as someone else.' });
       const raw = Array.isArray((req.body || {}).folders) ? req.body.folders : [];
@@ -193,7 +209,7 @@ module.exports = function buildApiRouter(api, { viewerBase }) {
     }
   });
 
-  router.put('/admin/settings', auth, admin, async (req, res) => {
+  router.put('/admin/settings', auth, adminWrite, async (req, res) => {
     if (req.user.viewAs) return res.status(403).json({ error: 'view_as', message: 'Read-only while viewing as someone else.' });
     try {
       const body = req.body || {};
