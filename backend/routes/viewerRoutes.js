@@ -33,6 +33,7 @@ const projects = require('../lib/projects');
 const { userContext, monomerLibrary, rootsForClient } = require('../lib/context');
 const { siteConfig } = require('../lib/siteConfig');
 const { sendError } = require('./apiRoutes');
+const { readBody } = require('../lib/readBody');
 
 const COOKIE = 'moorhen_viewer';
 const MAX_SAVE_BYTES = 200 * 1024 * 1024;
@@ -80,28 +81,6 @@ function escapeJsonForHtml(obj) {
   return JSON.stringify(obj).replace(/</g, '\\u003c').replace(/>/g, '\\u003e').replace(/&/g, '\\u0026');
 }
 
-function readBody(req, limit) {
-  return new Promise((resolve, reject) => {
-    // The viewer sends application/octet-stream, which core's JSON parser
-    // (1 MB limit on MFF's address) leaves alone; cover the other cases too.
-    if (Buffer.isBuffer(req.body)) return resolve(req.body);
-    if (typeof req.body === 'string') return resolve(Buffer.from(req.body));
-    if (req.body && typeof req.body === 'object' && req.readableEnded) return resolve(Buffer.from(JSON.stringify(req.body)));
-    const chunks = [];
-    let size = 0;
-    req.on('data', c => {
-      size += c.length;
-      if (size > limit) {
-        reject(Object.assign(new Error('too_large'), { tooLarge: true }));
-        req.destroy();
-        return;
-      }
-      chunks.push(c);
-    });
-    req.on('end', () => resolve(Buffer.concat(chunks)));
-    req.on('error', reject);
-  });
-}
 
 module.exports = function buildViewerRouter(api, { viewerBase, moduleVersion }) {
   const router = express.Router();

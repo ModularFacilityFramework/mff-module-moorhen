@@ -15,6 +15,35 @@ const ID = manifest.id;
 export const BUILD_KEY = `${ID}.settings.build`;
 const UNSUPPORTED = 'This browser cannot run Moorhen inside MFF. Use Chrome, Edge or another Chromium-based browser.';
 
+// The Moorhen session kept in the project (see viewer/boot.js): the frame
+// sends it here when Moorhen loses focus, and this page stores it. It works
+// after this tab is left too: switching MFF tabs removes the frame at once,
+// but this page and its requests stay. One upload at a time, the newest
+// waiting; nothing is sent twice.
+function sessionKeeper(api) {
+  let pending = null;
+  let lastSent = '';
+  let sending = false;
+  let onError = () => undefined;
+  const send = () => {
+    if (sending || !pending) return;
+    const p = pending;
+    pending = null;
+    const sig = `${p.projectId}:${p.data}`;
+    if (sig === lastSent) return;
+    sending = true;
+    api.put(`/${ID}/session?projectId=${encodeURIComponent(p.projectId)}`, JSON.stringify(p), { headers: { 'Content-Type': 'application/octet-stream' } })
+      .then(() => { lastSent = sig; })
+      .catch(err => onError(`Your Moorhen session could not be kept in the project: ${errorText(err)}`))
+      .finally(() => { sending = false; send(); });
+  };
+  return {
+    hold: (projectId, s) => { pending = { projectId, data: s.data, molNames: s.molNames, mapNames: s.mapNames, mtzNames: s.mtzNames }; },
+    store: send,
+    setOnError: fn => { onError = fn; }
+  };
+}
+
 // Core's theme variables (core v0.1.275) the Moorhen page uses. The page is
 // isolated in its own document, so it gets their values by message.
 const THEME_VARS = ['--brand', '--on-chrome', '--danger', '--ink', '--ink-muted', '--surface', '--surface-alt', '--surface-hover', '--line'];
@@ -100,6 +129,9 @@ function MoorhenFrame({ coreApi, status, projectId }) {
   const channel = build || status.defaultChannel;
   const origin = window.location.origin;
   const [fillRef, fillHeight] = useFillHeight();
+  const keeper = useRef(null);
+  if (!keeper.current) keeper.current = sessionKeeper(api);
+  const openedIn = useRef(projectId);
 
   useHoldReload(!!url && !unsupported, 'Moorhen is open: reloading would lose unsaved work in it.');
 
@@ -107,6 +139,8 @@ function MoorhenFrame({ coreApi, status, projectId }) {
     const key = `${projectId}:${channel}`;
     if (requested.current === key) return;
     requested.current = key;
+    keeper.current.store();
+    openedIn.current = projectId;
     setUrl('');
     setUnsupported(false);
     setReady(false);
@@ -149,6 +183,17 @@ function MoorhenFrame({ coreApi, status, projectId }) {
     if (event.origin !== origin) return;
     const d = event.data;
     if (!d || typeof d !== 'object') return;
+    if (frameRef.current && event.source === frameRef.current.contentWindow) {
+      if (d.type === 'moorhen-session' && typeof d.data === 'string') {
+        keeper.current.hold(openedIn.current, d);
+        if (d.leaving) keeper.current.store();
+        return;
+      }
+      if (d.type === 'moorhen-leaving') {
+        keeper.current.store();
+        return;
+      }
+    }
     if (d.type === 'moorhen-unsupported') {
       setUnsupported(true);
       return;
@@ -168,6 +213,23 @@ function MoorhenFrame({ coreApi, status, projectId }) {
     window.addEventListener('message', onMessage);
     return () => window.removeEventListener('message', onMessage);
   }, [onMessage]);
+
+  // Leaving: this tab closes (another MFF tab or module), or the browser tab
+  // is hidden. Store what the frame last sent.
+  useEffect(() => {
+    const k = keeper.current;
+    let mounted = true;
+    k.setOnError(text => { if (mounted) setStep({ text, error: true }); });
+    const onHide = () => { if (document.visibilityState === 'hidden') k.store(); };
+    document.addEventListener('visibilitychange', onHide);
+    window.addEventListener('pagehide', k.store);
+    return () => {
+      mounted = false;
+      document.removeEventListener('visibilitychange', onHide);
+      window.removeEventListener('pagehide', k.store);
+      k.store();
+    };
+  }, []);
 
   if (unsupported) {
     return <div role="alert" style={{ fontSize: '14px', padding: '8px', color: C.danger }}>{UNSUPPORTED}</div>;

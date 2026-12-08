@@ -353,6 +353,119 @@ async function startMoorhen() {
       ], 'help', true);
     }
   }
+
+  // ---------- 4. the session kept in the project ----------
+  await restoreSession();
+  if (!cfg.readOnly) keepSession();
+}
+
+// The session is a Moorhen backup with a fixed serial number, one per user and
+// project, replaced each time: Moorhen's own format (time capsule fetchSession;
+// maps and MTZ data are stored once as its data files), so its backup menu
+// lists it too. When Moorhen loses focus (blur, hidden page, another MFF tab or
+// module) the session goes to the MFF page, which stores it: switching inside
+// MFF removes this frame at once, the MFF page stays. A fresh copy is also made
+// a few seconds after each change, so the MFF page always has a recent
+// one even if this frame is removed before it can make a new one.
+const SESSION_SERNO = 'mff-session';
+const CHANGE_DELAY_MS = 2000;
+
+function toParent(msg) {
+  if (!embedded) return;
+  try {
+    window.parent.postMessage(msg, window.location.origin);
+  } catch (_) {
+    // parent gone
+  }
+}
+
+async function restoreSession() {
+  const tc = instance.getTimeCapsule();
+  if (!tc || !instance.session) return;
+  let raw = null;
+  try {
+    raw = await tc.retrieveBackup(JSON.stringify({ type: 'manual', serNo: SESSION_SERNO }));
+  } catch (_) {
+    raw = null;
+  }
+  if (typeof raw !== 'string' || !raw) return;
+  toast('Restoring your last Moorhen session in this project…');
+  try {
+    const n = await instance.session.loadSessionData(JSON.parse(raw));
+    if (n === -1) toast('Your last session in this project was saved by another Moorhen version and could not be restored.', true);
+    else toast('Your last Moorhen session in this project is back.');
+  } catch (err) {
+    toast(`Your last session in this project could not be restored: ${err.message || err}`, true);
+  }
+}
+
+// Moorhen's current session, or null when nothing is loaded.
+async function snapshot() {
+  const tc = instance.getTimeCapsule();
+  const molecules = instance.getMoleculeList();
+  const maps = instance.getMapList();
+  if (!tc || (molecules.length === 0 && maps.length === 0)) return null;
+  await tc.updateDataFiles();
+  const session = await tc.fetchSession(false);
+  tc.setBusy(false);
+  return {
+    data: JSON.stringify(session),
+    molNames: molecules.map(m => m.name),
+    mapNames: maps.map(m => m.uniqueId),
+    mtzNames: maps.filter(m => m.hasReflectionData).map(m => m.associatedReflectionFileName)
+  };
+}
+
+function keepSession() {
+  let running = null;
+  let again = false;
+  let lastSent = '';
+  let changeTimer = null;
+  // One snapshot at a time; a request while one runs makes one more after it.
+  const take = (leaving) => {
+    if (running) {
+      again = leaving ? true : (again || 'change');
+      return running;
+    }
+    running = snapshot()
+      .then(s => {
+        if (s && s.data !== lastSent) {
+          lastSent = s.data;
+          toParent({ type: 'moorhen-session', leaving: !!leaving, ...s });
+        } else if (leaving) {
+          toParent({ type: 'moorhen-leaving' });
+        }
+      })
+      .catch(err => console.warn('[moorhen] session not taken', err))
+      .finally(() => {
+        running = null;
+        if (again) {
+          const l = again === true;
+          again = false;
+          take(l);
+        }
+      });
+    return running;
+  };
+  const leave = () => {
+    // The MFF page stores what it already has at once, then the fresh copy.
+    toParent({ type: 'moorhen-leaving' });
+    take(true);
+  };
+  window.addEventListener('blur', leave);
+  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') leave(); });
+  window.addEventListener('pagehide', leave);
+  // Edits (newMoleculeChangedCallback), and molecules or maps opened, closed
+  // or shown differently (the store's molecules and maps).
+  const changed = () => {
+    clearTimeout(changeTimer);
+    changeTimer = setTimeout(() => take(false), CHANGE_DELAY_MS);
+  };
+  instance.newMoleculeChangedCallback(changed);
+  if (typeof instance.subscribeToStore === 'function') {
+    instance.subscribeToStore(state => state.molecules, changed);
+    instance.subscribeToStore(state => state.maps, changed);
+  }
 }
 
 fillRoots();

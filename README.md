@@ -13,6 +13,11 @@ Moorhen (https://moorhen.org), the Coot-based molecular graphics program for the
 - **Look-only users** (read, no write): they open Moorhen and read server files as themselves (`POST /open` and `POST /viewer/s/:sid/files` only look, so they are `readRoutes`). Nothing is changed for them: no saving to the server, no project items, no remembered folder, Moorhen's backups can be restored but not kept, and Settings shows why instead of Save. `/open` asks `coreApi.hasPage(user, 'view', { level: 'write' })` and tells the viewer window.
 - In Moorhen's own **File** menu: **Open from server…** and **Save to server…**. In its **Help** menu: the documentation copy on this server.
 - Moorhen's own backups (its "time capsule") are kept on the server, per user and per project. They are not kept in the browser.
+- **Session kept in the project** (user's request, 08/12/2026): when Moorhen loses focus (window blur, hidden page, another MFF tab or module), its session is stored for that user and project, with no popup or button, and the next Moorhen window in that project restores it. How:
+  - It is a Moorhen backup in Moorhen's own format (time capsule `fetchSession(false)`, as its automatic backups), serial number `mff-session`, type `manual` (never pruned by Moorhen), replaced each time; maps and MTZ data are stored once as Moorhen's data files. Moorhen's backup menu lists it as "Kept by MFF when you left Moorhen".
+  - Switching inside MFF removes the frame at once, so the frame sends the session to the MFF page (`postMessage`), which stores it (`PUT /session?projectId=`, octet-stream, write level) and outlives the frame. The frame also sends a fresh copy 2 s after each change (edits, molecules or maps opened or closed), so the MFF page always has a recent one.
+  - Cheap: one snapshot at a time, nothing sent when unchanged, one upload at a time with only the newest waiting.
+  - Read-only users: restored, never stored.
 
 ## Identity, folders, permissions
 

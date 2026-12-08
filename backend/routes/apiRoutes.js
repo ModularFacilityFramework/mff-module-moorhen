@@ -12,6 +12,7 @@ const helper = require('../lib/helper');
 const builds = require('../lib/moorhenBuilds');
 const sessions = require('../lib/viewerSessions');
 const projects = require('../lib/projects');
+const { readBody } = require('../lib/readBody');
 const { userContext, monomerLibrary } = require('../lib/context');
 const { siteConfig, cleanPath } = require('../lib/siteConfig');
 
@@ -50,6 +51,10 @@ function docsSnapshot() {
     return null;
   }
 }
+
+const SESSION_SERNO = 'mff-session';
+const MAX_SESSION_BYTES = 300 * 1024 * 1024;
+
 
 // Core v0.1.329: hasPage(user, key, { level: 'write' }). An older core has
 // no levels (the option is ignored), so having the page means write.
@@ -136,6 +141,40 @@ module.exports = function buildApiRouter(api, { viewerBase }) {
       res.json({ url: `${viewerBase}/open?ticket=${encodeURIComponent(ticket)}` });
     } catch (err) {
       sendError(res, err);
+    }
+  });
+
+  // The Moorhen session kept in the project (viewer/boot.js): sent by the MFF
+  // page when Moorhen loses focus, as an octet-stream JSON body (core's 1 MB
+  // JSON parser leaves it alone). Stored as the user's Moorhen backup with a
+  // fixed serial number for that project, replacing the previous one; the
+  // next Moorhen window in that project restores it.
+  router.put('/session', auth, viewWrite, async (req, res) => {
+    if (req.user.viewAs) return res.status(403).json({ error: 'view_as', message: 'Read-only while viewing as someone else.' });
+    try {
+      const projectId = Number(req.query.projectId);
+      if (!Number.isInteger(projectId) || projectId <= 0) return res.status(400).json({ error: 'invalid', message: 'Missing project.' });
+      const access = await projects.access(api, req.user, projectId);
+      if (!access.canRead) return res.status(403).json({ error: 'no_project', message: 'You cannot open this project.' });
+      const body = JSON.parse((await readBody(req, MAX_SESSION_BYTES)).toString('utf8'));
+      const names = v => (Array.isArray(v) ? v.filter(x => typeof x === 'string').map(x => x.slice(0, 512)).slice(0, 1000) : []);
+      if (!body || typeof body.data !== 'string' || !body.data) return res.status(400).json({ error: 'invalid', message: 'Invalid session.' });
+      const meta = {
+        type: 'manual',
+        serNo: SESSION_SERNO,
+        label: 'Kept by MFF when you left Moorhen',
+        dateTime: String(Date.now()),
+        molNames: names(body.molNames),
+        mapNames: names(body.mapNames),
+        mtzNames: names(body.mtzNames)
+      };
+      await store.saveBackup(api.pool, req.user.id, projectId, SESSION_SERNO, meta, body.data);
+      return res.json({ ok: true });
+    } catch (err) {
+      if (err && err.tooLarge) return res.status(413).json({ error: 'too_large', message: 'The Moorhen session is larger than 300 MB.' });
+      if (err && err.quota) return res.status(413).json({ error: 'quota', message: err.message });
+      if (err instanceof SyntaxError) return res.status(400).json({ error: 'invalid', message: 'Invalid session.' });
+      return sendError(res, err);
     }
   });
 
