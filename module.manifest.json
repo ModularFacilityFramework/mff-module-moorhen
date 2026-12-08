@@ -1,7 +1,7 @@
 {
   "id": "moorhen",
   "label": "Moorhen",
-  "version": "0.1.22",
+  "version": "0.1.23",
   "tablePrefix": "moorhen_",
   "mountPath": "/moorhen",
   "backendEntry": "backend/index.js",

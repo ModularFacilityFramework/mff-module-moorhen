@@ -134,7 +134,13 @@ function MoorhenFrame({ coreApi, status, projectId }) {
   if (!keeper.current) keeper.current = sessionKeeper(api);
   const openedIn = useRef(projectId);
 
-  useHoldReload(!!url && !unsupported, 'Moorhen is open: reloading would lose unsaved work in it.');
+  // Core reloads the page after an update (core v0.1.342: silently, once no
+  // hold is left). Moorhen's session is saved after every change and comes
+  // back on the next open, so the reload is held only while a change is not
+  // yet on its way to the server; the upload itself goes through core's API
+  // client, which core already waits for.
+  const [unsaved, setUnsaved] = useState(false);
+  useHoldReload(!!url && unsaved, 'Moorhen has a change not yet kept in the project.');
 
   useEffect(() => {
     const key = `${projectId}:${channel}`;
@@ -144,6 +150,7 @@ function MoorhenFrame({ coreApi, status, projectId }) {
     openedIn.current = projectId;
     setUrl('');
     setUnsupported(false);
+    setUnsaved(false);
     setReady(false);
     heard.current = false;
     setStep({ text: `Asking the server to open Moorhen (${channel}) in this project…`, error: false });
@@ -188,6 +195,10 @@ function MoorhenFrame({ coreApi, status, projectId }) {
       if (d.type === 'moorhen-session' && typeof d.data === 'string') {
         keeper.current.hold(openedIn.current, d);
         keeper.current.store();
+        return;
+      }
+      if (d.type === 'moorhen-unsaved') {
+        setUnsaved(!!d.unsaved);
         return;
       }
       if (d.type === 'moorhen-leaving') {

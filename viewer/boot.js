@@ -419,6 +419,14 @@ function keepSession() {
   let again = false;
   let lastSent = '';
   let changeTimer = null;
+  let unsaved = false;
+  // Tells the MFF page whether a change is not yet on its way to the server:
+  // only then would a reload lose work, so only then it holds core's reload.
+  const setUnsaved = v => {
+    if (v === unsaved) return;
+    unsaved = v;
+    toParent({ type: 'moorhen-unsaved', unsaved: v });
+  };
   // One snapshot at a time; a request while one runs makes one more after it.
   const take = (leaving) => {
     if (running) {
@@ -441,6 +449,8 @@ function keepSession() {
           const l = again === true;
           again = false;
           take(l);
+        } else if (!changeTimer) {
+          setUnsaved(false);
         }
       });
     return running;
@@ -456,8 +466,9 @@ function keepSession() {
   // Edits (newMoleculeChangedCallback), and molecules or maps opened, closed
   // or shown differently (the store's molecules and maps).
   const changed = () => {
+    setUnsaved(true);
     clearTimeout(changeTimer);
-    changeTimer = setTimeout(() => take(false), CHANGE_DELAY_MS);
+    changeTimer = setTimeout(() => { changeTimer = null; take(false); }, CHANGE_DELAY_MS);
   };
   instance.newMoleculeChangedCallback(changed);
   if (typeof instance.subscribeToStore === 'function') {
