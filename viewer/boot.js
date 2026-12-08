@@ -3,8 +3,9 @@
 // (https://moorhen.org/docs/guides/developer/: webcomponent-setup,
 // webcomponent-instance-api, webcomponent-menu, webcomponent-events).
 // Plain browser JavaScript, no build step.
-//   1. Not cross-origin isolated (no SharedArrayBuffer): one line with a link
-//      to its own tab, and the MFF page is told so it shows only that line.
+//   1. Runs only inside the MFF page. Opened on its own, or in a browser that
+//      cannot isolate it there (no SharedArrayBuffer), it says so in one line
+//      and stops; the MFF page is told and shows that line instead.
 //   2. registerMoorhenWebComponent(); <moorhen-web-component> with url-prefix,
 //      monomer-library, allowScripting false and backupStorage (this module's
 //      server, per user and project), no width/height: it fills the page.
@@ -16,12 +17,11 @@
 const cfg = JSON.parse(document.getElementById('moorhen-config').textContent);
 const $ = (id) => document.getElementById(id);
 const sessionBase = `${cfg.base}/s/${cfg.sid}`;
-const ownTabUrl = window.location.href;
 const embedded = window.top !== window.self;
 
 // Core's colours (core v0.1.275), sent by the MFF page around this frame
-// (this page is isolated, so it cannot read them itself). Before that, and
-// in its own tab, viewer.css falls back to the browser's system colours.
+// (this page is isolated, so it cannot read them itself). Before that,
+// viewer.css falls back to the browser's system colours.
 window.addEventListener('message', e => {
   if (e.origin !== window.location.origin || e.source !== window.parent) return;
   const d = e.data;
@@ -89,19 +89,14 @@ async function jsonFetch(url, opts) {
 
 // ---------- 1. isolation ----------
 report('isolated', `Cross-origin isolated: ${window.crossOriginIsolated ? 'yes' : 'no'}`, !window.crossOriginIsolated);
-if (!window.crossOriginIsolated || typeof SharedArrayBuffer === 'undefined') {
+if (!embedded || !window.crossOriginIsolated || typeof SharedArrayBuffer === 'undefined') {
   const el = $('blocked');
-  const a = document.createElement('a');
-  a.href = ownTabUrl;
-  a.target = '_blank';
-  a.rel = 'noopener';
-  a.textContent = embedded ? 'This browser runs Moorhen only in its own tab: open Moorhen' : 'Moorhen cannot start here (the page is not cross-origin isolated).';
-  el.appendChild(a);
+  el.textContent = embedded
+    ? 'This browser cannot run Moorhen inside MFF. Use Chrome, Edge or another Chromium-based browser.'
+    : 'Moorhen opens only inside MFF. Open the Moorhen tab in MFF.';
   el.hidden = false;
-  if (embedded) {
-    window.parent.postMessage({ type: 'moorhen-needs-own-tab', url: ownTabUrl }, window.location.origin);
-  }
-  throw new Error('not cross-origin isolated');
+  if (embedded) window.parent.postMessage({ type: 'moorhen-unsupported' }, window.location.origin);
+  throw new Error(embedded ? 'not cross-origin isolated' : 'not inside MFF');
 }
 
 // ---------- server folders (as the user) ----------

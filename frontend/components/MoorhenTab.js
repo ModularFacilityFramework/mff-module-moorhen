@@ -5,13 +5,15 @@
 // Moorhen runs on MFF's own address (the module's /viewer route), signed in
 // with a one-use link this page asks the backend for. Inside this page it
 // needs a browser with Document-Isolation-Policy (Chromium-based); elsewhere
-// the frame tells this page, which then shows one line: a link to its own tab.
+// the frame tells this page, which then says so in one line. Moorhen opens
+// only inside this page, never in a tab of its own.
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import manifest from '../../module.manifest.json';
-import { C, errorStyle, errorText, linkStyle } from './styles';
+import { C, errorStyle, errorText } from './styles';
 
 const ID = manifest.id;
 export const BUILD_KEY = `${ID}.settings.build`;
+const UNSUPPORTED = 'This browser cannot run Moorhen inside MFF. Use Chrome, Edge or another Chromium-based browser.';
 
 // Core's theme variables (core v0.1.275) the Moorhen page uses. The page is
 // isolated in its own document, so it gets their values by message.
@@ -89,7 +91,7 @@ function MoorhenFrame({ coreApi, status, projectId }) {
   const useHoldReload = typeof coreApi.useHoldReload === 'function' ? coreApi.useHoldReload : () => undefined;
   const [build] = usePageState(BUILD_KEY, '', ['', 'stable', 'dev']);
   const [url, setUrl] = useState('');
-  const [ownTab, setOwnTab] = useState('');
+  const [unsupported, setUnsupported] = useState(false);
   const [step, setStep] = useState({ text: '', error: false });
   const [ready, setReady] = useState(false);
   const requested = useRef('');
@@ -99,14 +101,14 @@ function MoorhenFrame({ coreApi, status, projectId }) {
   const origin = window.location.origin;
   const [fillRef, fillHeight] = useFillHeight();
 
-  useHoldReload(!!url && !ownTab, 'Moorhen is open: reloading would lose unsaved work in it.');
+  useHoldReload(!!url && !unsupported, 'Moorhen is open: reloading would lose unsaved work in it.');
 
   useEffect(() => {
     const key = `${projectId}:${channel}`;
     if (requested.current === key) return;
     requested.current = key;
     setUrl('');
-    setOwnTab('');
+    setUnsupported(false);
     setReady(false);
     heard.current = false;
     setStep({ text: `Asking the server to open Moorhen (${channel}) in this project…`, error: false });
@@ -147,8 +149,8 @@ function MoorhenFrame({ coreApi, status, projectId }) {
     if (event.origin !== origin) return;
     const d = event.data;
     if (!d || typeof d !== 'object') return;
-    if (d.type === 'moorhen-needs-own-tab' && typeof d.url === 'string' && d.url.startsWith(`${origin}/`)) {
-      setOwnTab(d.url);
+    if (d.type === 'moorhen-unsupported') {
+      setUnsupported(true);
       return;
     }
     if (d.type === 'moorhen-progress' && typeof d.text === 'string') {
@@ -167,12 +169,8 @@ function MoorhenFrame({ coreApi, status, projectId }) {
     return () => window.removeEventListener('message', onMessage);
   }, [onMessage]);
 
-  if (ownTab) {
-    return (
-      <div style={{ fontSize: '14px', padding: '8px' }}>
-        <a href={ownTab} target="_blank" rel="noopener noreferrer" style={linkStyle}>Open Moorhen in its own tab</a>
-      </div>
-    );
+  if (unsupported) {
+    return <div role="alert" style={{ fontSize: '14px', padding: '8px', color: C.danger }}>{UNSUPPORTED}</div>;
   }
   return (
     <div>

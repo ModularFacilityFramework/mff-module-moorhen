@@ -1,5 +1,5 @@
 /* Colours: core's theme variables (core v0.1.275), sent by the MFF page
-   (boot.js); the browser's system colours until then and in its own tab. */
+   (boot.js); the browser's system colours until then. */
 :root { color-scheme: light dark; }
 html, body { margin: 0; height: 100%; overflow: hidden; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif; font-size: 13px; background: var(--surface, Canvas); color: var(--ink, CanvasText); }
 #stage { position: fixed; inset: 0; }
@@ -30,4 +30,3 @@ html, body { margin: 0; height: 100%; overflow: hidden; font-family: -apple-syst
 .toast[hidden] { display: none; }
 .blocked { position: fixed; inset: 0; background: var(--surface, Canvas); color: var(--ink, CanvasText); padding: 12px 16px; font-size: 14px; }
 .blocked[hidden] { display: none; }
-.blocked a { color: var(--brand, LinkText); }

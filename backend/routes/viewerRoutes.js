@@ -9,10 +9,12 @@
 // Every /viewer response (and only those; MFF's own pages are untouched)
 // carries the cross-origin isolation headers Moorhen needs for
 // SharedArrayBuffer (its WebAssembly uses threads):
-//   Cross-Origin-Opener-Policy: same-origin      (own tab)
-//   Cross-Origin-Embedder-Policy: require-corp   (own tab)
 //   Document-Isolation-Policy: isolate-and-require-corp (inside the MFF page,
 //     browsers that support it, i.e. Chromium-based ones)
+//   Cross-Origin-Embedder-Policy: require-corp (Moorhen's workers and wasm)
+// Moorhen runs only inside the MFF page: the module sends no
+// Cross-Origin-Opener-Policy of its own, and the page opened on its own says
+// so and stops (viewer/boot.js), whatever headers core adds.
 //   Cross-Origin-Resource-Policy: same-origin
 //   and the page's Content-Security-Policy, which also applies to Moorhen's
 //   workers (they take it from their own response).
@@ -66,7 +68,6 @@ const PAGE_CSP = [
 ].join('; ');
 
 function isolation(req, res, next) {
-  res.setHeader('Cross-Origin-Opener-Policy', 'same-origin');
   res.setHeader('Cross-Origin-Embedder-Policy', 'require-corp');
   res.setHeader('Document-Isolation-Policy', 'isolate-and-require-corp');
   res.setHeader('Cross-Origin-Resource-Policy', 'same-origin');

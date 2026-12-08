@@ -5,7 +5,7 @@ Moorhen (https://moorhen.org), the Coot-based molecular graphics program for the
 ## What users get
 
 - **Moorhen** on the MFF Dashboard (a tab) and in the left sidebar (its own page). Both entries are always registered; do not remove either without the user's OK.
-- Core's layout (core v0.1.275): both entries are registered as a viewer (`viewer: true`, `focus: true`, icon `Mh`), so the Moorhen tab has no padding, fills the window below core's bars and can go into Focus mode (F, Esc). Colours are core's theme variables only, so dark mode follows core; the Moorhen page gets them from the MFF page by message (it is isolated) and uses the browser's system colours in its own tab.
+- Core's layout (core v0.1.275): both entries are registered as a viewer (`viewer: true`, `focus: true`, icon `Mh`), so the Moorhen tab has no padding, fills the window below core's bars and can go into Focus mode (F, Esc). Colours are core's theme variables only, so dark mode follows core; the Moorhen page gets them from the MFF page by message (it is isolated).
 - Two tabs:
   - **Moorhen**: core's project tabs, and under them the full Moorhen app (Moorhen's own web component, all its menus and tools) opened at once in the chosen project. No buttons.
   - **Settings**: each user's build (facility default, Stable or Dev) and own extra folders. For page `admin`: the default build, and the site configuration (read-only).
@@ -86,7 +86,7 @@ Moorhen's WebAssembly uses threads, so it needs `SharedArrayBuffer`, so its page
 - Moorhen's code now runs on MFF's own origin, by the user's choice (02/12/2026). It is the npm package pinned with integrity hashes. Its scripting console is off. User files are read by its WebAssembly, never shown as HTML.
 - **Browsers:**
   - **Inside the MFF page** needs `Document-Isolation-Policy`, which today only Chromium-based browsers have. Tested in Google Chrome 158: the frame is isolated, and MFF's page is not.
-  - **Firefox / Safari** get one line on the Moorhen tab, "Open Moorhen in its own tab". That tab is the same viewer route, opened at top level with COOP/COEP.
+  - **Moorhen opens only inside the MFF page** (user's order, 08/12/2026: no tab of its own). Firefox and Safari get one line on the Moorhen tab, "This browser cannot run Moorhen inside MFF. Use Chrome, Edge or another Chromium-based browser." The viewer sends no Cross-Origin-Opener-Policy of its own; opened on its own, it says so and stops.
   - The Claude desktop app's built-in browser has no WebGL, so Moorhen (moorhen.org too) cannot draw there.
 - While Moorhen starts, the Moorhen tab shows one status line with each step, or the error in plain words. The line disappears when Moorhen is ready.
 - Moorhen's scripting console is off (`allowScripting = false`).
@@ -102,7 +102,7 @@ Moorhen's WebAssembly uses threads, so it needs `SharedArrayBuffer`, so its page
 
 ## Tests done
 
-- **v0.1.3 (02/12/2026)**: headless Chrome 158, both builds. Moorhen ran inside the page with Coot's tutorial PDB and MTZ from the server; the maps drew; a save came back as a 1465-atom mmCIF. In Firefox 153 ESR, the frame offered its own tab, and that worked.
+- **v0.1.3 (02/12/2026)**: headless Chrome 158, both builds. Moorhen ran inside the page with Coot's tutorial PDB and MTZ from the server; the maps drew; a save came back as a 1465-atom mmCIF. (Firefox then got a link to a tab of its own; removed in v0.1.18.)
 - **v0.1.10 (one origin, as in production)**: headless Chrome 158 against a stand-in core on ONE origin, with core-like default headers and the 1 MB JSON parser in front:
   - the Moorhen frame is on MFF's address and cross-origin isolated; MFF's page is not;
   - Moorhen's own File menu → "Open from server…" opened Coot's tutorial PDB and MTZ (maps drawn);
