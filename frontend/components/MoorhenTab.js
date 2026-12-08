@@ -16,7 +16,8 @@ export const BUILD_KEY = `${ID}.settings.build`;
 const UNSUPPORTED = 'This browser cannot run Moorhen inside MFF. Use Chrome, Edge or another Chromium-based browser.';
 
 // The Moorhen session kept in the project (see viewer/boot.js): the frame
-// sends it here when Moorhen loses focus, and this page stores it. It works
+// sends it here when it starts, after each change and when Moorhen loses
+// focus, and this page stores it. It works
 // after this tab is left too: switching MFF tabs removes the frame at once,
 // but this page and its requests stay. One upload at a time, the newest
 // waiting; nothing is sent twice.
@@ -186,7 +187,7 @@ function MoorhenFrame({ coreApi, status, projectId }) {
     if (frameRef.current && event.source === frameRef.current.contentWindow) {
       if (d.type === 'moorhen-session' && typeof d.data === 'string') {
         keeper.current.hold(openedIn.current, d);
-        if (d.leaving) keeper.current.store();
+        keeper.current.store();
         return;
       }
       if (d.type === 'moorhen-leaving') {

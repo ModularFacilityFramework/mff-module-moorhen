@@ -357,13 +357,16 @@ async function startMoorhen() {
 // The session is a Moorhen backup with a fixed serial number, one per user and
 // project, replaced each time: Moorhen's own format (time capsule fetchSession;
 // maps and MTZ data are stored once as its data files), so its backup menu
-// lists it too. When Moorhen loses focus (blur, hidden page, another MFF tab or
-// module) the session goes to the MFF page, which stores it: switching inside
-// MFF removes this frame at once, the MFF page stays. A fresh copy is also made
-// a few seconds after each change, so the MFF page always has a recent
-// one even if this frame is removed before it can make a new one.
+// lists it too. It is saved (user's request, 08/12/2026; no timer, no popup):
+//   - once when the session starts (after a kept session is restored);
+//   - after every action that changes it (edits, refinement, molecules or maps
+//     opened, closed or shown differently), 1 s after the last one, so a
+//     burst of actions makes one save;
+//   - when Moorhen loses focus (blur, hidden page, another MFF tab or module).
+// The session goes to the MFF page, which stores it: switching inside MFF
+// removes this frame at once, the MFF page stays.
 const SESSION_SERNO = 'mff-session';
-const CHANGE_DELAY_MS = 2000;
+const CHANGE_DELAY_MS = 1000;
 
 function toParent(msg) {
   if (!embedded) return;
@@ -461,6 +464,7 @@ function keepSession() {
     instance.subscribeToStore(state => state.molecules, changed);
     instance.subscribeToStore(state => state.maps, changed);
   }
+  take(false); // the session as it starts
 }
 
 fillRoots();
