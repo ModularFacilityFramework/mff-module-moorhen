@@ -30,7 +30,7 @@ function sendError(res, err) {
 // an opaque origin and cannot reach anything MFF keeps in the browser.
 const DOCS_DIR = path.join(__dirname, '..', '..', 'moorhen-docs');
 const HELP_CSP = [
-  'sandbox allow-scripts',
+  'sandbox allow-scripts allow-popups allow-popups-to-escape-sandbox',
   "default-src 'self'",
   "script-src 'self' 'unsafe-inline'",
   "style-src 'self' 'unsafe-inline'",
