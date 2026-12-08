@@ -10,8 +10,8 @@
 //      monomer-library, allowScripting false and backupStorage (this module's
 //      server, per user and project), no width/height: it fills the page.
 //   3. Moorhen's own File menu gets "Open from server…" and "Save to
-//      server…" (menuSystem.addToExistingSubmenu), its Help menu a local copy
-//      of the docs. Files are read and written AS the signed-in user.
+//      server…" (menuSystem.addToExistingSubmenu). Files are read and written
+//      AS the signed-in user. Nothing opens a new tab or window.
 // Dates shown here come already formatted (day month year) from the server.
 
 const cfg = JSON.parse(document.getElementById('moorhen-config').textContent);
@@ -347,11 +347,6 @@ async function startMoorhen() {
       { id: 'mff-save-server', type: 'item', label: 'Save to server…', description: 'Save a model as a new file on the server', keywords: ['server', 'save', 'mff'], onClick: () => showDialog('dlg-save') },
       { type: 'separator' }
     ], 'file', true);
-    if (cfg.helpUrl) {
-      menu.addToExistingSubmenu([
-        { id: 'mff-help-local', type: 'item', label: 'Moorhen documentation (copy on this server)', onClick: () => window.open(cfg.helpUrl, '_blank', 'noopener') }
-      ], 'help', true);
-    }
   }
 
   // ---------- 4. the session kept in the project ----------

@@ -114,6 +114,10 @@ function linksIn(text, base, isCss) {
           failed.push(`${src} (not copied)`);
         }
       }
+      // Nothing opens a new tab or window (user's rule, 08/12/2026): links
+      // open in the same tab.
+      const noTargets = html.replace(/\s+target\s*=\s*"_(blank|new)"/gi, '');
+      if (noTargets !== html) { html = noTargets; changed = true; }
       if (changed) fs.writeFileSync(dest, html);
     }
     if (isHtml || isCss) {

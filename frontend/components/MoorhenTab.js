@@ -250,6 +250,9 @@ function MoorhenFrame({ coreApi, status, projectId }) {
             src={url}
             onLoad={() => setStep(prev => (heard.current || prev.error ? prev : { text: 'Moorhen page received, starting…', error: false }))}
             allow="cross-origin-isolated; fullscreen; clipboard-read; clipboard-write"
+            // No allow-popups: nothing in Moorhen opens a new tab or window
+            // (user's rule, 08/12/2026), Moorhen's own links included.
+            sandbox="allow-scripts allow-same-origin allow-downloads allow-forms allow-modals allow-pointer-lock"
             style={{ display: 'block', width: '100%', height: '100%', border: 'none' }}
           />
         )}

@@ -171,8 +171,7 @@ module.exports = function buildViewerRouter(api, { viewerBase, moduleVersion }) 
         readOnly: !!(req.user.viewAs || s.readOnly),
         canSave: !req.user.viewAs && !s.readOnly && access.canWrite && !filesProblem,
         readOnlyReason: s.readOnly ? 'You have read-only access to Moorhen, so models cannot be saved to the server.'
-          : access.canWrite ? null : 'This project is read-only for you, so models cannot be saved from it.',
-        helpUrl: s.helpUrl || null
+          : access.canWrite ? null : 'This project is read-only for you, so models cannot be saved from it.'
       };
       const html = fs.readFileSync(path.join(VIEWER_DIR, 'index.html'), 'utf8')
         .replace('__CONFIG__', escapeJsonForHtml(cfg))

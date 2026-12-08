@@ -30,7 +30,7 @@ function sendError(res, err) {
 // an opaque origin and cannot reach anything MFF keeps in the browser.
 const DOCS_DIR = path.join(__dirname, '..', '..', 'moorhen-docs');
 const HELP_CSP = [
-  'sandbox allow-scripts allow-popups allow-popups-to-escape-sandbox',
+  'sandbox allow-scripts',
   "default-src 'self'",
   "script-src 'self' 'unsafe-inline'",
   "style-src 'self' 'unsafe-inline'",
@@ -130,13 +130,12 @@ module.exports = function buildApiRouter(api, { viewerBase }) {
       const projectId = Number(body.projectId);
       const access = await projects.access(api, req.user, projectId);
       if (!access.canRead) return res.status(403).json({ error: 'no_project', message: 'You cannot open this project.' });
-      const helpUrl = docsSnapshot() ? `${helpBase}/index.html` : null;
       const dbSessionId = await store.recordSession(api.pool, { userId: req.user.id, projectId, channel });
       // Look-only users (core's Access page) get a window that saves nothing;
       // the write routes are guarded by requirePage as well.
       const readOnly = !(await canWrite(api, req.user, 'view'));
       const ticket = sessions.createTicket({
-        userId: req.user.id, channel, projectId, dbSessionId, helpUrl, readOnly
+        userId: req.user.id, channel, projectId, dbSessionId, readOnly
       });
       res.json({ url: `${viewerBase}/open?ticket=${encodeURIComponent(ticket)}` });
     } catch (err) {

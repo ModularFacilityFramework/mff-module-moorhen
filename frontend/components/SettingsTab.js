@@ -81,7 +81,7 @@ function PersonalSettings({ coreApi, status, onSaved, readOnlyNote }) {
       )}
       {status.help && (
         <p style={textStyle}>
-          <a href={status.help.path} target="_blank" rel="noopener noreferrer" style={linkStyle}>Moorhen documentation</a>
+          <a href={status.help.path} style={linkStyle}>Moorhen documentation</a>
           {' '}(copy of {status.help.source} taken {coreApi.dates ? coreApi.dates.formatDate(status.help.fetchedAt) : ''})
         </p>
       )}
