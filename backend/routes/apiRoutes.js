@@ -13,6 +13,7 @@ const builds = require('../lib/moorhenBuilds');
 const sessions = require('../lib/viewerSessions');
 const projects = require('../lib/projects');
 const { readBody } = require('../lib/readBody');
+const { isoDate } = require('../lib/isoDate');
 const { userContext, monomerLibrary } = require('../lib/context');
 const { siteConfig, cleanPath } = require('../lib/siteConfig');
 
@@ -212,13 +213,13 @@ module.exports = function buildApiRouter(api, { viewerBase }) {
       }
       const rows = [];
       work.saves.filter(r => gone.has(Number(r.project_id))).forEach(r => rows.push({
-        key: `model-${r.id}`, projectId: Number(r.project_id), kind: 'saved model', detail: r.file_path, size: Number(r.size_bytes), date: r.created_at
+        key: `model-${r.id}`, projectId: Number(r.project_id), kind: 'saved model', detail: r.file_path, size: Number(r.size_bytes), date: isoDate(r.created_at)
       }));
       work.sessions.filter(r => gone.has(Number(r.project_id))).forEach(r => rows.push({
-        key: `sessions-${r.project_id}`, projectId: Number(r.project_id), kind: 'sessions', detail: `${Number(r.n)} Moorhen session(s)`, size: null, date: r.last
+        key: `sessions-${r.project_id}`, projectId: Number(r.project_id), kind: 'sessions', detail: `${Number(r.n)} Moorhen session(s)`, size: null, date: isoDate(r.last)
       }));
       work.backups.filter(r => gone.has(Number(r.project_id))).forEach(r => rows.push({
-        key: `backups-${r.project_id}`, projectId: Number(r.project_id), kind: 'Moorhen backups', detail: `${Number(r.n)} backup(s) kept on the server`, size: Number(r.bytes || 0), date: r.last
+        key: `backups-${r.project_id}`, projectId: Number(r.project_id), kind: 'Moorhen backups', detail: `${Number(r.n)} backup(s) kept on the server`, size: Number(r.bytes || 0), date: isoDate(r.last)
       }));
       res.json({ projectsAvailable: projects.available(api), rows });
     } catch (err) {
