@@ -1,7 +1,7 @@
 {
   "id": "moorhen",
   "label": "Moorhen",
-  "version": "0.1.24",
+  "version": "0.1.25",
   "tablePrefix": "moorhen_",
   "mountPath": "/moorhen",
   "backendEntry": "backend/index.js",
@@ -36,6 +36,14 @@
     {
       "method": "POST",
       "path": "/viewer/s/:sid/files"
+    },
+    {
+      "method": "POST",
+      "path": "/open-files"
+    },
+    {
+      "method": "POST",
+      "path": "/viewer/s/:sid/opened"
     }
   ],
   "publicRoutes": [

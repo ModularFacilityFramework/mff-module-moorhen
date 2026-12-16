@@ -352,6 +352,30 @@ async function startMoorhen() {
   // ---------- 4. the session kept in the project ----------
   await restoreSession();
   if (!cfg.readOnly) keepSession();
+
+  // ---------- 5. models handed over by another module ----------
+  // Added to the restored session; keepSession then saves them with it.
+  await openHandedOver();
+}
+
+async function openHandedOver() {
+  const names = cfg.openFiles || [];
+  if (names.length === 0) return;
+  const failed = [];
+  for (let i = 0; i < names.length; i += 1) {
+    const name = names[i];
+    toast(`Opening model ${i + 1} of ${names.length}: ${name}…`);
+    try {
+      const url = `${sessionBase}/opened/${i}/${encodeURIComponent(name)}`;
+      const result = await instance.files.loadFiles([{ url, filename: name }], 'mff-server');
+      if (!Array.isArray(result) || result.length === 0) failed.push(name);
+    } catch (_) {
+      failed.push(name);
+    }
+  }
+  fetch(`${sessionBase}/opened`, { method: 'POST', credentials: 'same-origin' }).catch(() => undefined);
+  if (failed.length) toast(`Could not open ${failed.join(', ')}`, true);
+  else toast(names.length === 1 ? `Opened ${names[0]}` : `Opened ${names.length} models`);
 }
 
 // The session is a Moorhen backup with a fixed serial number, one per user and

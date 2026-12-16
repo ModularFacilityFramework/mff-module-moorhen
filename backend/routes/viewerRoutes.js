@@ -34,6 +34,7 @@ const { userContext, monomerLibrary, rootsForClient } = require('../lib/context'
 const { siteConfig } = require('../lib/siteConfig');
 const { sendError } = require('./apiRoutes');
 const { readBody } = require('../lib/readBody');
+const openRequests = require('../lib/openRequests');
 
 const COOKIE = 'moorhen_viewer';
 const MAX_SAVE_BYTES = 200 * 1024 * 1024;
@@ -156,6 +157,7 @@ module.exports = function buildViewerRouter(api, { viewerBase, moduleVersion }) 
         }
       }
       const lastFolder = await store.getState(api.pool, req.user.id, 'lastFolder');
+      const waiting = openRequests.get(s.openId, Number(req.user.id));
       const cfg = {
         base: viewerBase,
         sid: s.id,
@@ -167,6 +169,7 @@ module.exports = function buildViewerRouter(api, { viewerBase, moduleVersion }) 
         filesProblem,
         roots: rootsForClient(roots),
         lastFolder,
+        openFiles: waiting ? waiting.files.map(f => f.name) : [],
         projectGone: !access.canRead,
         readOnly: !!(req.user.viewAs || s.readOnly),
         canSave: !req.user.viewAs && !s.readOnly && access.canWrite && !filesProblem,
@@ -234,6 +237,25 @@ module.exports = function buildViewerRouter(api, { viewerBase, moduleVersion }) 
       }
     }
     return res.status(404).end();
+  });
+
+  // ---- models handed over by another module (lib/openRequests.js) ----
+  router.get('/viewer/s/:sid/opened/:n/:name', (req, res) => {
+    const s = currentSession(req, res);
+    if (!s) return;
+    const waiting = openRequests.get(s.openId, Number(req.user.id));
+    const f = waiting && waiting.files[Number(req.params.n)];
+    if (!f) return res.status(404).json({ error: 'gone', message: 'These models are no longer waiting. Use the button again.' });
+    res.setHeader('Cache-Control', 'no-store');
+    return res.type('application/octet-stream').send(f.data);
+  });
+
+  // Loaded: forget them (a manifest readRoute, nothing stored changes).
+  router.post('/viewer/s/:sid/opened', (req, res) => {
+    const s = currentSession(req, res);
+    if (!s) return;
+    openRequests.remove(s.openId, Number(req.user.id));
+    return res.json({ ok: true });
   });
 
   // ---- server files, AS the signed-in user ----

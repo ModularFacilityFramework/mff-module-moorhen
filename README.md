@@ -35,6 +35,16 @@ Moorhen (https://moorhen.org), the Coot-based molecular graphics program for the
   - the user's own sessions, saved models and Moorhen backups from it are listed on their Settings tab, marked "project deleted". Their backups still load; files on the server are never touched.
   - Core answers the same for "deleted" and "no longer shared", so the text covers both.
 
+### Opening models from another module
+
+Another module's page can hand Moorhen models to open (AlphaPulldown's "open in Moorhen" button). It sends the file **contents**, read through its own route with its own permission check, so no server folder or helper is involved.
+
+1. `coreApi.api.post('/moorhen/open-files', JSON.stringify({ projectId, files: [{ name, data }] }), { headers: { 'Content-Type': 'application/octet-stream' } })` answers `{ id }`, or an error with `message`.
+2. Its page goes to `/moorhen?open=<id>` with react-router's `useNavigate`.
+3. Moorhen opens in that project and adds the models to the session kept there.
+
+Models only (`.pdb`, `.ent`, `.cif`, `.mmcif`; letters, digits, `. _ -` in the name), 1 to 50 files, 200 MB together. `projectId` may be left out. The models are held in memory for that user only, for 10 minutes or until loaded, one request per user. Show the button only to users who have Moorhen.
+
 ### Install the helper
 
 Installed by root, once per new helper version. The commands, the checksum and the sudo rule are in the internal notes, not in this public repo (`helper/sudoers.example` is a template with placeholders). Its path goes in core's .env as `MODULE_MOORHEN_HELPER_PATH`.

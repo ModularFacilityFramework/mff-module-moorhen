@@ -3,7 +3,8 @@
 // build choice; its facility part needs page `admin`).
 // Registered as a viewer (core v0.1.275): core puts no padding around the
 // page, so Moorhen fills it; Settings keeps core's usual 8 px itself.
-import React from 'react';
+import React, { useEffect } from 'react';
+import { useSearchParams } from 'react-router-dom';
 import manifest from '../../module.manifest.json';
 import MoorhenTab from './MoorhenTab';
 import SettingsTab from './SettingsTab';
@@ -18,6 +19,12 @@ function Dashboard({ coreApi }) {
   const { usePageState, useModuleAccess } = coreApi;
   const access = useModuleAccess(manifest.id);
   const [activeTab, setActiveTab] = usePageState(`${manifest.id}.page.tab`, 'viewer', TABS.map(t => t.key));
+  // Another module sent the user here to open models (/moorhen?open=<id>).
+  const [params] = useSearchParams();
+  const opening = params.has('open');
+  useEffect(() => {
+    if (opening && activeTab !== 'viewer') setActiveTab('viewer');
+  }, [opening, activeTab, setActiveTab]);
 
   if (access.loading) return <div style={{ textAlign: 'center', padding: '20px', color: C.ink }}>Loading...</div>;
   const visibleTabs = TABS.filter(t => access.pages === null || access.pages.includes(t.page));

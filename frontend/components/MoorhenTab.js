@@ -8,6 +8,7 @@
 // the frame tells this page, which then says so in one line. Moorhen opens
 // only inside this page, never in a tab of its own.
 import React, { useCallback, useEffect, useRef, useState } from 'react';
+import { useSearchParams } from 'react-router-dom';
 import manifest from '../../module.manifest.json';
 import { C, errorStyle, errorText } from './styles';
 
@@ -116,7 +117,7 @@ const START_TIMEOUT_MS = 180000;
 
 // One line under the project tabs while Moorhen starts: each step, or the
 // error in plain words. It disappears once Moorhen is ready.
-function MoorhenFrame({ coreApi, status, projectId }) {
+function MoorhenFrame({ coreApi, status, projectId, openId }) {
   const { api, usePageState } = coreApi;
   const useHoldReload = typeof coreApi.useHoldReload === 'function' ? coreApi.useHoldReload : () => undefined;
   const [build] = usePageState(BUILD_KEY, '', ['', 'stable', 'dev']);
@@ -143,7 +144,7 @@ function MoorhenFrame({ coreApi, status, projectId }) {
   useHoldReload(!!url && unsaved, 'Moorhen has a change not yet kept in the project.');
 
   useEffect(() => {
-    const key = `${projectId}:${channel}`;
+    const key = `${projectId}:${channel}:${openId}`;
     if (requested.current === key) return;
     requested.current = key;
     keeper.current.store();
@@ -154,13 +155,13 @@ function MoorhenFrame({ coreApi, status, projectId }) {
     setReady(false);
     heard.current = false;
     setStep({ text: `Asking the server to open Moorhen (${channel}) in this project…`, error: false });
-    api.post(`/${ID}/open`, { channel, projectId })
+    api.post(`/${ID}/open`, { channel, projectId, openId })
       .then(res => {
         setStep({ text: 'Loading the Moorhen page…', error: false });
         setUrl(res.data.url);
       })
       .catch(err => setStep({ text: `The server did not open Moorhen: ${errorText(err)}`, error: true }));
-  }, [api, projectId, channel, origin]);
+  }, [api, projectId, channel, openId, origin]);
 
   // Nothing heard from the page in time, or Moorhen never ready.
   useEffect(() => {
@@ -270,27 +271,63 @@ function MoorhenFrame({ coreApi, status, projectId }) {
   );
 }
 
+// The project is kept by this page (page state) and given to ProjectTabs, so
+// that another module's "open in Moorhen" button can choose it too.
+//
+// That button sends the model contents to the server and goes to
+// /moorhen?open=<id>: the project of the waiting models is chosen here, the id
+// is taken out of the address and handed to the Moorhen window.
 function MoorhenTab({ coreApi }) {
-  const { api } = coreApi;
+  const { api, usePageState } = coreApi;
   const { ProjectTabs } = coreApi.ui;
   const [status, setStatus] = useState(null);
   const [error, setError] = useState('');
+  const [chosen, setChosen] = usePageState(`${ID}.viewer.project`, 0, v => Number.isInteger(v) && v >= 0);
+  const [params, setParams] = useSearchParams();
+  const openParam = params.get('open') || '';
+  const [request, setRequest] = useState(null);
+  const [openError, setOpenError] = useState('');
 
   useEffect(() => {
     api.get(`/${ID}/status`).then(res => setStatus(res.data)).catch(err => setError(errorText(err)));
   }, [api]);
 
+  useEffect(() => {
+    if (!openParam) return;
+    setOpenError('');
+    api.get(`/${ID}/open-files/${encodeURIComponent(openParam)}`)
+      .then(res => {
+        if (res.data.projectId) setChosen(res.data.projectId);
+        setRequest({ id: openParam, projectId: res.data.projectId });
+      })
+      .catch(err => setOpenError(errorText(err)))
+      .finally(() => setParams(p => {
+        const next = new URLSearchParams(p);
+        next.delete('open');
+        return next;
+      }, { replace: true }));
+  }, [api, openParam, setChosen, setParams]);
+
   if (error) return <div style={{ ...errorStyle, padding: '8px' }}>{error}</div>;
-  if (!status) return <div style={{ padding: '8px' }}>Loading…</div>;
+  if (!status || openParam) return <div style={{ padding: '8px' }}>Loading…</div>;
 
   return (
-    <ProjectTabs rememberAs={`${ID}.viewer`} moduleId={ID}>
-      {selection => {
-        if (!selection.ready) return null;
-        if (!selection.projectId) return <div style={{ fontSize: '13px', color: C.inkMuted, padding: '8px' }}>Choose a project above to open Moorhen in it.</div>;
-        return <MoorhenFrame coreApi={coreApi} status={status} projectId={selection.projectId} />;
-      }}
-    </ProjectTabs>
+    <>
+      {openError && <div role="alert" style={{ ...errorStyle, padding: '4px 8px' }}>{openError}</div>}
+      <ProjectTabs
+        rememberAs={`${ID}.viewer`}
+        moduleId={ID}
+        value={chosen || undefined}
+        onChange={id => { if (id && id !== chosen) setChosen(id); }}
+      >
+        {selection => {
+          if (!selection.ready) return null;
+          if (!selection.projectId) return <div style={{ fontSize: '13px', color: C.inkMuted, padding: '8px' }}>Choose a project above to open Moorhen in it.</div>;
+          const openId = request && (!request.projectId || request.projectId === selection.projectId) ? request.id : '';
+          return <MoorhenFrame coreApi={coreApi} status={status} projectId={selection.projectId} openId={openId} />;
+        }}
+      </ProjectTabs>
+    </>
   );
 }
 

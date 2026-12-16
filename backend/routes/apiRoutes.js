@@ -13,6 +13,7 @@ const builds = require('../lib/moorhenBuilds');
 const sessions = require('../lib/viewerSessions');
 const projects = require('../lib/projects');
 const { readBody } = require('../lib/readBody');
+const openRequests = require('../lib/openRequests');
 const { isoDate } = require('../lib/isoDate');
 const { userContext, monomerLibrary } = require('../lib/context');
 const { siteConfig, cleanPath } = require('../lib/siteConfig');
@@ -55,6 +56,8 @@ function docsSnapshot() {
 
 const SESSION_SERNO = 'mff-session';
 const MAX_SESSION_BYTES = 300 * 1024 * 1024;
+// The JSON around the models: newlines and quotes are escaped.
+const MAX_OPEN_BODY_BYTES = openRequests.MAX_BYTES + 30 * 1024 * 1024;
 
 
 // Core v0.1.329: hasPage(user, key, { level: 'write' }). An older core has
@@ -135,13 +138,46 @@ module.exports = function buildApiRouter(api, { viewerBase }) {
       // Look-only users (core's Access page) get a window that saves nothing;
       // the write routes are guarded by requirePage as well.
       const readOnly = !(await canWrite(api, req.user, 'view'));
+      // Models waiting from another module (see /open-files), if they are
+      // this user's and for this project.
+      const waiting = openRequests.get(body.openId, req.user.id);
+      const openId = waiting && (!waiting.projectId || waiting.projectId === projectId) ? body.openId : null;
       const ticket = sessions.createTicket({
-        userId: req.user.id, channel, projectId, dbSessionId, readOnly
+        userId: req.user.id, channel, projectId, dbSessionId, readOnly, openId
       });
       res.json({ url: `${viewerBase}/open?ticket=${encodeURIComponent(ticket)}` });
     } catch (err) {
       sendError(res, err);
     }
+  });
+
+  // Another module's "open in Moorhen" button: its page sends the model
+  // contents as an octet-stream JSON body { projectId?, files: [{ name, data }] }
+  // and then goes to /moorhen?open=<id>. Changes nothing stored, so it is a
+  // manifest readRoute (look-only users may open).
+  router.post('/open-files', auth, view, async (req, res) => {
+    try {
+      if (req.user.viewAs) return res.status(403).json({ error: 'view_as', message: 'Moorhen cannot be opened while viewing as someone else.' });
+      const body = JSON.parse((await readBody(req, MAX_OPEN_BODY_BYTES)).toString('utf8'));
+      const projectId = Number((body && body.projectId) || 0);
+      if (projectId) {
+        const access = await projects.access(api, req.user, projectId);
+        if (!access.canRead) return res.status(403).json({ error: 'no_project', message: 'You cannot open this project.' });
+      }
+      return res.json({ id: openRequests.add(req.user.id, projectId, body && body.files) });
+    } catch (err) {
+      if (err && err.tooLarge) return res.status(413).json({ error: 'too_large', message: 'The models are larger than 200 MB together. Open fewer at once.' });
+      if (err && err.refused) return res.status(err.status).json({ error: 'refused', message: err.message });
+      if (err instanceof SyntaxError) return res.status(400).json({ error: 'invalid', message: 'Invalid request.' });
+      return sendError(res, err);
+    }
+  });
+
+  // What the Moorhen tab needs to know about waiting models: their project.
+  router.get('/open-files/:id', auth, view, (req, res) => {
+    const r = openRequests.get(req.params.id, req.user.id);
+    if (!r) return res.status(404).json({ error: 'gone', message: 'Those models are no longer waiting to be opened. Use the button again.' });
+    return res.json({ projectId: r.projectId, names: r.files.map(f => f.name) });
   });
 
   // The Moorhen session kept in the project (viewer/boot.js): sent by the MFF
