@@ -1,7 +1,7 @@
 {
   "id": "moorhen",
   "label": "Moorhen",
-  "version": "0.1.25",
+  "version": "0.1.26",
   "tablePrefix": "moorhen_",
   "mountPath": "/moorhen",
   "backendEntry": "backend/index.js",
@@ -60,12 +60,11 @@
     },
     {
       "key": "ROOTS",
-      "required": true,
-      "description": "Folders everyone may open from in Moorhen, comma-separated; ~ = each user's own home."
+      "description": "Folders everyone may open from in Moorhen, comma-separated; ~ = each user's own home. Counts only until folders are saved on Moorhen's Settings tab."
     },
     {
       "key": "MONOMER_LIBRARY",
-      "description": "CCP4 monomer library folder (ligand restraints). Optional."
+      "description": "CCP4 monomer library folder (ligand restraints). Optional; counts only until one is saved on Moorhen's Settings tab."
     }
   ]
 }

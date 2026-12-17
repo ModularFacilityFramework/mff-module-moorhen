@@ -2,7 +2,7 @@
 // operation runs AS the signed-in user through the file helper (./helper.js),
 // so the kernel decides what they may list, read and write.
 //
-// Folders ("roots"): the site's (MODULE_MOORHEN_ROOTS; "~" = the user's own
+// Folders ("roots"): the site's (the ROOTS setting; "~" = the user's own
 // home) plus the user's own extra folders (their Settings tab). Inside a
 // root, the helper refuses hidden (dot) names, . and .., and any path or
 // link leading out of the root.

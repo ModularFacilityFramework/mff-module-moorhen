@@ -217,7 +217,12 @@ module.exports = function buildViewerRouter(api, { viewerBase, moduleVersion }) 
 
   // ---- CCP4 monomer library (ligand restraints), read-only ----
   router.get('/viewer/monomers/:letter/:file', async (req, res) => {
-    const lib = monomerLibrary(siteConfig(api));
+    let lib;
+    try {
+      lib = monomerLibrary(siteConfig(api, await store.getSettings(api.pool)));
+    } catch (err) {
+      return sendError(res, err);
+    }
     const { letter, file } = req.params;
     if (!lib || !/^[a-z0-9]$/.test(letter) || !/^[A-Za-z0-9_-]{1,12}\.cif$/.test(file) || file[0].toLowerCase() !== letter) {
       return res.status(404).end();

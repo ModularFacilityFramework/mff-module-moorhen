@@ -16,7 +16,7 @@ const { readBody } = require('../lib/readBody');
 const openRequests = require('../lib/openRequests');
 const { isoDate } = require('../lib/isoDate');
 const { userContext, monomerLibrary } = require('../lib/context');
-const { siteConfig, cleanPath } = require('../lib/siteConfig');
+const { siteConfig, cleanPath, isFolder } = require('../lib/siteConfig');
 
 function sendError(res, err) {
   if (err instanceof helper.HelperError) {
@@ -58,7 +58,10 @@ const SESSION_SERNO = 'mff-session';
 const MAX_SESSION_BYTES = 300 * 1024 * 1024;
 // The JSON around the models: newlines and quotes are escaped.
 const MAX_OPEN_BODY_BYTES = openRequests.MAX_BYTES + 30 * 1024 * 1024;
-
+// Folders for everyone; with each user's own 10 this stays within what the
+// file helper takes at once.
+const MAX_SITE_FOLDERS = 20;
+const MAX_PATH_CHARS = 1024;
 
 // Core v0.1.329: hasPage(user, key, { level: 'write' }). An older core has
 // no levels (the option is ignored), so having the page means write.
@@ -265,35 +268,64 @@ module.exports = function buildApiRouter(api, { viewerBase }) {
 
   // ---- administrators ----
 
+  // What the Setup part of the Settings tab shows. The two folder settings are
+  // the ones in force: saved here, else core's .env.
+  async function adminSettings() {
+    const settings = await store.getSettings(api.pool);
+    const site = siteConfig(api, settings);
+    const inst = helper.installed(site.helperPath);
+    const library = monomerLibrary(site);
+    return {
+      defaultChannel: settings.defaultChannel,
+      channels: builds.publicList(),
+      folders: { roots: site.roots, monomerLibrary: site.monomerLibrary || '' },
+      site: {
+        HELPER_PATH: { set: site.set.HELPER_PATH, ok: inst.ok, note: inst.ok ? 'installed' : inst.reason },
+        ROOTS: { set: site.set.ROOTS, ok: site.roots.length > 0, note: site.roots.length ? site.roots.join(', ') : 'not configured: users have only their own extra folders' },
+        MONOMER_LIBRARY: { set: site.set.MONOMER_LIBRARY, ok: !!library, note: library ? 'found' : 'not configured or not a monomer library: Moorhen uses its bundled monomers' }
+      }
+    };
+  }
+
   router.get('/admin/settings', auth, admin, async (req, res) => {
     try {
-      const settings = await store.getSettings(api.pool);
-      const site = siteConfig(api);
-      const inst = helper.installed(site.helperPath);
-      res.json({
-        ...settings,
-        channels: builds.publicList(),
-        site: {
-          HELPER_PATH: { set: site.set.HELPER_PATH, ok: inst.ok, note: inst.ok ? 'installed' : inst.reason },
-          ROOTS: { set: site.set.ROOTS, ok: site.roots.length > 0, note: site.roots.length ? site.roots.join(', ') : 'not configured: users have only their own extra folders' },
-          MONOMER_LIBRARY: { set: site.set.MONOMER_LIBRARY, ok: !!monomerLibrary(site), note: monomerLibrary(site) ? 'found' : 'not configured or not a monomer library: Moorhen uses its bundled monomers' }
-        }
-      });
+      res.json(await adminSettings());
     } catch (err) {
       sendError(res, err);
     }
   });
 
+  // Saves what is sent: defaultChannel, roots (list), monomerLibrary (text).
   router.put('/admin/settings', auth, adminWrite, async (req, res) => {
     if (req.user.viewAs) return res.status(403).json({ error: 'view_as', message: 'Read-only while viewing as someone else.' });
     try {
       const body = req.body || {};
-      const defaultChannel = body.defaultChannel === 'dev' ? 'dev' : body.defaultChannel === 'stable' ? 'stable' : null;
-      if (!defaultChannel) return res.status(400).json({ error: 'bad_channel', message: 'Default build must be Stable or Dev.' });
-      await store.saveSettings(api.pool, { defaultChannel }, req.user.id);
-      res.json(await store.getSettings(api.pool));
+      const change = {};
+      if (body.defaultChannel !== undefined) {
+        if (body.defaultChannel !== 'stable' && body.defaultChannel !== 'dev') {
+          return res.status(400).json({ error: 'bad_channel', message: 'Default build must be Stable or Dev.' });
+        }
+        change.defaultChannel = body.defaultChannel;
+      }
+      if (body.roots !== undefined) {
+        const folders = Array.isArray(body.roots) ? [...new Set(body.roots.map(r => String(r || '').trim()).filter(Boolean))] : null;
+        if (!folders) return res.status(400).json({ error: 'invalid', message: 'Invalid folders.' });
+        if (folders.length > MAX_SITE_FOLDERS) return res.status(400).json({ error: 'too_many', message: `At most ${MAX_SITE_FOLDERS} folders.` });
+        const bad = folders.find(f => f.length > MAX_PATH_CHARS || !isFolder(f));
+        if (bad) return res.status(400).json({ error: 'bad_folder', message: `Not allowed: ${bad}. Give ~ or an absolute folder (not /, without hidden or . / .. parts).` });
+        change.roots = folders;
+      }
+      if (body.monomerLibrary !== undefined) {
+        const library = String(body.monomerLibrary || '').trim();
+        if (library && (library.length > MAX_PATH_CHARS || !cleanPath(library))) {
+          return res.status(400).json({ error: 'bad_folder', message: `Not allowed: ${library}. Give an absolute folder (not /, without hidden or . / .. parts).` });
+        }
+        change.monomerLibrary = library;
+      }
+      await store.saveSettings(api.pool, change, req.user.id);
+      return res.json(await adminSettings());
     } catch (err) {
-      sendError(res, err);
+      return sendError(res, err);
     }
   });
 

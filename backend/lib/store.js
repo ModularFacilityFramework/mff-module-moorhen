@@ -20,18 +20,43 @@ async function getSettings(pool) {
   const rows = await withConn(pool, c => c.query('SELECT setting_key, setting_value FROM moorhen_settings'));
   const map = { ...DEFAULTS };
   for (const r of rows) map[r.setting_key] = r.setting_value;
-  const value = { defaultChannel: map.default_channel === 'dev' ? 'dev' : 'stable' };
+  // roots and monomerLibrary: null while nothing is saved (core's .env then
+  // counts, see ./siteConfig.js).
+  let roots = null;
+  if (typeof map.site_roots === 'string') {
+    try {
+      const list = JSON.parse(map.site_roots);
+      if (Array.isArray(list)) roots = list.filter(r => typeof r === 'string');
+    } catch (_) {
+      // unreadable: as if nothing was saved
+    }
+  }
+  const value = {
+    defaultChannel: map.default_channel === 'dev' ? 'dev' : 'stable',
+    roots,
+    monomerLibrary: typeof map.monomer_library === 'string' ? map.monomer_library : null
+  };
   cached = { at: Date.now(), value };
   return value;
 }
 
-async function saveSettings(pool, { defaultChannel }, userId) {
+// Saves only the settings given (undefined = left as it is).
+async function saveSettings(pool, { defaultChannel, roots, monomerLibrary }, userId) {
+  const rows = [
+    ['default_channel', defaultChannel],
+    ['site_roots', roots === undefined ? undefined : JSON.stringify(roots)],
+    ['monomer_library', monomerLibrary]
+  ].filter(([, v]) => v !== undefined);
   cached = null;
-  await withConn(pool, c => c.query(
-    'INSERT INTO moorhen_settings (setting_key, setting_value, updated_by) VALUES (?, ?, ?) ' +
-    'ON DUPLICATE KEY UPDATE setting_value = VALUES(setting_value), updated_by = VALUES(updated_by)',
-    ['default_channel', defaultChannel, userId]
-  ));
+  await withConn(pool, async c => {
+    for (const [key, v] of rows) {
+      await c.query(
+        'INSERT INTO moorhen_settings (setting_key, setting_value, updated_by) VALUES (?, ?, ?) ' +
+        'ON DUPLICATE KEY UPDATE setting_value = VALUES(setting_value), updated_by = VALUES(updated_by)',
+        [key, v, userId]
+      );
+    }
+  });
   cached = null;
 }
 

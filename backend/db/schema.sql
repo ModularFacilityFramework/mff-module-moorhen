@@ -9,8 +9,9 @@
 -- in core's and Science's own databases.
 
 -- Module settings set by administrators (Settings tab): default_channel
--- ('stable' | 'dev'). Site wiring (helper path, folders, monomer library) is
--- in core's .env (MODULE_MOORHEN_*), not here.
+-- ('stable' | 'dev'), site_roots (JSON list of folders for everyone) and
+-- monomer_library. Until the last two are saved, core's .env
+-- (MODULE_MOORHEN_*) counts; the helper path is only there.
 CREATE TABLE IF NOT EXISTS moorhen_settings (
   setting_key VARCHAR(64) NOT NULL PRIMARY KEY,
   setting_value TEXT NOT NULL,

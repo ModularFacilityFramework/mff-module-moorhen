@@ -1,8 +1,9 @@
 // Settings tab.
 //  - Everyone with Moorhen: the build they use (facility default, Stable or
 //    Dev; core's page state) and their own extra server folders.
-//  - Page `admin`: the facility's default build, and what the site has
-//    configured in core's .env (MODULE_MOORHEN_*), read-only here.
+//  - Page `admin` (the module's Setup): the facility's default build, the
+//    folders for everyone and the monomer library (core's .env counts until
+//    one is saved here), and the state of the site's settings.
 import React, { useCallback, useEffect, useState } from 'react';
 import manifest from '../../module.manifest.json';
 import { BUILD_KEY } from './MoorhenTab';
@@ -142,7 +143,7 @@ function GoneProjects({ coreApi }) {
   );
 }
 
-function FacilitySettings({ coreApi, readOnly }) {
+function FacilitySettings({ coreApi, readOnly, onSaved }) {
   const { api, usePageState, useSortedRows } = coreApi;
   const { SortHeader } = coreApi.ui;
   const { HelpIcon, HelpTip } = helpParts(coreApi);
@@ -150,6 +151,9 @@ function FacilitySettings({ coreApi, readOnly }) {
   const [error, setError] = useState('');
   const [message, setMessage] = useState('');
   const [draft, setDraft, resetDraft] = usePageState(`${ID}.settings.defaultBuild`, null, v => v === null || v === 'stable' || v === 'dev');
+  const [foldersDraft, setFoldersDraft, resetFolders] = usePageState(`${ID}.settings.siteFolders`, null, v => v === null || typeof v === 'string');
+  const [libraryDraft, setLibraryDraft, resetLibrary] = usePageState(`${ID}.settings.monomerLibrary`, null, v => v === null || typeof v === 'string');
+  const [folderMessage, setFolderMessage] = useState('');
 
   const load = useCallback(() => {
     api.get(`/${ID}/admin/settings`).then(res => setSettings(res.data)).catch(err => setError(errorText(err)));
@@ -171,11 +175,33 @@ function FacilitySettings({ coreApi, readOnly }) {
     setMessage('');
     try {
       const res = await api.put(`/${ID}/admin/settings`, { defaultChannel: value });
-      setSettings({ ...settings, ...res.data });
+      setSettings(res.data);
       resetDraft();
       setMessage('Saved.');
     } catch (err) {
       setMessage(errorText(err));
+    }
+  };
+
+  const folders = foldersDraft !== null && !readOnly ? foldersDraft : settings.folders.roots.join('\n');
+  const library = libraryDraft !== null && !readOnly ? libraryDraft : settings.folders.monomerLibrary;
+  const changed = foldersDraft !== null || libraryDraft !== null;
+  const discardFolders = () => { resetFolders(); resetLibrary(); setFolderMessage(''); };
+  // Only what was changed is sent, so the other one stays on core's .env.
+  const saveFolders = async () => {
+    setFolderMessage('');
+    const body = {};
+    if (foldersDraft !== null) body.roots = foldersDraft.split('\n').map(s => s.trim()).filter(Boolean);
+    if (libraryDraft !== null) body.monomerLibrary = libraryDraft.trim();
+    try {
+      const res = await api.put(`/${ID}/admin/settings`, body);
+      setSettings(res.data);
+      resetFolders();
+      resetLibrary();
+      setFolderMessage('Saved.');
+      onSaved();
+    } catch (err) {
+      setFolderMessage(errorText(err));
     }
   };
 
@@ -196,8 +222,39 @@ function FacilitySettings({ coreApi, readOnly }) {
           : <button type="button" style={{ ...buttonStyle, marginLeft: '8px' }} onClick={save}>Save</button>}
         {message && <span style={{ marginLeft: '10px', fontSize: '13px' }}>{message}</span>}
       </div>
+      <div style={{ margin: '0 0 14px', maxWidth: '560px' }}>
+        <label htmlFor="moorhen-site-folders" style={{ ...labelStyle, display: 'block', marginBottom: '4px' }}>
+          <HelpTip module={ID} tab="admin" tipKey="site-folders" anchor="site-folders">Folders for everyone</HelpTip> (one per line; ~ is each user's own home)
+        </label>
+        <textarea
+          id="moorhen-site-folders"
+          rows={4}
+          value={folders}
+          onChange={e => setFoldersDraft(e.target.value)}
+          readOnly={!!readOnly}
+          style={{ width: '100%', fontFamily: 'monospace', fontSize: '13px' }}
+        />
+        <label htmlFor="moorhen-monomer-library" style={{ ...labelStyle, display: 'block', margin: '8px 0 4px' }}>
+          <HelpTip module={ID} tab="admin" tipKey="monomer-library" anchor="monomer-library">CCP4 monomer library folder</HelpTip>
+        </label>
+        <input
+          id="moorhen-monomer-library"
+          type="text"
+          value={library}
+          onChange={e => setLibraryDraft(e.target.value)}
+          readOnly={!!readOnly}
+          style={{ width: '100%', fontFamily: 'monospace', fontSize: '13px' }}
+        />
+        {!readOnly && (
+          <div style={{ marginTop: '6px' }}>
+            <button type="button" style={buttonStyle} onClick={saveFolders} disabled={!changed}>Save folders</button>
+            {changed && <button type="button" style={{ ...secondaryButtonStyle, marginLeft: '6px' }} onClick={discardFolders}>Discard changes</button>}
+            {folderMessage && <span style={{ marginLeft: '10px', fontSize: '13px' }}>{folderMessage}</span>}
+          </div>
+        )}
+      </div>
       <p style={textStyle}>
-        <HelpTip module={ID} tab="admin" tipKey="site-settings" anchor="site-settings">Site configuration</HelpTip>, set by the server administrator in core's .env (keys MODULE_MOORHEN_*), read-only here.
+        <HelpTip module={ID} tab="admin" tipKey="site-settings" anchor="site-settings">Site configuration</HelpTip>. The file helper path is set by the server administrator in core's .env; for the two folder settings the value in .env counts until one is saved above.
       </p>
       <table style={{ ...tableStyle, maxWidth: '760px' }}>
         <thead>
@@ -243,7 +300,7 @@ function SettingsTab({ coreApi }) {
     <div>
       <PersonalSettings coreApi={coreApi} status={status} onSaved={load} readOnlyNote={noteFor('view')} />
       <GoneProjects coreApi={coreApi} />
-      {isAdmin && <FacilitySettings coreApi={coreApi} readOnly={noteFor('admin')} />}
+      {isAdmin && <FacilitySettings coreApi={coreApi} readOnly={noteFor('admin')} onSaved={load} />}
     </div>
   );
 }
