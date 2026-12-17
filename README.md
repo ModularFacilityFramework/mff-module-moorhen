@@ -24,7 +24,7 @@ Moorhen (https://moorhen.org), the Coot-based molecular graphics program for the
 
 - **Identity:** the server account is the one matching the signed-in MFF user. Accounts that may not be used are refused. The exact rule is in the internal notes.
 - **Run as the user:** every listing, read and save runs **as that account**, through a small root-installed helper (`helper/moorhen-files` in this repo). The kernel decides every access, and saved files belong to the user. A file is never replaced.
-- **Folders:** the site's folders (see "Site settings"; `~` = each user's own home) plus each user's own extra folders (their Settings tab). Users go into them as far as their account may. The helper refuses hidden names, `.`/`..`, and paths or links leading out of a folder.
+- **Folders:** the site's folders (`MODULE_MOORHEN_ROOTS` in core's .env; `~` = each user's own home) plus each user's own extra folders (their Settings tab). Users go into them as far as their account may. The helper refuses hidden names, `.`/`..`, and paths or links leading out of a folder.
 - **Projects:** a Moorhen window opens in the project chosen in the tabs (read access needed); saving needs write access to that project. What the project holds from Moorhen is recorded as **Science project items** (`callModuleAsUser('science', 'POST', '/external/projects/:id/items')`, as the user; manifest `requires: ["science"]`, `actsAsUsers: true`). They show on the project page and in the project tabs' counts, visible by the project's sharing:
   - `session`: a Moorhen window, recorded once it does real work (first server file opened or model saved), not on every visit;
   - `model`: each saved model, titled with its path.
@@ -49,9 +49,9 @@ Models only (`.pdb`, `.ent`, `.cif`, `.mmcif`; letters, digits, `. _ -` in the n
 
 Installed by root, once per new helper version. The commands, the checksum and the sudo rule are in the internal notes, not in this public repo (`helper/sudoers.example` is a template with placeholders). Its path goes in core's .env as `MODULE_MOORHEN_HELPER_PATH`.
 
-### Site settings
+### Site settings (core's .env)
 
-Site-specific values are never in this code. They go in core's one `.env` (see `.env.example`, placeholders only), read with `coreApi.getModuleConfig()`. The folders and the monomer library can also be saved by Moorhen's administrators on the Settings tab: the `.env` value counts only until one is saved there (an empty saved value means none). Without a value, the feature is off and the app says "not configured".
+Site-specific values are never in this code. They go in core's one `.env` (see `.env.example`, placeholders only), read with `coreApi.getModuleConfig()`. Without a value, the feature is off and the app says "not configured".
 
 | Key | What | Unset |
 |---|---|---|
@@ -59,7 +59,7 @@ Site-specific values are never in this code. They go in core's one `.env` (see `
 | `MODULE_MOORHEN_ROOTS` | folders everyone may open from, comma-separated; `~` = own home | users have only their own extra folders |
 | `MODULE_MOORHEN_MONOMER_LIBRARY` | CCP4 monomer library folder | Moorhen's bundled monomers only |
 
-The app's Settings also hold the choices: the facility's default build (admins), each user's build and own extra folders. The Settings tab says whether the helper is installed (root-owned, not writable by others), and each user's Settings tab says whether it works for them.
+The app's Settings hold only choices: the facility's default build (admins), each user's build and own extra folders. The Settings tab says whether the helper is installed (root-owned, not writable by others), and each user's Settings tab says whether it works for them.
 
 ## The two Moorhen builds (Stable and Dev)
 
@@ -107,7 +107,7 @@ Moorhen's WebAssembly uses threads, so it needs `SharedArrayBuffer`, so its page
 - While Moorhen starts, the Moorhen tab shows one status line with each step, or the error in plain words. The line disappears when Moorhen is ready.
 - Moorhen's scripting console is off (`allowScripting = false`).
 - Moorhen's own menus show some dates in Moorhen's own format: third-party UI, accepted.
-- Ligand restraints: the CCP4 monomer library folder (see "Site settings") is served read-only on the same address.
+- Ligand restraints: the CCP4 monomer library folder (`MODULE_MOORHEN_MONOMER_LIBRARY`) is served read-only on the same address.
 - The documentation copy (`npm run moorhen:docs` refreshes it; `moorhen-docs/SNAPSHOT.json` says when) is served at `<api base>/moorhen/help/`. It is public and read-only, and sandboxed so its scripts cannot reach MFF. The licence of the docs is **not confirmed** (Moorhen itself is BSD-3-Clause).
 
 ## Licences
