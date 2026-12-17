@@ -12,13 +12,6 @@ const { spawn } = require('child_process');
 const SUDO = '/usr/bin/sudo';
 const TIMEOUT_MS = 20 * 1000;
 
-let commandFor = (user, helperPath) => [SUDO, ['-n', '-u', user, '--', helperPath]];
-
-// Tests only: run a stand-in instead of sudo (the harness has no root).
-function _setCommandForTests(fn) {
-  commandFor = fn;
-}
-
 class HelperError extends Error {
   constructor(status, code, message) {
     super(message);
@@ -56,8 +49,7 @@ function sudoProblem(stderr) {
 }
 
 function start(helperPath, user, request) {
-  const [cmd, args] = commandFor(user, helperPath);
-  const child = spawn(cmd, args, { stdio: ['pipe', 'pipe', 'pipe'], env: { PATH: '/usr/bin:/bin' } });
+  const child = spawn(SUDO, ['-n', '-u', user, '--', helperPath], { stdio: ['pipe', 'pipe', 'pipe'], env: { PATH: '/usr/bin:/bin' } });
   child.stdin.on('error', () => undefined);
   child.stdin.write(`${JSON.stringify(request)}\n`);
   return child;
@@ -154,4 +146,4 @@ function openRead(helperPath, user, request) {
   });
 }
 
-module.exports = { installed, call, openRead, HelperError, _setCommandForTests };
+module.exports = { installed, call, openRead, HelperError };

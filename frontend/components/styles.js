@@ -4,14 +4,12 @@
 // an older core that has no theme variables.
 export const C = {
   brand: 'var(--brand, LinkText)',
-  brandLight: 'var(--brand-light, LinkText)',
   onBrand: 'var(--on-chrome, Canvas)',
   danger: 'var(--danger, CanvasText)',
   ink: 'var(--ink, CanvasText)',
   inkMuted: 'var(--ink-muted, GrayText)',
   surface: 'var(--surface, Canvas)',
   surfaceAlt: 'var(--surface-alt, Canvas)',
-  surfaceHover: 'var(--surface-hover, Canvas)',
   line: 'var(--line, GrayText)'
 };
 
@@ -44,14 +42,6 @@ export const buttonStyle = { padding: '5px 12px', fontSize: '13px', borderRadius
 export const secondaryButtonStyle = { ...buttonStyle, border: `1px solid ${C.line}`, backgroundColor: 'transparent', color: C.ink };
 export const errorStyle = { color: C.danger, fontSize: '13px' };
 export const labelStyle = { fontSize: '13px', marginRight: '6px', color: C.ink };
-
-export function humanSize(n) {
-  if (n === null || n === undefined) return '';
-  if (n < 1024) return `${n} B`;
-  if (n < 1024 * 1024) return `${(n / 1024).toFixed(1)} KB`;
-  if (n < 1024 * 1024 * 1024) return `${(n / 1024 / 1024).toFixed(1)} MB`;
-  return `${(n / 1024 / 1024 / 1024).toFixed(2)} GB`;
-}
 
 export function errorText(err) {
   return (err && err.response && err.response.data && err.response.data.message) || (err && err.message) || 'Request failed';

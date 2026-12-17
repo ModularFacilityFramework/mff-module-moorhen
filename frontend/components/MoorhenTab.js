@@ -48,7 +48,7 @@ function sessionKeeper(api) {
 
 // Core's theme variables (core v0.1.275) the Moorhen page uses. The page is
 // isolated in its own document, so it gets their values by message.
-const THEME_VARS = ['--brand', '--on-chrome', '--danger', '--ink', '--ink-muted', '--surface', '--surface-alt', '--surface-hover', '--line'];
+const THEME_VARS = ['--brand', '--on-chrome', '--danger', '--ink', '--ink-muted', '--surface', '--surface-hover', '--line'];
 
 function themeMessage() {
   const cs = getComputedStyle(document.documentElement);

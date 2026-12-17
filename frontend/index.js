@@ -23,8 +23,7 @@ export function register(coreApi) {
     icon: ICON,
     viewer: true,
     focus: true,
-    component: () => <Dashboard coreApi={coreApi} />,
-    position: 11 // not read by core today (tabs are alphabetical); kept as the template had it
+    component: () => <Dashboard coreApi={coreApi} />
   });
 
   coreApi.registerMenuPage(manifest.id, {

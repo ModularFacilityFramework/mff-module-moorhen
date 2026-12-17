@@ -42,4 +42,4 @@ function publicList() {
   return builds().map(b => ({ key: b.key, label: b.label, version: b.version || null, installed: !b.missing }));
 }
 
-module.exports = { builds, get, publicList, CHANNEL_KEYS: CHANNELS.map(c => c.key) };
+module.exports = { builds, get, publicList };

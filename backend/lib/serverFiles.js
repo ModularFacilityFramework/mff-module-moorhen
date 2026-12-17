@@ -65,4 +65,4 @@ async function availableRoots(ctx) {
   return ctx.roots.filter((r, i) => res.roots[i] && res.roots[i].ok);
 }
 
-module.exports = { HOME, rootsFor, list, openForRead, saveNew, availableRoots };
+module.exports = { rootsFor, list, openForRead, saveNew, availableRoots };
