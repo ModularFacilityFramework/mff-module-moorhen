@@ -161,8 +161,21 @@ async function myWorkByProject(pool, userId) {
   });
 }
 
+// How much Moorhen was used from `from` (included) to `to` (not included).
+async function useBetween(pool, from, to) {
+  return withConn(pool, async c => {
+    const opened = await c.query(
+      'SELECT COUNT(*) AS n, COUNT(DISTINCT user_id) AS people FROM moorhen_sessions WHERE opened_at >= ? AND opened_at < ?', [from, to]
+    );
+    const saved = await c.query(
+      'SELECT COUNT(*) AS n FROM moorhen_saved_models WHERE created_at >= ? AND created_at < ?', [from, to]
+    );
+    return { opened: Number(opened[0].n), people: Number(opened[0].people), saved: Number(saved[0].n) };
+  });
+}
+
 module.exports = {
-  myWorkByProject,
+  myWorkByProject, useBetween,
   getSettings, saveSettings, recordSession, recordSave, getState, setState,
   listBackups, loadBackup, saveBackup, removeBackup
 };

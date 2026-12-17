@@ -35,6 +35,10 @@ Moorhen (https://moorhen.org), the Coot-based molecular graphics program for the
   - the user's own sessions, saved models and Moorhen backups from it are listed on their Settings tab, marked "project deleted". Their backups still load; files on the server are never touched.
   - Core answers the same for "deleted" and "no longer shared", so the text covers both.
 
+### Daily report
+
+Moorhen's part of core's daily report (`backend/dailyReport.js`): what is missing on the server (file helper, a Moorhen build, a folder for everyone, the monomer library), else how often Moorhen was opened and how many models were saved that day. Nothing to say: no entry.
+
 ### Opening models from another module
 
 Another module's page can hand Moorhen models to open (AlphaPulldown's "open in Moorhen" button). It sends the file **contents**, read through its own route with its own permission check, so no server folder or helper is involved.
