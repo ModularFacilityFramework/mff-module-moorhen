@@ -17,7 +17,7 @@ function cleanPath(p) {
 }
 
 function siteConfig(api) {
-  const c = typeof api.getModuleConfig === 'function' ? (api.getModuleConfig() || {}) : {};
+  const c = api.getModuleConfig() || {};
   const roots = String(c.ROOTS || '').split(',').map(s => s.trim()).filter(Boolean)
     .filter(r => r === HOME || cleanPath(r));
   return {

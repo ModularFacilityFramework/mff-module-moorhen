@@ -14,7 +14,7 @@
 const LINK = '/moorhen';
 
 function available(api) {
-  return !!(api.projects && typeof api.projects.available === 'function' && api.projects.available());
+  return !!(api.projects && api.projects.available());
 }
 
 async function access(api, user, projectId) {
@@ -24,7 +24,6 @@ async function access(api, user, projectId) {
 }
 
 async function addItem(api, userId, projectId, item) {
-  if (typeof api.callModuleAsUser !== 'function') return { ok: false, error: 'callModuleAsUser not available' };
   const res = await api.callModuleAsUser(userId, 'science', 'POST', `/external/projects/${projectId}/items`, {
     body: { link: LINK, ...item }
   });

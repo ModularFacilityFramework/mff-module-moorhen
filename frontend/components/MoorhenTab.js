@@ -10,7 +10,7 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import manifest from '../../module.manifest.json';
-import { C, errorStyle, errorText } from './styles';
+import { errorText } from './errorText';
 
 const ID = manifest.id;
 export const BUILD_KEY = `${ID}.settings.build`;
@@ -119,7 +119,7 @@ const START_TIMEOUT_MS = 180000;
 // error in plain words. It disappears once Moorhen is ready.
 function MoorhenFrame({ coreApi, status, projectId, openId }) {
   const { api, usePageState } = coreApi;
-  const useHoldReload = typeof coreApi.useHoldReload === 'function' ? coreApi.useHoldReload : () => undefined;
+  const { useHoldReload } = coreApi;
   const [build] = usePageState(BUILD_KEY, '', ['', 'stable', 'dev']);
   const [url, setUrl] = useState('');
   const [unsupported, setUnsupported] = useState(false);
@@ -245,12 +245,12 @@ function MoorhenFrame({ coreApi, status, projectId, openId }) {
   }, []);
 
   if (unsupported) {
-    return <div role="alert" style={{ fontSize: '14px', padding: '8px', color: C.danger }}>{UNSUPPORTED}</div>;
+    return <div role="alert" className="mff-error">{UNSUPPORTED}</div>;
   }
   return (
     <div>
       {step.text && (
-        <div role="status" aria-live="polite" style={{ fontSize: '13px', padding: '4px 8px', color: step.error ? C.danger : C.inkMuted }}>
+        <div role="status" aria-live="polite" className={step.error ? 'mff-error' : 'mff-muted'} style={{ padding: '4px 8px' }}>
           {step.text}
         </div>
       )}
@@ -308,12 +308,12 @@ function MoorhenTab({ coreApi }) {
       }, { replace: true }));
   }, [api, openParam, setChosen, setParams]);
 
-  if (error) return <div style={{ ...errorStyle, padding: '8px' }}>{error}</div>;
-  if (!status || openParam) return <div style={{ padding: '8px' }}>Loading…</div>;
+  if (error) return <div className="mff-error">{error}</div>;
+  if (!status || openParam) return <div className="mff-loading">Loading…</div>;
 
   return (
     <>
-      {openError && <div role="alert" style={{ ...errorStyle, padding: '4px 8px' }}>{openError}</div>}
+      {openError && <div role="alert" className="mff-error">{openError}</div>}
       <ProjectTabs
         rememberAs={`${ID}.viewer`}
         moduleId={ID}
@@ -322,7 +322,7 @@ function MoorhenTab({ coreApi }) {
       >
         {selection => {
           if (!selection.ready) return null;
-          if (!selection.projectId) return <div style={{ fontSize: '13px', color: C.inkMuted, padding: '8px' }}>Choose a project above to open Moorhen in it.</div>;
+          if (!selection.projectId) return <div className="mff-empty">Choose a project above to open Moorhen in it.</div>;
           const openId = request && (!request.projectId || request.projectId === selection.projectId) ? request.id : '';
           return <MoorhenFrame coreApi={coreApi} status={status} projectId={selection.projectId} openId={openId} />;
         }}

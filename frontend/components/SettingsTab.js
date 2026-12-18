@@ -7,7 +7,7 @@ import React, { useCallback, useEffect, useState } from 'react';
 import manifest from '../../module.manifest.json';
 import { BUILD_KEY } from './MoorhenTab';
 import { canWrite, NO_WRITE } from './access';
-import { C, textStyle, sectionTitleStyle, linkStyle, buttonStyle, secondaryButtonStyle, errorStyle, labelStyle, tableStyle, thStyle, tdStyle, errorText } from './styles';
+import { errorText } from './errorText';
 
 const ID = manifest.id;
 const READ_ONLY = 'Read-only while viewing as someone else.';
@@ -35,43 +35,44 @@ function PersonalSettings({ coreApi, status, onSaved, readOnlyNote }) {
 
   return (
     <div style={{ marginBottom: '28px' }}>
-      <div style={{ marginBottom: '14px' }}>
-        <label htmlFor="moorhen-build" style={labelStyle}>
+      <div className="mff-field">
+        <label htmlFor="moorhen-build" className="mff-label">
           <HelpTip module={ID} tab={ID} tipKey="build" anchor="build">Moorhen build you use</HelpTip>
         </label>
-        <select id="moorhen-build" value={build} onChange={e => setBuild(e.target.value)} style={{ fontSize: '13px' }}>
+        <select id="moorhen-build" className="mff-input" value={build} onChange={e => setBuild(e.target.value)}>
           <option value="">Facility default ({def.label} {def.version})</option>
           {status.channels.filter(c => c.installed).map(c => <option key={c.key} value={c.key}>{c.label} ({c.version})</option>)}
         </select>
       </div>
-      <p style={textStyle}>
+      <p className="mff-muted">
         Server files are opened and saved as your server account{status.account ? ` (${status.account})` : ''}.
         {!status.serverFiles.ok && ` Not available now: ${status.serverFiles.reason}`}
       </p>
-      <p style={textStyle}>Folders for everyone: {status.siteFolders.length ? status.siteFolders.join(', ') : 'none configured'}.</p>
-      <label htmlFor="moorhen-my-folders" style={{ ...labelStyle, display: 'block', marginBottom: '4px' }}>
+      <p className="mff-muted">Folders for everyone: {status.siteFolders.length ? status.siteFolders.join(', ') : 'none configured'}.</p>
+      <label htmlFor="moorhen-my-folders" className="mff-label" style={{ display: 'block' }}>
         <HelpTip module={ID} tab={ID} tipKey="my-folders" anchor="my-folders">Your own extra folders</HelpTip> (one absolute path per line)
       </label>
       <textarea
         id="moorhen-my-folders"
+        className="mff-input mff-mono"
         rows={3}
         value={folders}
         onChange={e => setDraft(e.target.value)}
         readOnly={!!readOnlyNote}
-        style={{ width: '100%', maxWidth: '560px', fontFamily: 'monospace', fontSize: '13px' }}
+        style={{ width: '100%', maxWidth: '560px' }}
       />
       {readOnlyNote ? (
-        <p style={textStyle}>{readOnlyNote}</p>
+        <p className="mff-muted">{readOnlyNote}</p>
       ) : (
-        <div style={{ marginTop: '6px' }}>
-          <button type="button" style={buttonStyle} onClick={save}>Save my folders</button>
-          {draft !== null && <button type="button" style={{ ...secondaryButtonStyle, marginLeft: '6px' }} onClick={resetDraft}>Discard changes</button>}
-          {message && <span style={{ marginLeft: '10px', fontSize: '13px' }}>{message}</span>}
+        <div className="mff-toolbar">
+          <button type="button" className="mff-btn mff-btn-primary" onClick={save}>Save my folders</button>
+          {draft !== null && <button type="button" className="mff-btn" onClick={resetDraft}>Discard changes</button>}
+          {message && <span className="mff-hint">{message}</span>}
         </div>
       )}
       {status.help && (
-        <p style={textStyle}>
-          <a href={status.help.path} style={linkStyle}>Moorhen documentation</a>
+        <p className="mff-muted">
+          <a href={status.help.path}>Moorhen documentation</a>
           {' '}(copy of {status.help.source} taken {coreApi.dates.formatDate(status.help.fetchedAt)})
         </p>
       )}
@@ -83,8 +84,7 @@ function PersonalSettings({ coreApi, status, onSaved, readOnlyNote }) {
 // as "project deleted" (or no longer shared), never removed; files untouched.
 function GoneProjects({ coreApi }) {
   const { api, useSortedRows, dates } = coreApi;
-  const { SortHeader } = coreApi.ui;
-  const { HelpIcon, HelpTip } = coreApi.ui;
+  const { SortHeader, HelpIcon, HelpTip } = coreApi.ui;
   const [data, setData] = useState(null);
   const [error, setError] = useState('');
   useEffect(() => {
@@ -98,44 +98,45 @@ function GoneProjects({ coreApi }) {
     date: { value: r => r.date, type: 'date' }
   }, { rememberAs: `${ID}.settings.goneProjects`, defaultSort: { column: 'date', direction: 'desc' } });
 
-  if (error) return <div style={errorStyle}>{error}</div>;
+  if (error) return <div className="mff-error">{error}</div>;
   if (!data || rows.length === 0) return null;
   return (
     <div style={{ marginBottom: '28px' }}>
-      <div style={sectionTitleStyle}>
+      <div className="mff-box-title">
         Your Moorhen work in projects that are gone <HelpIcon module={ID} page={ID} anchor="gone-projects" label="Projects that are gone" />
       </div>
-      <p style={textStyle}>
+      <p className="mff-muted">
         These projects were deleted, or are no longer shared with you. Your files on the server are untouched; Moorhen keeps these records for you.
       </p>
-      <table style={{ ...tableStyle, maxWidth: '980px' }}>
+      <div className="mff-table-wrap" style={{ maxWidth: '980px' }}>
+      <table className="mff-table">
         <thead>
           <tr>
-            <SortHeader table={table} column="project" label="Project" style={thStyle}><HelpTip module={ID} tab={ID} tipKey="gone.project" anchor="gone-projects">Project</HelpTip></SortHeader>
-            <SortHeader table={table} column="kind" label="What" style={thStyle}><HelpTip module={ID} tab={ID} tipKey="gone.what" anchor="gone-projects">What</HelpTip></SortHeader>
-            <SortHeader table={table} column="detail" label="Details" style={thStyle}><HelpTip module={ID} tab={ID} tipKey="gone.details" anchor="gone-projects">Details</HelpTip></SortHeader>
-            <SortHeader table={table} column="date" label="Date" style={thStyle}><HelpTip module={ID} tab={ID} tipKey="gone.date" anchor="gone-projects">Date</HelpTip></SortHeader>
+            <SortHeader table={table} column="project" label="Project"><HelpTip module={ID} tab={ID} tipKey="gone.project" anchor="gone-projects">Project</HelpTip></SortHeader>
+            <SortHeader table={table} column="kind" label="What"><HelpTip module={ID} tab={ID} tipKey="gone.what" anchor="gone-projects">What</HelpTip></SortHeader>
+            <SortHeader table={table} column="detail" label="Details"><HelpTip module={ID} tab={ID} tipKey="gone.details" anchor="gone-projects">Details</HelpTip></SortHeader>
+            <SortHeader table={table} column="date" label="Date"><HelpTip module={ID} tab={ID} tipKey="gone.date" anchor="gone-projects">Date</HelpTip></SortHeader>
           </tr>
         </thead>
         <tbody>
           {table.rows.map(r => (
             <tr key={r.key}>
-              <td style={tdStyle}>#{r.projectId} <span style={{ color: C.danger }}>(project deleted)</span></td>
-              <td style={tdStyle}>{r.kind}</td>
-              <td style={{ ...tdStyle, wordBreak: 'break-all' }}>{r.detail}</td>
-              <td style={tdStyle}>{dates.formatDateTime(r.date)}</td>
+              <td>#{r.projectId} <span className="mff-danger-text">(project deleted)</span></td>
+              <td>{r.kind}</td>
+              <td style={{ wordBreak: 'break-all' }}>{r.detail}</td>
+              <td>{dates.formatDateTime(r.date)}</td>
             </tr>
           ))}
         </tbody>
       </table>
+      </div>
     </div>
   );
 }
 
 function FacilitySettings({ coreApi, readOnly }) {
   const { api, usePageState, useSortedRows } = coreApi;
-  const { SortHeader } = coreApi.ui;
-  const { HelpIcon, HelpTip } = coreApi.ui;
+  const { SortHeader, HelpIcon, HelpTip } = coreApi.ui;
   const [settings, setSettings] = useState(null);
   const [error, setError] = useState('');
   const [message, setMessage] = useState('');
@@ -153,8 +154,8 @@ function FacilitySettings({ coreApi, readOnly }) {
     note: { value: r => r.note, type: 'text' }
   }, { rememberAs: `${ID}.settings.siteKeys` });
 
-  if (error) return <div style={errorStyle}>{error}</div>;
-  if (!settings) return <div>Loading...</div>;
+  if (error) return <div className="mff-error">{error}</div>;
+  if (!settings) return <div className="mff-loading">Loading...</div>;
   const value = draft || settings.defaultChannel;
 
   const save = async () => {
@@ -171,42 +172,44 @@ function FacilitySettings({ coreApi, readOnly }) {
 
   return (
     <div>
-      <div style={sectionTitleStyle}>
+      <div className="mff-box-title">
         Facility settings <HelpIcon module={ID} page="admin" label="Facility settings" />
       </div>
-      <div style={{ margin: '0 0 14px' }}>
-        <label htmlFor="moorhen-default-channel" style={labelStyle}>
+      <div className="mff-field">
+        <label htmlFor="moorhen-default-channel" className="mff-label">
           <HelpTip module={ID} tab="admin" tipKey="default-build" anchor="default-build">Default build</HelpTip>
         </label>
-        <select id="moorhen-default-channel" value={value} onChange={e => setDraft(e.target.value)} disabled={!!readOnly} style={{ fontSize: '13px' }}>
+        <select id="moorhen-default-channel" className="mff-input" value={value} onChange={e => setDraft(e.target.value)} disabled={!!readOnly}>
           {settings.channels.map(c => <option key={c.key} value={c.key}>{c.label}{c.version ? ` (${c.version})` : ' (not installed)'}</option>)}
         </select>
         {readOnly
-          ? <span style={{ ...textStyle, marginLeft: '8px', fontSize: '13px' }}>{readOnly}</span>
-          : <button type="button" style={{ ...buttonStyle, marginLeft: '8px' }} onClick={save}>Save</button>}
-        {message && <span style={{ marginLeft: '10px', fontSize: '13px' }}>{message}</span>}
+          ? <span className="mff-muted">{readOnly}</span>
+          : <button type="button" className="mff-btn mff-btn-primary" onClick={save}>Save</button>}
+        {message && <span className="mff-hint">{message}</span>}
       </div>
-      <p style={textStyle}>
+      <p className="mff-muted">
         <HelpTip module={ID} tab="admin" tipKey="site-settings" anchor="site-settings">Site configuration</HelpTip>, set by the server administrator in core's .env (keys MODULE_MOORHEN_*), read-only here.
       </p>
-      <table style={{ ...tableStyle, maxWidth: '760px' }}>
+      <div className="mff-table-wrap" style={{ maxWidth: '760px' }}>
+      <table className="mff-table">
         <thead>
           <tr>
-            <SortHeader table={keyTable} column="name" style={thStyle}>Key</SortHeader>
-            <SortHeader table={keyTable} column="set" style={thStyle}>Set</SortHeader>
-            <SortHeader table={keyTable} column="note" style={thStyle}>State</SortHeader>
+            <SortHeader table={keyTable} column="name">Key</SortHeader>
+            <SortHeader table={keyTable} column="set">Set</SortHeader>
+            <SortHeader table={keyTable} column="note">State</SortHeader>
           </tr>
         </thead>
         <tbody>
           {keyTable.rows.map(r => (
             <tr key={r.key}>
-              <td style={tdStyle}><code>{r.name}</code></td>
-              <td style={tdStyle}>{r.set ? 'yes' : 'no'}</td>
-              <td style={{ ...tdStyle, color: r.ok ? C.ink : C.danger }}>{r.note}</td>
+              <td><code>{r.name}</code></td>
+              <td>{r.set ? 'yes' : 'no'}</td>
+              <td className={r.ok ? undefined : 'mff-danger-text'}>{r.note}</td>
             </tr>
           ))}
         </tbody>
       </table>
+      </div>
     </div>
   );
 }
@@ -222,8 +225,8 @@ function SettingsTab({ coreApi }) {
   }, [api]);
   useEffect(load, [load]);
 
-  if (error) return <div style={errorStyle}>{error}</div>;
-  if (!status || access.loading) return <div>Loading...</div>;
+  if (error) return <div className="mff-error">{error}</div>;
+  if (!status || access.loading) return <div className="mff-loading">Loading...</div>;
   const isAdmin = access.pages === null || access.pages.includes('admin');
   // Why the page cannot change anything ('' when it can): "view as", or
   // read-only access to that page on core's Access page.

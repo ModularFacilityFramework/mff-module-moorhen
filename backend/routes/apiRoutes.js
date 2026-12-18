@@ -60,10 +60,8 @@ const MAX_SESSION_BYTES = 300 * 1024 * 1024;
 const MAX_OPEN_BODY_BYTES = openRequests.MAX_BYTES + 30 * 1024 * 1024;
 
 
-// Core v0.1.329: hasPage(user, key, { level: 'write' }). An older core has
-// no levels (the option is ignored), so having the page means write.
+// hasPage(user, key, { level: 'write' }): write level on a page.
 async function canWrite(api, user, pageKey) {
-  if (typeof api.hasPage !== 'function') return true;
   return !!(await api.hasPage(user, pageKey, { level: 'write' }));
 }
 
@@ -73,7 +71,7 @@ module.exports = function buildApiRouter(api, { viewerBase }) {
   const auth = api.authenticateToken;
   const view = api.requirePage('view');
   const admin = api.requirePage('admin');
-  // Explicit write level on every change (an older core ignores the option).
+  // Explicit write level on every change.
   const viewWrite = api.requirePage('view', { level: 'write' });
   const adminWrite = api.requirePage('admin', { level: 'write' });
 

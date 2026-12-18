@@ -10,7 +10,7 @@
 //
 // Core v0.1.275 layout: `icon` for the left menu, `viewer: true` (no
 // padding around the page, Focus mode on) and `focus: true` (the Focus
-// button). An older core ignores all three.
+// button).
 import Dashboard from './components/Dashboard';
 import manifest from '../module.manifest.json';
 

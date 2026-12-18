@@ -23,12 +23,10 @@ module.exports = function register(coreApi) {
   router.use(buildViewerRouter(moduleApi, { viewerBase, moduleVersion: manifest.version }));
   router.use(buildApiRouter(moduleApi, { viewerBase }));
   // Moorhen's part of core's daily report; a fault here never stops the module.
-  if (typeof coreApi.registerDailyReport === 'function') {
-    try {
-      coreApi.registerDailyReport(require('./dailyReport')(moduleApi), { area: 'data' });
-    } catch (err) {
-      console.warn('[moorhen] daily report not registered:', err.message);
-    }
+  try {
+    coreApi.registerDailyReport(require('./dailyReport')(moduleApi), { area: 'data' });
+  } catch (err) {
+    console.warn('[moorhen] daily report not registered:', err.message);
   }
   return {
     router,

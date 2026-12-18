@@ -86,33 +86,28 @@ function escapeJsonForHtml(obj) {
 module.exports = function buildViewerRouter(api, { viewerBase, moduleVersion }) {
   const router = express.Router();
   router.use('/viewer', isolation);
-  // Core v0.1.329 levels: the identified route needs page `view`; every
-  // change below also needs write on it (POST .../files only looks and is a
-  // manifest readRoute). An older core ignores the option.
+  // Levels: the identified route needs page `view`; every change below also
+  // needs write on it (POST .../files only looks and is a manifest readRoute).
   const viewWrite = api.requirePage('view', { level: 'write' });
 
   // ---- sign-in (called by core on every request under /viewer) ----
-  if (typeof api.registerIdentifiedRoute === 'function') {
-    api.registerIdentifiedRoute('/viewer', {
-      page: 'view',
-      identify: async (req) => {
-        const url = new URL(req.originalUrl || req.url, 'http://local');
-        if (url.pathname === `${viewerBase}/open`) {
-          const redeemed = sessions.redeemTicket(url.searchParams.get('ticket'));
-          if (!redeemed) return null;
-          req.moorhenRedeemed = redeemed;
-          return redeemed.login.userId;
-        }
-        const login = sessions.loginFor(readCookie(req, COOKIE));
-        if (!login) return null;
-        req.moorhenLogin = login;
-        return login.userId;
+  api.registerIdentifiedRoute('/viewer', {
+    page: 'view',
+    identify: async (req) => {
+      const url = new URL(req.originalUrl || req.url, 'http://local');
+      if (url.pathname === `${viewerBase}/open`) {
+        const redeemed = sessions.redeemTicket(url.searchParams.get('ticket'));
+        if (!redeemed) return null;
+        req.moorhenRedeemed = redeemed;
+        return redeemed.login.userId;
       }
-    });
-  }
-  if (typeof api.onUserSignOut === 'function') {
-    api.onUserSignOut(async ({ userId }) => sessions.endUser(Number(userId)));
-  }
+      const login = sessions.loginFor(readCookie(req, COOKIE));
+      if (!login) return null;
+      req.moorhenLogin = login;
+      return login.userId;
+    }
+  });
+  api.onUserSignOut(async ({ userId }) => sessions.endUser(Number(userId)));
 
   function currentSession(req, res) {
     const s = sessions.sessionFor(req.params.sid, Number(req.user && req.user.id));
