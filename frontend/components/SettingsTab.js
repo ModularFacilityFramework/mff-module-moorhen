@@ -83,15 +83,16 @@ function PersonalSettings({ coreApi, status, onSaved, readOnlyNote }) {
 // The user's own Moorhen work in projects they can no longer open: shown
 // as "project deleted" (or no longer shared), never removed; files untouched.
 function GoneProjects({ coreApi }) {
-  const { api, useSortedRows, dates } = coreApi;
-  const { SortHeader, HelpIcon, HelpTip } = coreApi.ui;
+  const { api, useSortedRows, useSearchedRows, dates } = coreApi;
+  const { SortHeader, SearchBox, HelpIcon, HelpTip } = coreApi.ui;
   const [data, setData] = useState(null);
   const [error, setError] = useState('');
   useEffect(() => {
     api.get(`/${ID}/my/gone-projects`).then(res => setData(res.data)).catch(err => setError(errorText(err)));
   }, [api]);
   const rows = data ? data.rows : [];
-  const table = useSortedRows(rows, {
+  const search = useSearchedRows(rows, { rememberAs: `${ID}.settings.goneProjects` });
+  const table = useSortedRows(search.rows, {
     project: { value: r => r.projectId, type: 'number' },
     kind: { value: r => r.kind, type: 'text' },
     detail: { value: r => r.detail, type: 'text' },
@@ -108,6 +109,7 @@ function GoneProjects({ coreApi }) {
       <p className="mff-muted">
         These projects were deleted, or are no longer shared with you. Your files on the server are untouched; Moorhen keeps these records for you.
       </p>
+      <SearchBox search={search} placeholder="Search your Moorhen work in projects that are gone" />
       <div className="mff-table-wrap" style={{ maxWidth: '980px' }}>
       <table className="mff-table">
         <thead>
