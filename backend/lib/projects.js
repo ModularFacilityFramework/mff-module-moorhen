@@ -34,7 +34,7 @@ async function addItem(api, userId, projectId, item) {
 
 function when(api) {
   const now = new Date();
-  return api.dates ? api.dates.formatDateTime(now) : '';
+  return api.dates.formatDateTime(now);
 }
 
 // The first time a window does real work, it becomes a project item.

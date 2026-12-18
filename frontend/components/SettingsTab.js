@@ -12,19 +12,9 @@ import { C, textStyle, sectionTitleStyle, linkStyle, buttonStyle, secondaryButto
 const ID = manifest.id;
 const READ_ONLY = 'Read-only while viewing as someone else.';
 
-// User help (core v0.1.303): "?" icons and field tips from docs/help/moorhen/.
-// On an older core they draw nothing and leave the text as it is.
-function helpParts(coreApi) {
-  const ui = coreApi.ui || {};
-  return {
-    HelpIcon: ui.HelpIcon || (() => null),
-    HelpTip: ui.HelpTip || (({ children }) => children || null)
-  };
-}
-
 function PersonalSettings({ coreApi, status, onSaved, readOnlyNote }) {
   const { api, usePageState } = coreApi;
-  const { HelpTip } = helpParts(coreApi);
+  const { HelpTip } = coreApi.ui;
   const [build, setBuild] = usePageState(BUILD_KEY, '', ['', 'stable', 'dev']);
   const [draft, setDraft, resetDraft] = usePageState(`${ID}.settings.myFolders`, null, v => v === null || typeof v === 'string');
   const [message, setMessage] = useState('');
@@ -82,7 +72,7 @@ function PersonalSettings({ coreApi, status, onSaved, readOnlyNote }) {
       {status.help && (
         <p style={textStyle}>
           <a href={status.help.path} style={linkStyle}>Moorhen documentation</a>
-          {' '}(copy of {status.help.source} taken {coreApi.dates ? coreApi.dates.formatDate(status.help.fetchedAt) : ''})
+          {' '}(copy of {status.help.source} taken {coreApi.dates.formatDate(status.help.fetchedAt)})
         </p>
       )}
     </div>
@@ -94,7 +84,7 @@ function PersonalSettings({ coreApi, status, onSaved, readOnlyNote }) {
 function GoneProjects({ coreApi }) {
   const { api, useSortedRows, dates } = coreApi;
   const { SortHeader } = coreApi.ui;
-  const { HelpIcon, HelpTip } = helpParts(coreApi);
+  const { HelpIcon, HelpTip } = coreApi.ui;
   const [data, setData] = useState(null);
   const [error, setError] = useState('');
   useEffect(() => {
@@ -133,7 +123,7 @@ function GoneProjects({ coreApi }) {
               <td style={tdStyle}>#{r.projectId} <span style={{ color: C.danger }}>(project deleted)</span></td>
               <td style={tdStyle}>{r.kind}</td>
               <td style={{ ...tdStyle, wordBreak: 'break-all' }}>{r.detail}</td>
-              <td style={tdStyle}>{dates ? dates.formatDateTime(r.date) : ''}</td>
+              <td style={tdStyle}>{dates.formatDateTime(r.date)}</td>
             </tr>
           ))}
         </tbody>
@@ -145,7 +135,7 @@ function GoneProjects({ coreApi }) {
 function FacilitySettings({ coreApi, readOnly }) {
   const { api, usePageState, useSortedRows } = coreApi;
   const { SortHeader } = coreApi.ui;
-  const { HelpIcon, HelpTip } = helpParts(coreApi);
+  const { HelpIcon, HelpTip } = coreApi.ui;
   const [settings, setSettings] = useState(null);
   const [error, setError] = useState('');
   const [message, setMessage] = useState('');

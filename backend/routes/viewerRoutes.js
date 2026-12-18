@@ -266,7 +266,7 @@ module.exports = function buildViewerRouter(api, { viewerBase, moduleVersion }) 
       const ctx = await userContext(api, req.user);
       const listing = await serverFiles.list(ctx, String(req.query.root || ''), String(req.query.path || ''));
       listing.entries.forEach(e => {
-        e.modifiedText = api.dates ? api.dates.formatDateTime(e.modified) : '';
+        e.modifiedText = api.dates.formatDateTime(e.modified);
       });
       res.json(listing);
     } catch (err) {
